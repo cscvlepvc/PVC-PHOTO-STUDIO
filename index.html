@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-ID PVC Card Cropper — Zero Quality Loss (8.56 cm × 5.40 cm)</title>
+  <title>All-in-One PVC Card &amp; Passport Photo Studio</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,19 +46,19 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-              All-in-One PVC Card Cropper
+              All-in-One PVC Card &amp; Photo Studio
             </h1>
             <span class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-lg font-mono">
-              8.56 cm × 5.40 cm • Lossless
+              PVC 8.56×5.40 cm • A4 Photo Sheet
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">
-            e-Aadhaar • Ration Card • PAN Card • Voter ID — 8.0x Native Vector Render
+            e-Aadhaar • Ration Card • PAN Card • Voter ID • A4 Passport Photo Sheet
           </p>
         </div>
       </div>
 
-      <!-- Privacy Badge + Standalone HTML Save & Copy Utilities -->
+      <!-- Status Badge & Save Utility -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs font-semibold">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -67,18 +67,11 @@
           <span>100% Local • Zero Quality Loss</span>
         </div>
 
-        <button id="downloadStandaloneHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+        <button id="downloadPublicHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
           </svg>
-          <span>Download Standalone HTML</span>
-        </button>
-
-        <button id="copyFullCodeBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition-colors cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-          </svg>
-          <span>Copy Full Code</span>
+          <span>Export Protected HTML (For Friends)</span>
         </button>
       </div>
     </div>
@@ -90,25 +83,25 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
 
-    <!-- Card Type Selector Tabs -->
+    <!-- Step 1: Tool Mode & Card Type Selector Tabs -->
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1: Card Type Chunein</span>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">Jis ID Card ka PDF upload karna hai us tab par click karein</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1: Option Chunein</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Jis ID Card ya Passport Photo Sheet par kaam karna hai us tab par click karein</h2>
         </div>
         <span id="activeCardBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto">
           Selected: e-Aadhaar Card
         </span>
       </div>
 
-      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-indigo-950">e-Aadhaar Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot"></span>
           </div>
-          <span class="text-[11px] text-indigo-700 font-medium">UIDAI PDF (Bottom Front/Back)</span>
+          <span class="text-[11px] text-indigo-700 font-medium">UIDAI PDF (Front/Back)</span>
         </button>
 
         <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
@@ -116,7 +109,7 @@
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Ration Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
-          <span class="text-[11px] text-slate-500 font-medium">2-Page PDF (Page 1 &amp; Page 2)</span>
+          <span class="text-[11px] text-slate-500 font-medium">2-Page PDF (Front/Back)</span>
         </button>
 
         <button type="button" data-card-type="pan" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
@@ -124,7 +117,7 @@
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">PAN Card (e-PAN)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
-          <span class="text-[11px] text-slate-500 font-medium">NSDL / UTI PDF (Bottom Blue Card)</span>
+          <span class="text-[11px] text-slate-500 font-medium">NSDL / UTI PDF</span>
         </button>
 
         <button type="button" data-card-type="voter" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
@@ -132,83 +125,455 @@
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Voter ID (e-EPIC)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
-          <span class="text-[11px] text-slate-500 font-medium">ECI PDF (Top Front/Back)</span>
+          <span class="text-[11px] text-slate-500 font-medium">ECI PDF (Front/Back)</span>
+        </button>
+
+        <button type="button" data-card-type="passport" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition-all cursor-pointer col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-900">Passport Photo A4</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
+          </div>
+          <span class="text-[11px] text-emerald-700 font-medium">5-40 Photos (3.5×4.5 cm)</span>
         </button>
       </div>
     </section>
 
-    <!-- Step 2: Upload Selected Card PDF & Password -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <!-- ========================================================= -->
+    <!-- MODE A: ID CARD PVC CROPPER (Aadhaar, Ration, PAN, Voter) -->
+    <!-- ========================================================= -->
+    <div id="idCardModeWrapper" class="space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <div id="dropZone" class="relative flex flex-col items-center justify-center w-full min-h-52 border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
+              <input id="pdfInput" type="file" accept=".pdf,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="ID Card PDF upload karein" />
 
-        <!-- Drag & Drop / Tap-to-Select Dropzone -->
-        <div class="lg:col-span-7">
-          <div id="dropZone" class="relative flex flex-col items-center justify-center w-full min-h-52 border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
-            <input id="pdfInput" type="file" accept=".pdf,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="ID Card PDF upload karein" />
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+              </div>
 
-            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-              </svg>
+              <p id="fileLabel" class="text-sm sm:text-base font-bold text-slate-800 pointer-events-none">
+                e-Aadhaar Card PDF yahan drop karein ya <span class="text-indigo-600 underline">PDF Chunein</span>
+              </p>
+              <p class="text-xs text-slate-600 mt-1.5 max-w-md pointer-events-none leading-relaxed">
+                PDF ko <strong>8.0x native vector resolution</strong> par render karke exact <strong>8.56 cm × 5.40 cm PVC size</strong> mein crop kiya jayega.
+              </p>
+              <span id="selectBtnLabel" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold pointer-events-none">
+                e-Aadhaar PDF Select Karein
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+            <div>
+              <label for="pdfPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                PDF Password (Agar Locked Hai Toh)
+              </label>
+              <div class="relative flex items-center">
+                <input id="pdfPassword" type="password" placeholder="e.g. RAME1995" maxlength="20" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-16 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
+                <button id="togglePwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                  Show
+                </button>
+              </div>
             </div>
 
-            <p id="fileLabel" class="text-sm sm:text-base font-bold text-slate-800 pointer-events-none">
-              e-Aadhaar Card PDF yahan drop karein ya <span class="text-indigo-600 underline">PDF Chunein</span>
-            </p>
-            <p id="cardSubHint" class="text-xs text-slate-600 mt-1.5 max-w-md pointer-events-none leading-relaxed">
-              PDF ko <strong>8.0x native vector resolution</strong> par render karke exact <strong>8.56 cm × 5.40 cm PVC size</strong> mein crop kiya jayega.
-            </p>
-            <span id="selectBtnLabel" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold pointer-events-none">
-              e-Aadhaar PDF Select Karein
-            </span>
+            <div id="passwordRuleBox" class="text-xs text-slate-600 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">
+              <span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Apne naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).<br />
+              <span class="text-slate-500">Udaharan: Naam <b>Ramesh</b> aur Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>
+            </div>
+
+            <button id="processBtn" type="button" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z"></path>
+              </svg>
+              <span>Front &amp; Back Lossless Crop Karein</span>
+            </button>
           </div>
         </div>
 
-        <!-- Password & Process Controls -->
-        <div class="lg:col-span-5 space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
-          <div>
-            <label for="pdfPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              PDF Password (Agar Locked Hai Toh)
-            </label>
-            <div class="relative flex items-center">
-              <input id="pdfPassword" type="password" placeholder="e.g. RAME1995" maxlength="20" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-16 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
-              <button id="togglePwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
-                Show
+        <div id="loadingBar" class="hidden mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-sm font-medium text-indigo-700">
+          <svg class="animate-spin h-5 w-5 text-indigo-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="loadingText">8.0x Native Ultra-HD mein PDF render ho rahi hai...</span>
+        </div>
+
+        <div id="uploadErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+          </svg>
+          <div id="uploadErrorText" class="font-medium"></div>
+        </div>
+      </section>
+
+      <!-- Cropped ID Card Preview Workspace -->
+      <div id="workspace" class="hidden space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 id="workspaceHeading" class="text-lg font-bold text-slate-900">
+                100% Lossless Cropped Front &amp; Back PVC Cards
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Exact <strong>8.56 cm × 5.40 cm</strong> CR80 PVC card size — bina kisi edge cut ya compression ke.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="redetectBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors cursor-pointer">
+                <span>Auto-Crop Reset Karein</span>
+              </button>
+              <button id="toggleAdjustBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors cursor-pointer">
+                <span id="toggleAdjustText">Edges Adjust Karein</span>
               </button>
             </div>
           </div>
 
-          <div id="passwordRuleBox" class="text-xs text-slate-600 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">
-            <span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Apne naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).<br />
-            <span class="text-slate-500">Udaharan: Naam <b>Ramesh</b> aur Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- FRONT SIDE -->
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">
+                  Front Side (Aage ka Hissa)
+                </span>
+                <span id="frontDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                  8.56 × 5.40 cm • Native PNG
+                </span>
+              </div>
+
+              <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
+                <img id="frontPreviewImg" alt="Cropped Front Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="saveFrontPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Download PNG (Lossless)
+                </button>
+                <button id="saveFrontJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-indigo-50 text-slate-900 border border-slate-300 hover:border-indigo-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Download JPG (100%)
+                </button>
+                <button id="openFrontTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  New Tab Mein Kholein
+                </button>
+                <button id="copyFrontImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Copy Image
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK SIDE -->
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">
+                  Back Side (Piche ka Hissa)
+                </span>
+                <span id="backDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                  8.56 × 5.40 cm • Native PNG
+                </span>
+              </div>
+
+              <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
+                <img id="backPreviewImg" alt="Cropped Back Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="saveBackPngBtn" type="button" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Download PNG (Lossless)
+                </button>
+                <button id="saveBackJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-emerald-50 text-slate-900 border border-slate-300 hover:border-emerald-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Download JPG (100%)
+                </button>
+                <button id="openBackTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  New Tab Mein Kholein
+                </button>
+                <button id="copyBackImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                  Copy Image
+                </button>
+              </div>
+            </div>
           </div>
 
-          <button id="processBtn" type="button" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z"></path>
-            </svg>
-            <span>Front &amp; Back Lossless Crop Karein</span>
-          </button>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left">
+              <span class="font-bold text-slate-900">Lossless Print PDFs:</span>
+              <span> Exact <strong class="font-mono">8.56 cm × 5.40 cm</strong> A4 sheet ya 2-page PVC PDF</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+              <button id="saveA4PdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                Download Print Sheet (A4 PDF)
+              </button>
+              <button id="save2PagePdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                Download 2-Page PVC PDF
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manual Fine-Tune Edge Adjustment -->
+        <section id="adjustCropSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Edges Adjust Karein (Manual Fine-Tune)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Blue (Front) aur Emerald (Back) boxes ko drag karein ya handles se fine-tune karein.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 cursor-pointer">
+                <input id="lockRatioCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+                <span>Lock Box Ratio</span>
+              </label>
+              <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800 cursor-pointer">
+                <input id="fitToPvcCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+                <span>Auto-Fit Output to 8.56×5.40 cm</span>
+              </label>
+              <button id="resetCropBtn" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                Reset Auto-Crop
+              </button>
+            </div>
+          </div>
+
+          <div id="singlePageEditorGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex justify-center overflow-hidden">
+              <div id="cropEditorContainer" class="relative inline-block max-w-full bg-white rounded-lg">
+                <canvas id="fullPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
+
+                <div id="frontCropBox" class="absolute border-2 border-indigo-600 bg-indigo-500/15 cursor-move touch-none">
+                  <span class="absolute -top-5 left-0 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">FRONT CARD</span>
+                  <div data-side="front" data-handle="n" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                  <div data-side="front" data-handle="s" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                  <div data-side="front" data-handle="w" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                  <div data-side="front" data-handle="e" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                  <div data-side="front" data-handle="se" class="w-4 h-4 bg-indigo-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
+                </div>
+
+                <div id="backCropBox" class="absolute border-2 border-emerald-600 bg-emerald-500/15 cursor-move touch-none">
+                  <span class="absolute -top-5 left-0 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">BACK CARD</span>
+                  <div data-side="back" data-handle="n" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                  <div data-side="back" data-handle="s" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                  <div data-side="back" data-handle="w" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                  <div data-side="back" data-handle="e" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                  <div data-side="back" data-handle="se" class="w-4 h-4 bg-emerald-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold uppercase tracking-wider text-indigo-800">Front Edges</h4>
+                  <span id="frontEdgeSummary" class="font-mono text-[11px] text-indigo-700"></span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Left Edge</span><span id="frontLeftVal" class="font-mono"></span></div>
+                  <input id="frontLeftSlider" type="range" min="0" max="0.90" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Right Edge</span><span id="frontRightVal" class="font-mono"></span></div>
+                  <input id="frontRightSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Top Edge</span><span id="frontTopVal" class="font-mono"></span></div>
+                  <input id="frontTopSlider" type="range" min="0" max="0.92" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Bottom Edge</span><span id="frontBottomVal" class="font-mono"></span></div>
+                  <input id="frontBottomSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold uppercase tracking-wider text-emerald-800">Back Edges</h4>
+                  <span id="backEdgeSummary" class="font-mono text-[11px] text-emerald-700"></span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Left Edge</span><span id="backLeftVal" class="font-mono"></span></div>
+                  <input id="backLeftSlider" type="range" min="0" max="0.90" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Right Edge</span><span id="backRightVal" class="font-mono"></span></div>
+                  <input id="backRightSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Top Edge</span><span id="backTopVal" class="font-mono"></span></div>
+                  <input id="backTopSlider" type="range" min="0" max="0.92" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-0.5"><span>Bottom Edge</span><span id="backBottomVal" class="font-mono"></span></div>
+                  <input id="backBottomSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="dualPageEditorGrid" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col items-center">
+                <span class="text-xs font-bold text-indigo-700 mb-2">Page 1 — Front Side Crop Box</span>
+                <div id="frontPageEditorContainer" class="relative inline-block max-w-full bg-white rounded-lg">
+                  <canvas id="frontPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
+                  <div id="frontDualCropBox" class="absolute border-2 border-indigo-600 bg-indigo-500/15 cursor-move touch-none">
+                    <span class="absolute -top-5 left-0 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">FRONT (Page 1)</span>
+                    <div data-side="front" data-handle="n" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                    <div data-side="front" data-handle="s" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                    <div data-side="front" data-handle="w" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                    <div data-side="front" data-handle="e" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                    <div data-side="front" data-handle="se" class="w-4 h-4 bg-indigo-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col items-center">
+                <span class="text-xs font-bold text-emerald-700 mb-2">Page 2 — Back Side Crop Box</span>
+                <div id="backPageEditorContainer" class="relative inline-block max-w-full bg-white rounded-lg">
+                  <canvas id="backPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
+                  <div id="backDualCropBox" class="absolute border-2 border-emerald-600 bg-emerald-500/15 cursor-move touch-none">
+                    <span class="absolute -top-5 left-0 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">BACK (Page 2)</span>
+                    <div data-side="back" data-handle="n" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                    <div data-side="back" data-handle="s" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
+                    <div data-side="back" data-handle="w" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                    <div data-side="back" data-handle="e" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
+                    <div data-side="back" data-handle="se" class="w-4 h-4 bg-emerald-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODE B: A4 PASSPORT PHOTO SHEET STUDIO (8.27 x 11.69 IN)  -->
+    <!-- ========================================================= -->
+    <div id="passportModeWrapper" class="hidden space-y-6">
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <div class="lg:col-span-5 space-y-4">
+            <div id="photoDropZone" class="relative flex flex-col items-center justify-center w-full min-h-44 border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
+              <input id="passportPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Passport Photo upload karein" />
+
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform pointer-events-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+
+              <p id="photoFileLabel" class="text-sm font-bold text-slate-800 pointer-events-none">
+                Customer Photo Upload Karein <span class="text-emerald-700 underline">(JPG / PNG)</span>
+              </p>
+              <p class="text-[11px] text-slate-500 mt-1 pointer-events-none">
+                Page Size: <strong>8.27 in × 11.69 in</strong> (A4 • 300 DPI)
+              </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Kitni Photos Nikalni Hain? (5-5 ke Set)
+                  </label>
+                  <span id="photoCountBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg font-mono">
+                    15 Photos (3 Rows)
+                  </span>
+                </div>
+                <div id="photoCountGrid" class="grid grid-cols-4 gap-2">
+                  <button type="button" data-count="5" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">5</button>
+                  <button type="button" data-count="10" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">10</button>
+                  <button type="button" data-count="15" class="qty-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">15</button>
+                  <button type="button" data-count="20" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">20</button>
+                  <button type="button" data-count="25" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">25</button>
+                  <button type="button" data-count="30" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">30</button>
+                  <button type="button" data-count="35" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">35</button>
+                  <button type="button" data-count="40" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">40</button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Photo Size (Live Change)
+                  </span>
+                  <button id="resetPassportSizeBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
+                    Default (3.5 × 4.5 cm)
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="photoWidthCm" class="block text-[11px] font-semibold text-slate-600 mb-1">Width (cm)</label>
+                    <input id="photoWidthCm" type="number" step="0.05" min="1.5" max="8.0" value="3.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                  </div>
+                  <div>
+                    <label for="photoHeightCm" class="block text-[11px] font-semibold text-slate-600 mb-1">Height (cm)</label>
+                    <input id="photoHeightCm" type="number" step="0.05" min="1.5" max="10.0" value="4.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
+                <div>
+                  <label for="photoBorderPx" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Black Border (px)
+                  </label>
+                  <input id="photoBorderPx" type="number" step="1" min="0" max="15" value="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                </div>
+                <div>
+                  <label for="photoGapMm" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Photos Gap (mm)
+                  </label>
+                  <input id="photoGapMm" type="number" step="0.5" min="1" max="15" value="3.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">Photo Framing:</span>
+                <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5">
+                  <button type="button" id="fitCoverBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer">Auto-Fill (Crop)</button>
+                  <button type="button" id="fitStretchBtn" class="px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer">Exact Fit</button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200 space-y-2">
+                <button id="downloadPassportPdfBtn" type="button" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer">
+                  Download A4 Print Sheet (PDF • 8.27×11.69 in)
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="downloadPassportPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                    Download PNG (300 DPI)
+                  </button>
+                  <button id="downloadPassportJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+                    Download JPG (100%)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live A4 Sheet Preview -->
+          <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold text-slate-800">
+                Live A4 Sheet Preview (8.27 in × 11.69 in)
+              </span>
+              <span id="passportSheetSummary" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                3.50 × 4.50 cm • 15 Photos • 4px Black Border
+              </span>
+            </div>
+
+            <div class="w-full flex justify-center overflow-auto py-2">
+              <div class="bg-white shadow-lg border border-slate-300 p-1 rounded">
+                <canvas id="passportPreviewCanvas" class="block max-w-full h-auto" style="max-height: 620px;"></canvas>
+              </div>
+            </div>
+          </div>
+
         </div>
-      </div>
-
-      <!-- Loading Status Indicator -->
-      <div id="loadingBar" class="hidden mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-3 text-sm font-medium text-indigo-700">
-        <svg class="animate-spin h-5 w-5 text-indigo-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-        <span id="loadingText">8.0x Native Ultra-HD mein PDF render ho rahi hai...</span>
-      </div>
-
-      <!-- Error Message Box -->
-      <div id="uploadErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-        </svg>
-        <div id="uploadErrorText" class="font-medium"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Password Unlock Modal -->
     <div id="passwordModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
@@ -232,13 +597,13 @@
         <div>
           <label for="modalPasswordInput" class="sr-only">PDF Password</label>
           <div class="relative flex items-center">
-            <input id="modalPasswordInput" type="password" placeholder="Password dalein" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            <input id="modalPasswordInput" type="password" placeholder="Password dalein" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
             <button id="toggleModalPwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
               Show
             </button>
           </div>
           <p id="modalPwdHint" class="text-xs text-slate-500 mt-2 leading-relaxed">
-            Format: Naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>), jaise <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">RAME1995</code>.
+            Format: Naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).
           </p>
         </div>
 
@@ -253,313 +618,28 @@
       </div>
     </div>
 
-    <!-- Step 3: Cropped Front & Back Preview and Save/Export Workspace -->
-    <div id="workspace" class="hidden space-y-6">
-
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 id="workspaceHeading" class="text-lg font-bold text-slate-900">
-              100% Lossless Cropped Front &amp; Back PVC Cards
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Exact <strong>8.56 cm × 5.40 cm</strong> CR80 PVC card size — bina kisi edge cut ya compression ke. Best print quality ke liye <strong>Lossless PNG</strong> ya <strong>PDF</strong> use karein.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="redetectBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors cursor-pointer">
-              <span>Auto-Crop Reset Karein</span>
-            </button>
-            <button id="toggleAdjustBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-              </svg>
-              <span id="toggleAdjustText">Edges Adjust Karein</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Front & Back High-Resolution Card Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          <!-- FRONT SIDE -->
-          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">
-                Front Side (Aage ka Hissa)
-              </span>
-              <span id="frontDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                8.56 × 5.40 cm • Native PNG
-              </span>
-            </div>
-
-            <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
-              <img id="frontPreviewImg" alt="Cropped Front Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block select-auto" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <button id="saveFrontPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download PNG (Lossless)
-              </button>
-              <button id="saveFrontJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-indigo-50 text-slate-900 border border-slate-300 hover:border-indigo-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download JPG (100%)
-              </button>
-              <button id="openFrontTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                New Tab Mein Kholein
-              </button>
-              <button id="copyFrontImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Copy Image
-              </button>
-            </div>
-          </div>
-
-          <!-- BACK SIDE -->
-          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">
-                Back Side (Piche ka Hissa)
-              </span>
-              <span id="backDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                8.56 × 5.40 cm • Native PNG
-              </span>
-            </div>
-
-            <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
-              <img id="backPreviewImg" alt="Cropped Back Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block select-auto" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <button id="saveBackPngBtn" type="button" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download PNG (Lossless)
-              </button>
-              <button id="saveBackJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-emerald-50 text-slate-900 border border-slate-300 hover:border-emerald-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download JPG (100%)
-              </button>
-              <button id="openBackTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                New Tab Mein Kholein
-              </button>
-              <button id="copyBackImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Copy Image
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Print-Ready A4 Sheet & 2-Page PVC Card PDF Export Bar -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left">
-            <span class="font-bold text-slate-900">Lossless Print PDFs:</span>
-            <span> Exact <strong class="font-mono">8.56 cm × 5.40 cm</strong> (Lossless PNG embedded) A4 sheet ya 2-page PVC PDF</span>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
-            <button id="saveA4PdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-              Download Print Sheet (A4 PDF)
-            </button>
-            <button id="save2PagePdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-              Download 2-Page PVC PDF
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Step 4: Interactive Drag & 4-Side / Corner Edge Adjustment -->
-      <section id="adjustCropSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Edges Adjust Karein (Manual Fine-Tune)</h3>
-            <p id="adjustSubHint" class="text-xs text-slate-500 mt-0.5">
-              Blue (Front) aur Emerald (Back) boxes ko drag karein ya 4 edges / corner handles se fine-tune karein.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 cursor-pointer select-none">
-              <input id="lockRatioCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
-              <span>Lock Box Ratio</span>
-            </label>
-            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800 cursor-pointer select-none">
-              <input id="fitToPvcCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
-              <span>Auto-Fit Output to 8.56×5.40 cm</span>
-            </label>
-            <button id="resetCropBtn" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-              Reset Auto-Crop
-            </button>
-          </div>
-        </div>
-
-        <!-- Single-Page Editor View (Aadhaar, PAN, Voter ID) -->
-        <div id="singlePageEditorGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-3 border border-slate-200 flex justify-center overflow-hidden">
-            <div id="cropEditorContainer" class="relative inline-block max-w-full select-none bg-white rounded-lg">
-              <canvas id="fullPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
-
-              <!-- Front Crop Box -->
-              <div id="frontCropBox" class="absolute border-2 border-indigo-600 bg-indigo-500/15 cursor-move touch-none">
-                <span class="absolute -top-5 left-0 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">
-                  FRONT CARD
-                </span>
-                <div data-side="front" data-handle="n" title="Top Edge" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                <div data-side="front" data-handle="s" title="Bottom Edge" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                <div data-side="front" data-handle="w" title="Left Edge" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                <div data-side="front" data-handle="e" title="Right Edge" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                <div data-side="front" data-handle="se" title="Corner Resize" class="w-4 h-4 bg-indigo-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
-              </div>
-
-              <!-- Back Crop Box -->
-              <div id="backCropBox" class="absolute border-2 border-emerald-600 bg-emerald-500/15 cursor-move touch-none">
-                <span class="absolute -top-5 left-0 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">
-                  BACK CARD
-                </span>
-                <div data-side="back" data-handle="n" title="Top Edge" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                <div data-side="back" data-handle="s" title="Bottom Edge" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                <div data-side="back" data-handle="w" title="Left Edge" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                <div data-side="back" data-handle="e" title="Right Edge" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                <div data-side="back" data-handle="se" title="Corner Resize" class="w-4 h-4 bg-emerald-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4-Edge Fine-Tune Sliders Column -->
-          <div class="lg:col-span-5 space-y-4">
-            <!-- Front Edge Sliders -->
-            <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold uppercase tracking-wider text-indigo-800">Front Edges</h4>
-                <span id="frontEdgeSummary" class="font-mono text-[11px] text-indigo-700"></span>
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Left Edge</span>
-                  <span id="frontLeftVal" class="font-mono"></span>
-                </div>
-                <input id="frontLeftSlider" type="range" min="0" max="0.90" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Right Edge</span>
-                  <span id="frontRightVal" class="font-mono"></span>
-                </div>
-                <input id="frontRightSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Top Edge</span>
-                  <span id="frontTopVal" class="font-mono"></span>
-                </div>
-                <input id="frontTopSlider" type="range" min="0" max="0.92" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Bottom Edge</span>
-                  <span id="frontBottomVal" class="font-mono"></span>
-                </div>
-                <input id="frontBottomSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-indigo-600 cursor-pointer" />
-              </div>
-            </div>
-
-            <!-- Back Edge Sliders -->
-            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold uppercase tracking-wider text-emerald-800">Back Edges</h4>
-                <span id="backEdgeSummary" class="font-mono text-[11px] text-emerald-700"></span>
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Left Edge</span>
-                  <span id="backLeftVal" class="font-mono"></span>
-                </div>
-                <input id="backLeftSlider" type="range" min="0" max="0.90" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Right Edge</span>
-                  <span id="backRightVal" class="font-mono"></span>
-                </div>
-                <input id="backRightSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Top Edge</span>
-                  <span id="backTopVal" class="font-mono"></span>
-                </div>
-                <input id="backTopSlider" type="range" min="0" max="0.92" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-slate-600 mb-0.5">
-                  <span>Bottom Edge</span>
-                  <span id="backBottomVal" class="font-mono"></span>
-                </div>
-                <input id="backBottomSlider" type="range" min="0.05" max="1" step="0.001" class="w-full accent-emerald-600 cursor-pointer" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dual-Page Editor View (For 2-Page PDFs like Ration Card) -->
-        <div id="dualPageEditorGrid" class="hidden space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Page 1 Front Box -->
-            <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col items-center">
-              <span class="text-xs font-bold text-indigo-700 mb-2">Page 1 — Front Side Crop Box</span>
-              <div id="frontPageEditorContainer" class="relative inline-block max-w-full select-none bg-white rounded-lg">
-                <canvas id="frontPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
-                <div id="frontDualCropBox" class="absolute border-2 border-indigo-600 bg-indigo-500/15 cursor-move touch-none">
-                  <span class="absolute -top-5 left-0 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">FRONT (Page 1)</span>
-                  <div data-side="front" data-handle="n" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                  <div data-side="front" data-handle="s" class="h-3 w-9 bg-indigo-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                  <div data-side="front" data-handle="w" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                  <div data-side="front" data-handle="e" class="w-3 h-9 bg-indigo-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                  <div data-side="front" data-handle="se" class="w-4 h-4 bg-indigo-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Page 2 Back Box -->
-            <div class="bg-slate-100 rounded-2xl p-3 border border-slate-200 flex flex-col items-center">
-              <span class="text-xs font-bold text-emerald-700 mb-2">Page 2 — Back Side Crop Box</span>
-              <div id="backPageEditorContainer" class="relative inline-block max-w-full select-none bg-white rounded-lg">
-                <canvas id="backPageDisplayCanvas" class="block max-w-full h-auto rounded-lg"></canvas>
-                <div id="backDualCropBox" class="absolute border-2 border-emerald-600 bg-emerald-500/15 cursor-move touch-none">
-                  <span class="absolute -top-5 left-0 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-t whitespace-nowrap">BACK (Page 2)</span>
-                  <div data-side="back" data-handle="n" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                  <div data-side="back" data-handle="s" class="h-3 w-9 bg-emerald-600 border border-white rounded-full absolute -bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"></div>
-                  <div data-side="back" data-handle="w" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                  <div data-side="back" data-handle="e" class="w-3 h-9 bg-emerald-600 border border-white rounded-full absolute top-1/2 -right-1.5 -translate-y-1/2 cursor-ew-resize"></div>
-                  <div data-side="back" data-handle="se" class="w-4 h-4 bg-emerald-700 border-2 border-white rounded-full absolute -bottom-2 -right-2 cursor-nwse-resize"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
   </main>
 
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-    PVC Card Size: <strong class="text-slate-700 font-mono">8.56 cm × 5.40 cm</strong> (CR80 Ratio ~1.5858:1) • 8.0x Native Vector Render • Zero Quality Loss
+    PVC Card: <strong class="text-slate-700 font-mono">8.56 × 5.40 cm</strong> • A4 Photo Sheet: <strong class="text-slate-700 font-mono">8.27 × 11.69 in</strong> (300 DPI Lossless)
   </footer>
 
   <script>
-    /**
-     * Standard CR80 PVC Card Dimensions:
-     * 8.56 cm × 5.40 cm (85.6 mm × 54.0 mm), aspect ratio ~1.5858:1
-     */
     const PVC_WIDTH_CM = 8.56;
     const PVC_HEIGHT_CM = 5.40;
     const PVC_WIDTH_MM = 85.6;
     const PVC_HEIGHT_MM = 54.0;
     const PVC_ASPECT = PVC_WIDTH_CM / PVC_HEIGHT_CM;
+
+    // A4 Sheet Constants (8.27 in x 11.69 in at 300 DPI)
+    const A4_WIDTH_IN = 8.27;
+    const A4_HEIGHT_IN = 11.69;
+    const A4_DPI = 300;
+    const A4_PX_W = Math.round(A4_WIDTH_IN * A4_DPI);   // 2481 px
+    const A4_PX_H = Math.round(A4_HEIGHT_IN * A4_DPI);  // 3507 px
+    const PX_PER_CM = A4_DPI / 2.54;
+    const PX_PER_MM = A4_DPI / 25.4;
 
     const CARD_PROFILES = {
       aadhaar: {
@@ -585,7 +665,7 @@
         lockBoxRatioByDefault: false,
         fitOutputToPvc: true,
         placeholder: 'Optional (Agar locked ho)',
-        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> se Front card aur <strong>Page 2</strong> se Back card poora edge-to-edge (1967 helpline &amp; email footer sahit) crop hokar exact <strong>8.56 × 5.40 cm</strong> PVC size mein fit hoga.<br /><span class="text-slate-500">Dono pages alag-alag crop honge aur koi text nahi katega.</span>`,
+        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> se Front card aur <strong>Page 2</strong> se Back card poora edge-to-edge (1967 helpline &amp; email footer sahit) crop hokar exact <strong>8.56 × 5.40 cm</strong> PVC size mein fit hoga.`,
         modalHintHtml: `Agar Ration Card PDF password protected hai toh uska password dalein.`,
         defaults: {
           front: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.464 },
@@ -600,7 +680,7 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'e.g. 15071966',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Aapki poori Date of Birth (<strong>DDMMYYYY</strong>) bina slash ke.<br /><span class="text-slate-500">Udaharan: Janm tithi <b>15/07/1966</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">15071966</code> (Unlocked PDF seedhe open hoga)</span>`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Aapki poori Date of Birth (<strong>DDMMYYYY</strong>) bina slash ke.<br /><span class="text-slate-500">Udaharan: Janm tithi <b>15/07/1966</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">15071966</code></span>`,
         modalHintHtml: `Format: Full Date of Birth (<strong>DDMMYYYY</strong>), jaise <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">15071966</code>.`,
         defaults: {
           front: { left: 0.056, top: 0.742, right: 0.493, bottom: 0.935 },
@@ -615,7 +695,7 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'Optional (EPIC / Mobile)',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> Page ke <strong>top section</strong> mein Left side se Front aur Right side se Back outer black border se exact corner-to-corner PVC crop hoga.<br /><span class="text-slate-500">ECI portal se download e-EPIC PDF seedhe upload karein.</span>`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> Page ke <strong>top section</strong> mein Left side se Front aur Right side se Back outer black border se exact corner-to-corner PVC crop hoga.`,
         modalHintHtml: `Agar e-EPIC PDF locked hai toh apna EPIC number ya registered password dalein.`,
         defaults: {
           front: { left: 0.042, top: 0.056, right: 0.483, bottom: 0.252 },
@@ -624,7 +704,6 @@
       }
     };
 
-    // Initialize PDF.js worker using inline blob worker with main-thread fallback
     const PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     let workerInitPromise = null;
 
@@ -632,7 +711,7 @@
       if (workerInitPromise) return workerInitPromise;
       workerInitPromise = (async () => {
         if (typeof pdfjsLib === 'undefined') {
-          throw new Error('PDF.js library load nahi ho payi. Kripya internet connection check karein.');
+          throw new Error('PDF.js library load nahi ho payi.');
         }
         try {
           const res = await fetch(PDF_WORKER_URL, { mode: 'cors' });
@@ -641,7 +720,6 @@
           const blob = new Blob([scriptText], { type: 'application/javascript' });
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
         } catch (err) {
-          console.warn('Using PDF.js main-thread fallback:', err);
           pdfjsLib.GlobalWorkerOptions.workerSrc = '';
         }
       })();
@@ -650,7 +728,6 @@
 
     initPdfWorker().catch(() => {});
 
-    // Central application state — isolated canvas instances per page!
     const state = {
       cardType: 'aadhaar',
       pdfBytes: null,
@@ -667,18 +744,28 @@
         front: { ...CARD_PROFILES.aadhaar.defaults.front },
         back:  { ...CARD_PROFILES.aadhaar.defaults.back }
       },
-      drag: null
+      drag: null,
+      passport: {
+        img: null,
+        baseName: 'Passport_Photo_A4',
+        count: 15,
+        widthCm: 3.50,
+        heightCm: 4.50,
+        borderPx: 4,
+        gapMm: 3.5,
+        cropCover: true
+      }
     };
     state.frontSourceCanvas = state.page1Canvas;
     state.backSourceCanvas = state.page1Canvas;
 
-    // Cached DOM references
     const el = {
-      downloadStandaloneHtmlBtn: document.getElementById('downloadStandaloneHtmlBtn'),
-      copyFullCodeBtn: document.getElementById('copyFullCodeBtn'),
+      downloadPublicHtmlBtn: document.getElementById('downloadPublicHtmlBtn'),
       toastContainer: document.getElementById('toastContainer'),
       activeCardBadge: document.getElementById('activeCardBadge'),
       cardTabs: Array.from(document.querySelectorAll('.card-tab')),
+      idCardModeWrapper: document.getElementById('idCardModeWrapper'),
+      passportModeWrapper: document.getElementById('passportModeWrapper'),
       dropZone: document.getElementById('dropZone'),
       pdfInput: document.getElementById('pdfInput'),
       fileLabel: document.getElementById('fileLabel'),
@@ -750,7 +837,24 @@
       backRightVal: document.getElementById('backRightVal'),
       backTopVal: document.getElementById('backTopVal'),
       backBottomVal: document.getElementById('backBottomVal'),
-      backEdgeSummary: document.getElementById('backEdgeSummary')
+      backEdgeSummary: document.getElementById('backEdgeSummary'),
+      photoDropZone: document.getElementById('photoDropZone'),
+      passportPhotoInput: document.getElementById('passportPhotoInput'),
+      photoFileLabel: document.getElementById('photoFileLabel'),
+      photoCountBadge: document.getElementById('photoCountBadge'),
+      qtyBtns: Array.from(document.querySelectorAll('.qty-btn')),
+      photoWidthCm: document.getElementById('photoWidthCm'),
+      photoHeightCm: document.getElementById('photoHeightCm'),
+      resetPassportSizeBtn: document.getElementById('resetPassportSizeBtn'),
+      photoBorderPx: document.getElementById('photoBorderPx'),
+      photoGapMm: document.getElementById('photoGapMm'),
+      fitCoverBtn: document.getElementById('fitCoverBtn'),
+      fitStretchBtn: document.getElementById('fitStretchBtn'),
+      downloadPassportPdfBtn: document.getElementById('downloadPassportPdfBtn'),
+      downloadPassportPngBtn: document.getElementById('downloadPassportPngBtn'),
+      downloadPassportJpgBtn: document.getElementById('downloadPassportJpgBtn'),
+      passportSheetSummary: document.getElementById('passportSheetSummary'),
+      passportPreviewCanvas: document.getElementById('passportPreviewCanvas')
     };
 
     function notify(message, tone = 'info') {
@@ -766,7 +870,7 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
-      }, 3800);
+      }, 3600);
     }
 
     function setLoading(isLoading, labelText = '') {
@@ -788,10 +892,40 @@
     }
 
     function switchCardType(newType) {
-      if (!CARD_PROFILES[newType]) return;
       state.cardType = newType;
-      const profile = CARD_PROFILES[newType];
 
+      el.cardTabs.forEach((btn) => {
+        const isActive = btn.dataset.cardType === newType;
+        const dot = btn.querySelector('.tab-dot');
+        if (isActive) {
+          if (newType === 'passport') {
+            btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition-all cursor-pointer col-span-2 sm:col-span-1';
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 tab-dot';
+          } else {
+            btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer';
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot';
+          }
+        } else {
+          const extraSpan = btn.dataset.cardType === 'passport' ? ' col-span-2 sm:col-span-1' : '';
+          btn.className = `card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer${extraSpan}`;
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot';
+        }
+      });
+
+      if (newType === 'passport') {
+        el.activeCardBadge.textContent = 'Selected: Passport Photo A4 Sheet';
+        el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold self-start sm:self-auto';
+        el.idCardModeWrapper.classList.add('hidden');
+        el.passportModeWrapper.classList.remove('hidden');
+        renderPassportSheet();
+        return;
+      }
+
+      el.passportModeWrapper.classList.add('hidden');
+      el.idCardModeWrapper.classList.remove('hidden');
+      el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto';
+
+      const profile = CARD_PROFILES[newType];
       state.pdfBytes = null;
       el.pdfInput.value = '';
       el.pdfPassword.value = '';
@@ -810,18 +944,6 @@
       el.passwordRuleBox.innerHTML = profile.ruleHtml;
       el.modalPwdHint.innerHTML = profile.modalHintHtml;
       el.workspaceHeading.textContent = `${profile.label} — 100% Lossless Cropped Front & Back`;
-
-      el.cardTabs.forEach((btn) => {
-        const isActive = btn.dataset.cardType === newType;
-        const dot = btn.querySelector('.tab-dot');
-        if (isActive) {
-          btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer';
-          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot';
-        } else {
-          btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer';
-          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot';
-        }
-      });
 
       state.boxes.front = { ...profile.defaults.front };
       state.boxes.back  = { ...profile.defaults.back };
@@ -865,6 +987,31 @@
       }
     }
 
+    // Export a clean protected version (without export button & with right-click/F12 blocked) for sharing with friends
+    el.downloadPublicHtmlBtn.addEventListener('click', () => {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const btn = cloneDoc.querySelector('#downloadPublicHtmlBtn');
+      if (btn) btn.remove();
+
+      const shieldScript = cloneDoc.ownerDocument.createElement('script');
+      shieldScript.textContent = `
+        document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+        document.addEventListener('keydown', function(e){
+          if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
+            e.preventDefault();
+          }
+        });
+      `;
+      cloneDoc.querySelector('body').appendChild(shieldScript);
+
+      const htmlOut = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+      triggerReliableDownload(blob, 'PVC-Card-And-Photo-Studio-Protected.html');
+    });
+
+    // =========================================================
+    // ID CARD CROPPER LOGIC
+    // =========================================================
     function getSideAspect(side) {
       return side === 'front' ? state.frontPageAspect : state.backPageAspect;
     }
@@ -894,68 +1041,43 @@
         if (anchor === 'bottom' || anchor === 's') {
           h = Math.max(minSpan, Math.min(b.bottom, 1 - b.top));
           w = normWidthFromHeight(h, pageAspect);
-          if (b.left + w > 1) {
-            w = 1 - b.left;
-            h = normHeightFromWidth(w, pageAspect);
-          }
+          if (b.left + w > 1) { w = 1 - b.left; h = normHeightFromWidth(w, pageAspect); }
           b.right = b.left + w;
           b.bottom = b.top + h;
         } else if (anchor === 'top' || anchor === 'n') {
           h = Math.max(minSpan, Math.min(b.bottom, 1 - minSpan));
           w = normWidthFromHeight(h, pageAspect);
-          if (b.left + w > 1) {
-            w = 1 - b.left;
-            h = normHeightFromWidth(w, pageAspect);
-          }
+          if (b.left + w > 1) { w = 1 - b.left; h = normHeightFromWidth(w, pageAspect); }
           b.right = b.left + w;
           b.top = Math.max(0, b.bottom - h);
         } else if (anchor === 'right' || anchor === 'e') {
           w = Math.max(minSpan, Math.min(1 - b.left, 0.96));
           h = normHeightFromWidth(w, pageAspect);
-          if (b.top + h > 1) {
-            h = 1 - b.top;
-            w = normWidthFromHeight(h, pageAspect);
-          }
+          if (b.top + h > 1) { h = 1 - b.top; w = normWidthFromHeight(h, pageAspect); }
           b.right = b.left + w;
           b.bottom = b.top + h;
         } else if (anchor === 'left' || anchor === 'w') {
           w = Math.max(minSpan, Math.min(b.right, 0.96));
           h = normHeightFromWidth(w, pageAspect);
-          if (b.top + h > 1) {
-            h = 1 - b.top;
-            w = normWidthFromHeight(h, pageAspect);
-          }
+          if (b.top + h > 1) { h = 1 - b.top; w = normWidthFromHeight(h, pageAspect); }
           b.left = Math.max(0, b.right - w);
           b.bottom = b.top + h;
         } else {
           b.top = Math.max(0, b.bottom - h);
-          if (b.top === 0) {
-            h = b.bottom;
-            w = normWidthFromHeight(h, pageAspect);
-          }
+          if (b.top === 0) { h = b.bottom; w = normWidthFromHeight(h, pageAspect); }
           b.right = Math.min(1, b.left + w);
         }
       }
     }
 
-    /**
-     * Intelligent Per-Card Auto-Crop Detection
-     */
     function autoDetectCardBounds() {
       const type = state.cardType;
-
-      if (type === 'aadhaar') {
-        detectAadhaarBounds();
-      } else if (type === 'pan') {
-        detectPanBounds();
-      } else if (type === 'voter') {
-        detectVoterBounds();
-      } else if (type === 'ration') {
-        detectRationBounds();
-      }
+      if (type === 'aadhaar') detectAadhaarBounds();
+      else if (type === 'pan') detectPanBounds();
+      else if (type === 'voter') detectVoterBounds();
+      else if (type === 'ration') detectRationBounds();
     }
 
-    // 1. e-Aadhaar: Detects solid black bottom line & outer vertical lines, insets inside scissor dots
     function detectAadhaarBounds() {
       const src = state.frontSourceCanvas;
       if (!src || !src.width || !src.height) return;
@@ -979,8 +1101,7 @@
       let bottomLineY = Math.floor(h * 0.920);
       let bestBottomScore = 0;
       for (let y = Math.floor(h * 0.85); y < Math.floor(h * 0.985); y++) {
-        let darkPixels = 0;
-        let totalSamples = 0;
+        let darkPixels = 0, totalSamples = 0;
         for (let x = Math.floor(w * 0.08); x < Math.floor(w * 0.47); x += 2) {
           totalSamples++;
           if (lum(x, y) < 110) darkPixels++;
@@ -1045,9 +1166,6 @@
       normalizeBox('back', 'bl');
     }
 
-    // 2. e-PAN Card:
-    // - Front (Left): Includes extra blue margin to the right of the QR code
-    // - Back (Right): Starts strictly after the center Fold/Scissor dotted line right at the Back PAN card's blue left edge
     function detectPanBounds() {
       const src = state.frontSourceCanvas;
       if (!src || !src.width || !src.height) return;
@@ -1120,9 +1238,6 @@
       normalizeBox('back', 'bl');
     }
 
-    // 3. Voter ID (e-EPIC):
-    // Detects the exact solid outer black border lines of BOTH Front (Left) and Back (Right) cards
-    // so there is zero white gap on the left or top of the Back Voter ID card!
     function detectVoterBounds() {
       const src = state.frontSourceCanvas;
       if (!src || !src.width || !src.height) return;
@@ -1136,7 +1251,6 @@
       ctx.drawImage(src, 0, 0, w, h);
       const pixels = ctx.getImageData(0, 0, w, h).data;
 
-      // Voter ID card is enclosed by a crisp dark/black rectangular outline (lum < 145)
       const isDarkBorderPixel = (x, y) => {
         const i = (y * w + x) * 4;
         const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
@@ -1149,12 +1263,9 @@
         const y0 = Math.floor(h * 0.03);
         const y1 = Math.floor(h * 0.30);
 
-        // 1. Find top and bottom horizontal border lines of the card box
-        let topBorderY = -1;
-        let bottomBorderY = -1;
+        let topBorderY = -1, bottomBorderY = -1;
         for (let y = y0; y <= y1; y++) {
-          let darkCount = 0;
-          let samples = 0;
+          let darkCount = 0, samples = 0;
           for (let x = x0 + 15; x <= x1 - 15; x += 2) {
             samples++;
             if (isDarkBorderPixel(x, y)) darkCount++;
@@ -1167,48 +1278,35 @@
 
         if (topBorderY === -1 || (bottomBorderY - topBorderY) < h * 0.12) return null;
 
-        // 2. Find left and right vertical border lines strictly between topBorderY and bottomBorderY
         const midX = Math.floor((x0 + x1) / 2);
-        let leftBorderX = -1;
-        let rightBorderX = -1;
+        let leftBorderX = -1, rightBorderX = -1;
 
         for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
-          let darkCount = 0;
-          let samples = 0;
+          let darkCount = 0, samples = 0;
           for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
             samples++;
             if (isDarkBorderPixel(x, y)) darkCount++;
           }
-          if (darkCount > samples * 0.65) {
-            leftBorderX = x;
-            break;
-          }
+          if (darkCount > samples * 0.65) { leftBorderX = x; break; }
         }
 
         for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
-          let darkCount = 0;
-          let samples = 0;
+          let darkCount = 0, samples = 0;
           for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
             samples++;
             if (isDarkBorderPixel(x, y)) darkCount++;
           }
-          if (darkCount > samples * 0.65) {
-            rightBorderX = x;
-            break;
-          }
+          if (darkCount > samples * 0.65) { rightBorderX = x; break; }
         }
 
-        if (leftBorderX === -1 || rightBorderX === -1 || (rightBorderX - leftBorderX) < w * 0.30) {
-          return null;
-        }
+        if (leftBorderX === -1 || rightBorderX === -1 || (rightBorderX - leftBorderX) < w * 0.30) return null;
 
-        // Inset 1.5px inside the outer black border line for a clean borderless PVC print
-        const left = (leftBorderX + 1.5) / w;
-        const right = (rightBorderX - 1.5) / w;
-        const top = (topBorderY + 1.5) / h;
-        const bottom = (bottomBorderY - 1.5) / h;
-
-        return { left, right, top, bottom };
+        return {
+          left: (leftBorderX + 1.5) / w,
+          right: (rightBorderX - 1.5) / w,
+          top: (topBorderY + 1.5) / h,
+          bottom: (bottomBorderY - 1.5) / h
+        };
       };
 
       const frontDetected = detectSolidCardOutline(0.02, 0.495);
@@ -1220,8 +1318,6 @@
       normalizeBox('back', 'bl');
     }
 
-    // 4. Haryana Ration Card (2-Page PDF):
-    // Scans center strip of the brown header and bottom brown footer (including the helpline & email row)
     function detectRationBounds() {
       const detectRationCardBox = (canvas, aspect, fallbackBox) => {
         if (!canvas || !canvas.width || !canvas.height) return { ...fallbackBox };
@@ -1242,46 +1338,31 @@
 
         const bandRows = [];
         for (let y = Math.floor(h * 0.02); y < Math.floor(h * 0.72); y++) {
-          let tanCount = 0;
-          let samples = 0;
+          let tanCount = 0, samples = 0;
           for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
             samples++;
             if (isTanBandPixel(x, y)) tanCount++;
           }
-          if (tanCount > samples * 0.55) {
-            bandRows.push(y);
-          }
+          if (tanCount > samples * 0.55) bandRows.push(y);
         }
 
-        if (bandRows.length < 15) {
-          return { ...fallbackBox };
-        }
+        if (bandRows.length < 15) return { ...fallbackBox };
 
         const topY = bandRows[0];
         let bottomY = bandRows[bandRows.length - 1];
 
         while (bottomY + 1 < h) {
-          let tanCount = 0;
-          let samples = 0;
+          let tanCount = 0, samples = 0;
           for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
             samples++;
             if (isTanBandPixel(x, bottomY + 1)) tanCount++;
           }
-          if (tanCount > samples * 0.40) {
-            bottomY++;
-          } else {
-            break;
-          }
+          if (tanCount > samples * 0.40) bottomY++;
+          else break;
         }
 
         let minX = w, maxX = 0;
-        const checkYs = [
-          topY + 4,
-          Math.min(bottomY, topY + 14),
-          Math.max(topY, bottomY - 14),
-          Math.max(topY, bottomY - 4)
-        ];
-
+        const checkYs = [topY + 4, Math.min(bottomY, topY + 14), Math.max(topY, bottomY - 14), Math.max(topY, bottomY - 4)];
         for (const y of checkYs) {
           for (let x = Math.floor(w * 0.02); x < Math.floor(w * 0.98); x++) {
             if (isTanBandPixel(x, y)) {
@@ -1291,9 +1372,7 @@
           }
         }
 
-        if ((maxX - minX) < w * 0.50 || (bottomY - topY) < h * 0.14) {
-          return { ...fallbackBox };
-        }
+        if ((maxX - minX) < w * 0.50 || (bottomY - topY) < h * 0.14) return { ...fallbackBox };
 
         return {
           left: Math.max(0, (minX + 0.5) / w),
@@ -1303,16 +1382,8 @@
         };
       };
 
-      state.boxes.front = detectRationCardBox(
-        state.page1Canvas,
-        state.frontPageAspect,
-        CARD_PROFILES.ration.defaults.front
-      );
-      state.boxes.back = detectRationCardBox(
-        state.page2Canvas,
-        state.backPageAspect,
-        CARD_PROFILES.ration.defaults.back
-      );
+      state.boxes.front = detectRationCardBox(state.page1Canvas, state.frontPageAspect, CARD_PROFILES.ration.defaults.front);
+      state.boxes.back  = detectRationCardBox(state.page2Canvas, state.backPageAspect, CARD_PROFILES.ration.defaults.back);
       normalizeBox('front', 'bl');
       normalizeBox('back', 'bl');
     }
@@ -1335,9 +1406,7 @@
       const ctx = out.getContext('2d', { alpha: false });
       const needsStretch = Math.abs(out.height - sh) > 2;
       ctx.imageSmoothingEnabled = needsStretch;
-      if (needsStretch) {
-        ctx.imageSmoothingQuality = 'high';
-      }
+      if (needsStretch) ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
 
       return out;
@@ -1402,18 +1471,10 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
 
-      await page.render({
-        canvasContext: ctx,
-        viewport: viewport,
-        intent: 'print'
-      }).promise;
-
+      await page.render({ canvasContext: ctx, viewport: viewport, intent: 'print' }).promise;
       return viewport.width / viewport.height;
     }
 
-    /**
-     * Render PDF page(s) at ultra-sharp 8.0x scale (~576 DPI) into isolated page canvases
-     */
     async function renderPdfPage(password = '') {
       const profile = CARD_PROFILES[state.cardType];
       if (!state.pdfBytes) {
@@ -1431,7 +1492,6 @@
         });
 
         const pdfDoc = await loadingTask.promise;
-
         state.frontPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 1, state.page1Canvas);
         state.frontSourceCanvas = state.page1Canvas;
 
@@ -1480,14 +1540,10 @@
         setLoading(false);
         if (err && (err.name === 'PasswordException' || (err.message && err.message.toLowerCase().includes('password')))) {
           el.passwordModal.classList.remove('hidden');
-          if (password) {
-            el.modalPwdError.classList.remove('hidden');
-          } else {
-            el.modalPwdError.classList.add('hidden');
-          }
+          if (password) el.modalPwdError.classList.remove('hidden');
+          else el.modalPwdError.classList.add('hidden');
           setTimeout(() => el.modalPasswordInput.focus(), 80);
         } else {
-          console.error(err);
           showError('PDF open karne mein dikkat aayi: ' + (err.message || 'Invalid PDF file.'));
         }
       }
@@ -1500,10 +1556,7 @@
       const filename = `${state.baseName}_${side.toUpperCase()}_PVC_Lossless.${ext}`;
 
       canvas.toBlob((blob) => {
-        if (!blob) {
-          notify('Image generate nahi ho payi.', 'error');
-          return;
-        }
+        if (!blob) { notify('Image generate nahi ho payi.', 'error'); return; }
         triggerReliableDownload(blob, filename);
       }, mime, 1.0);
     }
@@ -1533,57 +1586,32 @@
     }
 
     function downloadA4PrintPdf() {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        notify('jsPDF library load nahi hui.', 'error');
-        return;
-      }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
       const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
       const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
-
       const marginX = (210 - (PVC_WIDTH_MM * 2 + 10)) / 2;
       const topY = 18;
-      const frontX = marginX;
-      const backX = marginX + PVC_WIDTH_MM + 10;
-
-      doc.addImage(frontData, 'PNG', frontX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-      doc.addImage(backData,  'PNG', backX,  topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-
+      doc.addImage(frontData, 'PNG', marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
+      doc.addImage(backData,  'PNG', marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
       doc.setDrawColor(140, 140, 140);
       doc.setLineWidth(0.2);
-      doc.rect(frontX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      doc.rect(backX,  topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-
-      const pdfBlob = doc.output('blob');
-      triggerReliableDownload(pdfBlob, `${state.baseName}_A4_PrintSheet_Lossless.pdf`);
+      doc.rect(marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      doc.rect(marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_A4_PrintSheet_Lossless.pdf`);
     }
 
     function download2PagePvcPdf() {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        notify('jsPDF library load nahi hui.', 'error');
-        return;
-      }
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: [PVC_WIDTH_MM, PVC_HEIGHT_MM]
-      });
-
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [PVC_WIDTH_MM, PVC_HEIGHT_MM] });
       const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
       const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
-
       doc.addImage(frontData, 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
       doc.addPage([PVC_WIDTH_MM, PVC_HEIGHT_MM], 'landscape');
       doc.addImage(backData,  'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-
-      const pdfBlob = doc.output('blob');
-      triggerReliableDownload(pdfBlob, `${state.baseName}_2Page_PVC_Lossless.pdf`);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_2Page_PVC_Lossless.pdf`);
     }
 
-    // --- File Input & Drag-Drop Handlers ---
     async function handleFileSelected(file) {
       if (!file) return;
       const profile = CARD_PROFILES[state.cardType];
@@ -1599,9 +1627,7 @@
     }
 
     el.pdfInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleFileSelected(e.target.files[0]);
-      }
+      if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]);
     });
 
     ['dragenter', 'dragover'].forEach((evt) => {
@@ -1620,14 +1646,10 @@
 
     el.dropZone.addEventListener('drop', (e) => {
       const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files[0]) {
-        handleFileSelected(files[0]);
-      }
+      if (files && files[0]) handleFileSelected(files[0]);
     });
 
-    el.processBtn.addEventListener('click', () => {
-      renderPdfPage(el.pdfPassword.value.trim());
-    });
+    el.processBtn.addEventListener('click', () => renderPdfPage(el.pdfPassword.value.trim()));
 
     el.togglePwdBtn.addEventListener('click', () => {
       const isPwd = el.pdfPassword.type === 'password';
@@ -1641,24 +1663,16 @@
       el.toggleModalPwdBtn.textContent = isPwd ? 'Hide' : 'Show';
     });
 
-    el.cancelModalBtn.addEventListener('click', () => {
-      el.passwordModal.classList.add('hidden');
-    });
-
+    el.cancelModalBtn.addEventListener('click', () => el.passwordModal.classList.add('hidden'));
     el.submitModalBtn.addEventListener('click', () => {
       const pwd = el.modalPasswordInput.value.trim();
       el.pdfPassword.value = pwd;
       renderPdfPage(pwd);
     });
-
     el.modalPasswordInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        el.submitModalBtn.click();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); el.submitModalBtn.click(); }
     });
 
-    // --- Export & Action Buttons ---
     el.saveFrontPngBtn.addEventListener('click', () => downloadCardImage('front', 'png'));
     el.saveFrontJpgBtn.addEventListener('click', () => downloadCardImage('front', 'jpg'));
     el.openFrontTabBtn.addEventListener('click', () => openCardInNewTab('front'));
@@ -1672,34 +1686,18 @@
     el.saveA4PdfBtn.addEventListener('click', downloadA4PrintPdf);
     el.save2PagePdfBtn.addEventListener('click', download2PagePvcPdf);
 
-    // --- Auto-Detect & Manual Adjust Controls ---
-    el.redetectBtn.addEventListener('click', () => {
-      autoDetectCardBounds();
-      refreshAllPreviews();
-      notify('Auto-crop reset ho gaya!', 'info');
-    });
-
-    el.resetCropBtn.addEventListener('click', () => {
-      autoDetectCardBounds();
-      refreshAllPreviews();
-      notify('Auto-crop reset ho gaya.', 'info');
-    });
+    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop reset ho gaya!', 'info'); });
+    el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop reset ho gaya.', 'info'); });
 
     el.toggleAdjustBtn.addEventListener('click', () => {
       const isHidden = el.adjustCropSection.classList.toggle('hidden');
       el.toggleAdjustText.textContent = isHidden ? 'Edges Adjust Karein' : 'Adjust Panel Band Karein';
-      if (!isHidden) {
-        el.adjustCropSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (!isHidden) el.adjustCropSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     el.lockRatioCheckbox.addEventListener('change', (e) => {
       state.lockRatio = e.target.checked;
-      if (state.lockRatio) {
-        normalizeBox('front', 'bl');
-        normalizeBox('back', 'bl');
-        refreshAllPreviews();
-      }
+      if (state.lockRatio) { normalizeBox('front', 'bl'); normalizeBox('back', 'bl'); refreshAllPreviews(); }
     });
 
     el.fitToPvcCheckbox.addEventListener('change', (e) => {
@@ -1730,16 +1728,7 @@
         e.preventDefault();
         const handle = e.target.dataset.handle || 'move';
         const rect = containerEl.getBoundingClientRect();
-        state.drag = {
-          side,
-          boxEl,
-          handle,
-          startX: e.clientX,
-          startY: e.clientY,
-          rectW: rect.width,
-          rectH: rect.height,
-          orig: { ...state.boxes[side] }
-        };
+        state.drag = { side, boxEl, handle, startX: e.clientX, startY: e.clientY, rectW: rect.width, rectH: rect.height, orig: { ...state.boxes[side] } };
         boxEl.setPointerCapture(e.pointerId);
       });
 
@@ -1757,23 +1746,11 @@
           b.top = Math.max(0, Math.min(1 - h, o.top + dy));
           b.right = b.left + w;
           b.bottom = b.top + h;
-        } else if (state.drag.handle === 'n') {
-          b.top = o.top + dy;
-          normalizeBox(side, 'top');
-        } else if (state.drag.handle === 's') {
-          b.bottom = o.bottom + dy;
-          normalizeBox(side, 'bottom');
-        } else if (state.drag.handle === 'w') {
-          b.left = o.left + dx;
-          normalizeBox(side, 'left');
-        } else if (state.drag.handle === 'e') {
-          b.right = o.right + dx;
-          normalizeBox(side, 'right');
-        } else if (state.drag.handle === 'se') {
-          b.right = o.right + dx;
-          b.bottom = o.bottom + dy;
-          normalizeBox(side, 'right');
-        }
+        } else if (state.drag.handle === 'n') { b.top = o.top + dy; normalizeBox(side, 'top'); }
+        else if (state.drag.handle === 's') { b.bottom = o.bottom + dy; normalizeBox(side, 'bottom'); }
+        else if (state.drag.handle === 'w') { b.left = o.left + dx; normalizeBox(side, 'left'); }
+        else if (state.drag.handle === 'e') { b.right = o.right + dx; normalizeBox(side, 'right'); }
+        else if (state.drag.handle === 'se') { b.right = o.right + dx; b.bottom = o.bottom + dy; normalizeBox(side, 'right'); }
         refreshAllPreviews();
       });
 
@@ -1790,20 +1767,234 @@
     setupInteractiveBoxDrag(el.frontDualCropBox, el.frontPageEditorContainer, 'front');
     setupInteractiveBoxDrag(el.backDualCropBox, el.backPageEditorContainer, 'back');
 
-    el.downloadStandaloneHtmlBtn.addEventListener('click', () => {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      triggerReliableDownload(blob, 'All-in-One-PVC-Card-Cropper-Lossless.html');
+    // =========================================================
+    // PASSPORT PHOTO A4 SHEET STUDIO (8.27 IN x 11.69 IN)
+    // =========================================================
+    function buildPassportSheetCanvas(scaleFactor = 1.0) {
+      const p = state.passport;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(A4_PX_W * scaleFactor);
+      canvas.height = Math.round(A4_PX_H * scaleFactor);
+
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const photoW = p.widthCm * PX_PER_CM * scaleFactor;
+      const photoH = p.heightCm * PX_PER_CM * scaleFactor;
+      const gapPx  = p.gapMm * PX_PER_MM * scaleFactor;
+      const borderW = Math.max(0, p.borderPx * scaleFactor);
+
+      const cols = 5;
+      const marginLeft = 4.5 * PX_PER_MM * scaleFactor;
+      const marginTop  = 5.0 * PX_PER_MM * scaleFactor;
+
+      for (let i = 0; i < p.count; i++) {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const x = marginLeft + col * (photoW + gapPx);
+        const y = marginTop + row * (photoH + gapPx);
+
+        if (y + photoH > canvas.height) break;
+
+        if (p.img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, photoW, photoH);
+          ctx.clip();
+
+          if (p.cropCover) {
+            const imgAspect = p.img.width / p.img.height;
+            const boxAspect = photoW / photoH;
+            let sx = 0, sy = 0, sw = p.img.width, sh = p.img.height;
+            if (imgAspect > boxAspect) {
+              sw = p.img.height * boxAspect;
+              sx = (p.img.width - sw) / 2;
+            } else {
+              sh = p.img.width / boxAspect;
+              sy = Math.max(0, (p.img.height - sh) * 0.25);
+            }
+            ctx.drawImage(p.img, sx, sy, sw, sh, x, y, photoW, photoH);
+          } else {
+            ctx.drawImage(p.img, 0, 0, p.img.width, p.img.height, x, y, photoW, photoH);
+          }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x, y, photoW, photoH);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `600 ${Math.round(24 * scaleFactor)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`Photo ${i + 1}`, x + photoW / 2, y + photoH / 2);
+        }
+
+        if (borderW > 0) {
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = borderW;
+          ctx.strokeRect(
+            x + borderW / 2,
+            y + borderW / 2,
+            photoW - borderW,
+            photoH - borderW
+          );
+        }
+      }
+
+      return canvas;
+    }
+
+    function renderPassportSheet() {
+      const p = state.passport;
+      const rows = Math.ceil(p.count / 5);
+      el.photoCountBadge.textContent = `${p.count} Photos (${rows} ${rows === 1 ? 'Row' : 'Rows'})`;
+      el.passportSheetSummary.textContent = `${p.widthCm.toFixed(2)} × ${p.heightCm.toFixed(2)} cm • ${p.count} Photos • ${p.borderPx}px Border`;
+
+      const preview = buildPassportSheetCanvas(0.4);
+      el.passportPreviewCanvas.width = preview.width;
+      el.passportPreviewCanvas.height = preview.height;
+      el.passportPreviewCanvas.getContext('2d').drawImage(preview, 0, 0);
+    }
+
+    function handlePassportPhotoSelected(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        notify('Kripya JPG ya PNG photo select karein.', 'error');
+        return;
+      }
+      state.passport.baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'Passport_Photo_A4';
+      el.photoFileLabel.innerHTML = `Selected: <span class="text-emerald-700 font-extrabold">${file.name}</span>`;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.passport.img = img;
+          renderPassportSheet();
+          notify(`${state.passport.count} photos ki A4 sheet taiyar hai!`, 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    el.passportPhotoInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handlePassportPhotoSelected(e.target.files[0]);
     });
 
-    el.copyFullCodeBtn.addEventListener('click', async () => {
-      try {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        await navigator.clipboard.writeText(htmlContent);
-        notify('Pura HTML code clipboard par copy ho gaya!', 'success');
-      } catch (err) {
-        notify('Code copy nahi ho paya — Download Standalone HTML button use karein.', 'error');
+    ['dragenter', 'dragover'].forEach((evt) => {
+      el.photoDropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.photoDropZone.classList.add('border-emerald-600', 'bg-emerald-50');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evt) => {
+      el.photoDropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.photoDropZone.classList.remove('border-emerald-600', 'bg-emerald-50');
+      });
+    });
+
+    el.photoDropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) handlePassportPhotoSelected(files[0]);
+    });
+
+    el.qtyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const count = parseInt(btn.dataset.count, 10);
+        state.passport.count = count;
+        el.qtyBtns.forEach((b) => {
+          const active = parseInt(b.dataset.count, 10) === count;
+          b.className = active
+            ? 'qty-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold cursor-pointer'
+            : 'qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer';
+        });
+        renderPassportSheet();
+      });
+    });
+
+    el.photoWidthCm.addEventListener('input', () => {
+      const val = parseFloat(el.photoWidthCm.value);
+      if (val >= 1.0 && val <= 10.0) {
+        state.passport.widthCm = val;
+        renderPassportSheet();
       }
+    });
+
+    el.photoHeightCm.addEventListener('input', () => {
+      const val = parseFloat(el.photoHeightCm.value);
+      if (val >= 1.0 && val <= 12.0) {
+        state.passport.heightCm = val;
+        renderPassportSheet();
+      }
+    });
+
+    el.resetPassportSizeBtn.addEventListener('click', () => {
+      state.passport.widthCm = 3.50;
+      state.passport.heightCm = 4.50;
+      el.photoWidthCm.value = '3.50';
+      el.photoHeightCm.value = '4.50';
+      renderPassportSheet();
+    });
+
+    el.photoBorderPx.addEventListener('input', () => {
+      const val = parseInt(el.photoBorderPx.value, 10);
+      if (!isNaN(val) && val >= 0 && val <= 20) {
+        state.passport.borderPx = val;
+        renderPassportSheet();
+      }
+    });
+
+    el.photoGapMm.addEventListener('input', () => {
+      const val = parseFloat(el.photoGapMm.value);
+      if (!isNaN(val) && val >= 0.5 && val <= 20) {
+        state.passport.gapMm = val;
+        renderPassportSheet();
+      }
+    });
+
+    el.fitCoverBtn.addEventListener('click', () => {
+      state.passport.cropCover = true;
+      el.fitCoverBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer';
+      el.fitStretchBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer';
+      renderPassportSheet();
+    });
+
+    el.fitStretchBtn.addEventListener('click', () => {
+      state.passport.cropCover = false;
+      el.fitStretchBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer';
+      el.fitCoverBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer';
+      renderPassportSheet();
+    });
+
+    el.downloadPassportPngBtn.addEventListener('click', () => {
+      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      const fullCanvas = buildPassportSheetCanvas(1.0);
+      fullCanvas.toBlob((blob) => {
+        triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.png`);
+      }, 'image/png', 1.0);
+    });
+
+    el.downloadPassportJpgBtn.addEventListener('click', () => {
+      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      const fullCanvas = buildPassportSheetCanvas(1.0);
+      fullCanvas.toBlob((blob) => {
+        triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.jpg`);
+      }, 'image/jpeg', 1.0);
+    });
+
+    el.downloadPassportPdfBtn.addEventListener('click', () => {
+      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'in',
+        format: [A4_WIDTH_IN, A4_HEIGHT_IN]
+      });
+      const fullCanvas = buildPassportSheetCanvas(1.0);
+      const imgData = fullCanvas.toDataURL('image/png');
+      doc.addImage(imgData, 'PNG', 0, 0, A4_WIDTH_IN, A4_HEIGHT_IN, undefined, 'NONE');
+      triggerReliableDownload(doc.output('blob'), `${state.passport.baseName}_${state.passport.count}Photos_A4_Print.pdf`);
     });
   </script>
 </body>
