@@ -74,11 +74,12 @@
           <div id="userInfo" class="hidden items-center gap-2">
             <img id="userPhoto" alt="" referrerpolicy="no-referrer" class="w-6 h-6 rounded-full border border-slate-200" />
             <span id="userName" class="max-w-[120px] truncate"></span>
+            <span id="planBadge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"></span>
             <button id="logoutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Logout</button>
           </div>
         </div>
 
-        <button id="downloadPublicHtmlBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+        <button id="downloadPublicHtmlBtn" style="display:none" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
           </svg>
@@ -2009,44 +2010,33 @@
     });
   </script>
 
-  <!-- ===================== LOGIN GATE ===================== -->
-  <div id="loginGate" class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
-          <circle cx="8" cy="12" r="2.2"></circle>
-          <line x1="12.5" y1="10" x2="18.5" y2="10"></line>
-          <line x1="12.5" y1="13.5" x2="16.5" y2="13.5"></line>
-        </svg>
-      </div>
-      <h2 class="text-lg font-extrabold text-slate-900">Naveen Digital Service</h2>
-      <p class="text-sm text-slate-500 mt-1 mb-5">Tool use karne ke liye pehle login karein.</p>
-      <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition-colors cursor-pointer">
+  <!-- ===================== LOGIN / PAY GATE ===================== -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <div id="loginGate" class="hidden fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative">
+      <button id="gateClose" type="button" class="absolute top-3 right-4 text-slate-400 hover:text-slate-700 text-lg cursor-pointer">&#10005;</button>
+      <h2 id="gateTitle" class="text-lg font-extrabold text-slate-900">Naveen Digital Service</h2>
+      <p id="gateText" class="text-sm text-slate-500 mt-1 mb-5"></p>
+      <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
         <span>Google se Login karein</span>
       </button>
+      <button id="gatePayBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer"></button>
       <p id="gateError" class="hidden mt-3 text-xs text-red-600 font-semibold"></p>
-      <p class="text-[11px] text-slate-400 mt-4">Login karne par aapka naam aur email surakshit save hoga.</p>
     </div>
   </div>
 
-  <!-- ===================== FIREBASE (Auth + Firestore) ===================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-      onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, serverTimestamp, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp, increment, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Login zaroori rakhna hai? (false karoge to tool bina login ke bhi chalega)
-    const REQUIRE_LOGIN = true;
+    // ===== RATE YAHAN BADLEIN =====
+    const PLAN = { price: 99, days: 30 };
+    const RAZORPAY_KEY_ID = "rzp_live_U6nzNV83bnKxIu";
 
-    const firebaseConfig = {
+    const app = initializeApp({
       apiKey: "AIzaSyBvhbow3xyC8R0v3dJ-AycX7fSggXhTNSI",
       authDomain: "naveen-digital-service.firebaseapp.com",
       projectId: "naveen-digital-service",
@@ -2054,85 +2044,134 @@
       messagingSenderId: "798508411760",
       appId: "1:798508411760:web:bbc649da1adeafdb59bdb5",
       measurementId: "G-9MJ6QYE2HC"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    });
+    const auth = getAuth(app), db = getFirestore(app);
     isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
 
     const $ = (id) => document.getElementById(id);
-    const gate = $('loginGate');
-    const gateError = $('gateError');
+    const toast = (m, t) => { try { window.notify(m, t); } catch (e) {} };
+    let user = null, paidUntil = 0, pending = null;
+    const hasAccess = () => !!user && paidUntil > Date.now();
 
-    function toast(msg, type) {
-      try { if (typeof window.notify === 'function') window.notify(msg, type); } catch (e) {}
+    // ---------- gate UI ----------
+    function showError(msg) { $('gateError').textContent = msg; $('gateError').classList.remove('hidden'); }
+    function showGate() {
+      $('gateError').classList.add('hidden');
+      const needLogin = !user;
+      $('gateLoginBtn').classList.toggle('hidden', !needLogin);
+      $('gatePayBtn').classList.toggle('hidden', needLogin);
+      $('gateTitle').textContent = needLogin ? 'Download ke liye login karein' : 'Subscription lein';
+      $('gateText').textContent = needLogin
+        ? 'Preview free hai. Download karne ke liye Google se login karna hoga.'
+        : `Download unlock karne ke liye ₹${PLAN.price} mein ${PLAN.days} din ka plan lein.`;
+      $('gatePayBtn').textContent = `₹${PLAN.price} Pay karein (${PLAN.days} din)`;
+      $('loginGate').classList.remove('hidden');
     }
+    const hideGate = () => $('loginGate').classList.add('hidden');
+    $('gateClose').addEventListener('click', () => { pending = null; hideGate(); });
 
+    // ---------- login ----------
     async function doLogin() {
-      gateError.classList.add('hidden');
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-          return signInWithRedirect(auth, provider);
-        }
+      try { await signInWithPopup(auth, provider); }
+      catch (err) {
+        if (err.code === 'auth/popup-blocked') return signInWithRedirect(auth, provider);
         if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
-        gateError.textContent = err.code === 'auth/unauthorized-domain'
-          ? 'Is domain ko Firebase > Authentication > Settings > Authorized domains mein add karein.'
-          : 'Login fail: ' + (err.message || err.code);
-        gateError.classList.remove('hidden');
-        console.error(err);
+        showError(err.code === 'auth/unauthorized-domain' ? 'Is domain ko Firebase Authorized domains mein add karein.' : 'Login fail: ' + (err.code || err.message));
       }
     }
-
-    async function saveUser(user) {
-      const ref = doc(db, 'users', user.uid);
-      try {
-        const snap = await getDoc(ref);
-        const base = {
-          uid: user.uid,
-          name: user.displayName || '',
-          email: user.email || '',
-          photoURL: user.photoURL || '',
-          provider: (user.providerData[0] && user.providerData[0].providerId) || 'google.com',
-          lastLogin: serverTimestamp(),
-          loginCount: increment(1)
-        };
-        if (!snap.exists()) base.createdAt = serverTimestamp();
-        await setDoc(ref, base, { merge: true });
-      } catch (err) {
-        console.error('User save error:', err);
-        toast('User data save nahi ho paya (Firestore rules check karein).', 'error');
-      }
-    }
-
     $('gateLoginBtn').addEventListener('click', doLogin);
     $('headerLoginBtn').addEventListener('click', doLogin);
     $('logoutBtn').addEventListener('click', () => signOut(auth));
 
-    onAuthStateChanged(auth, (user) => {
+    // ---------- user data ----------
+    async function saveUser(u) {
+      const ref = doc(db, 'users', u.uid);
+      try {
+        const snap = await getDoc(ref);
+        const d = { uid: u.uid, name: u.displayName || '', email: u.email || '', photoURL: u.photoURL || '',
+          provider: (u.providerData[0] && u.providerData[0].providerId) || 'google.com',
+          lastLogin: serverTimestamp(), loginCount: increment(1) };
+        if (!snap.exists()) d.createdAt = serverTimestamp();
+        await setDoc(ref, d, { merge: true });
+      } catch (e) { console.error(e); toast('User data save nahi hua (Firestore rules check karein).', 'error'); }
+    }
+    async function loadAccess() {
+      paidUntil = 0;
+      try {
+        const s = await getDoc(doc(db, 'users', user.uid));
+        const t = s.exists() && s.data().paidUntil;
+        paidUntil = t ? t.toMillis() : 0;
+      } catch (e) { console.error(e); }
+      const b = $('planBadge');
+      b.textContent = hasAccess() ? 'Pro: ' + new Date(paidUntil).toLocaleDateString('en-GB') : 'Free';
+      b.className = 'px-2 py-0.5 rounded-md ' + (hasAccess() ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
+    }
+
+    onAuthStateChanged(auth, async (u) => {
+      user = u;
       $('authLoading').classList.add('hidden');
-      if (user) {
-        gate.classList.add('hidden');
+      if (u) {
         $('headerLoginBtn').classList.add('hidden');
-        $('userInfo').classList.remove('hidden');
-        $('userInfo').classList.add('inline-flex');
-        $('userName').textContent = user.displayName || user.email || 'User';
-        if (user.photoURL) $('userPhoto').src = user.photoURL; else $('userPhoto').classList.add('hidden');
-        saveUser(user);
+        $('userInfo').classList.remove('hidden'); $('userInfo').classList.add('inline-flex');
+        $('userName').textContent = u.displayName || u.email || 'User';
+        if (u.photoURL) { $('userPhoto').src = u.photoURL; $('userPhoto').classList.remove('hidden'); } else $('userPhoto').classList.add('hidden');
+        await saveUser(u);
+        await loadAccess();
+        if (pending) { if (hasAccess()) { hideGate(); runPending(); } else showGate(); }
       } else {
-        $('userInfo').classList.add('hidden');
-        $('userInfo').classList.remove('inline-flex');
+        paidUntil = 0;
+        $('userInfo').classList.add('hidden'); $('userInfo').classList.remove('inline-flex');
         $('headerLoginBtn').classList.remove('hidden');
-        if (REQUIRE_LOGIN) gate.classList.remove('hidden'); else gate.classList.add('hidden');
       }
     });
 
-    // Doosre scripts ke liye (future payment code isse use karega)
-    window.NDS = { auth, db };
+    // ---------- payment ----------
+    async function activatePlan(pid) {
+      const ref = doc(db, 'users', user.uid);
+      const snap = await getDoc(ref);
+      const cur = snap.exists() && snap.data().paidUntil ? snap.data().paidUntil.toMillis() : 0;
+      const next = Math.max(Date.now(), cur) + PLAN.days * 86400000;
+      await setDoc(ref, { paidUntil: Timestamp.fromMillis(next), lastPaymentId: pid, lastPaymentAt: serverTimestamp() }, { merge: true });
+      await setDoc(doc(db, 'payments', pid), { uid: user.uid, email: user.email || '', amount: PLAN.price, at: serverTimestamp() });
+    }
+    $('gatePayBtn').addEventListener('click', () => {
+      const btn = $('gatePayBtn'); btn.disabled = true; $('gateError').classList.add('hidden');
+      try {
+        const rz = new window.Razorpay({
+          key: RAZORPAY_KEY_ID, amount: PLAN.price * 100, currency: 'INR',
+          name: 'Naveen Digital Service', description: `${PLAN.days} din ka plan`,
+          prefill: { name: user.displayName || '', email: user.email || '' },
+          theme: { color: '#4f46e5' },
+          handler: async (r) => {
+            try {
+              await activatePlan(r.razorpay_payment_id);
+              await loadAccess();
+              toast('Payment safal! Plan chalu ho gaya.', 'success');
+              hideGate(); runPending();
+            } catch (e) { showError('Payment ho gaya par plan save nahi hua. Payment ID: ' + r.razorpay_payment_id + ' — humse sampark karein.'); }
+            btn.disabled = false;
+          },
+          modal: { ondismiss: () => { btn.disabled = false; } }
+        });
+        rz.on('payment.failed', (r) => { showError('Payment fail: ' + ((r.error && r.error.description) || '')); btn.disabled = false; });
+        rz.open();
+      } catch (e) { showError('Payment shuru nahi ho paya: ' + (e.message || e)); btn.disabled = false; }
+    });
+
+    // ---------- lock every download path ----------
+    const origDownload = window.triggerReliableDownload;
+    const origOpen = window.openCardInNewTab;
+    const origCopy = window.copyCardToClipboard;
+    function runPending() { const p = pending; pending = null; if (p) p(); }
+    function guard(fn) { // fn: function that does the real action
+      if (hasAccess()) return fn();
+      pending = fn; showGate();
+    }
+    window.triggerReliableDownload = (blob, name) => guard(() => origDownload(blob, name));
+    window.openCardInNewTab = (side) => guard(() => origOpen(side));
+    window.copyCardToClipboard = (side) => guard(() => origCopy(side));
   </script>
 
 </body>
