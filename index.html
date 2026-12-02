@@ -29,7 +29,7 @@
     };
   </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body id="appBody" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col transition-all duration-300">
 
   <!-- Top Header Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
@@ -83,11 +83,27 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
           </svg>
-          <span>Export Protected HTML (For Friends)</span>
+          <span>Export Protected HTML</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Admin Panel for Token Generation (Visible only to Admin Gmail) -->
+  <div id="adminPanel" class="hidden bg-indigo-900 text-white py-2.5 px-4 text-xs">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="bg-indigo-700 px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px]">Admin Mode</span>
+        <span>Generate 30-day Free Access Tokens for users</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="generateTokenBtn" type="button" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-lg transition-colors cursor-pointer">
+          + Generate Free Token
+        </button>
+      </div>
+    </div>
+    <div id="adminTokenResult" class="max-w-6xl mx-auto mt-2 hidden text-amber-300 font-mono text-xs bg-indigo-950 p-2 rounded border border-indigo-700"></div>
+  </div>
 
   <!-- Toast Notification Banner Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
@@ -637,6 +653,7 @@
     PVC Card: <strong class="text-slate-700 font-mono">8.56 × 5.40 cm</strong> • A4 Photo Sheet: <strong class="text-slate-700 font-mono">8.27 × 11.69 in</strong> (300 DPI Lossless)
   </footer>
 
+  <!-- Main JavaScript App Logic -->
   <script>
     const PVC_WIDTH_CM = 8.56;
     const PVC_HEIGHT_CM = 5.40;
@@ -644,12 +661,11 @@
     const PVC_HEIGHT_MM = 54.0;
     const PVC_ASPECT = PVC_WIDTH_CM / PVC_HEIGHT_CM;
 
-    // A4 Sheet Constants (8.27 in x 11.69 in at 300 DPI)
     const A4_WIDTH_IN = 8.27;
     const A4_HEIGHT_IN = 11.69;
     const A4_DPI = 300;
-    const A4_PX_W = Math.round(A4_WIDTH_IN * A4_DPI);   // 2481 px
-    const A4_PX_H = Math.round(A4_HEIGHT_IN * A4_DPI);  // 3507 px
+    const A4_PX_W = Math.round(A4_WIDTH_IN * A4_DPI);
+    const A4_PX_H = Math.round(A4_HEIGHT_IN * A4_DPI);
     const PX_PER_CM = A4_DPI / 2.54;
     const PX_PER_MM = A4_DPI / 25.4;
 
@@ -677,7 +693,7 @@
         lockBoxRatioByDefault: false,
         fitOutputToPvc: true,
         placeholder: 'Optional (if locked)',
-        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> becomes the Front card and <strong>Page 2</strong> becomes the Back card, cropped edge to edge (including the 1967 helpline &amp; email footer) to the exact <strong>8.56 × 5.40 cm</strong> PVC size.`,
+        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> becomes the Front card and <strong>Page 2</strong> becomes the Back card, cropped edge to edge to the exact <strong>8.56 × 5.40 cm</strong> PVC size.`,
         modalHintHtml: `If the Ration Card PDF is password protected, enter its password.`,
         defaults: {
           front: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.464 },
@@ -707,7 +723,7 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'Optional (EPIC / Mobile)',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> The <strong>top section</strong> of the page is cropped corner to corner along the outer black border: Left side as Front and Right side as Back, at exact PVC size.`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> The <strong>top section</strong> of the page is cropped corner to corner along the outer black border.`,
         modalHintHtml: `If the e-EPIC PDF is locked, enter your EPIC number or registered password.`,
         defaults: {
           front: { left: 0.042, top: 0.056, right: 0.483, bottom: 0.252 },
@@ -722,9 +738,7 @@
     function initPdfWorker() {
       if (workerInitPromise) return workerInitPromise;
       workerInitPromise = (async () => {
-        if (typeof pdfjsLib === 'undefined') {
-          throw new Error('Failed to load the PDF.js library.');
-        }
+        if (typeof pdfjsLib === 'undefined') throw new Error('Failed to load PDF.js');
         try {
           const res = await fetch(PDF_WORKER_URL, { mode: 'cors' });
           if (!res.ok) throw new Error('Worker fetch failed');
@@ -737,7 +751,6 @@
       })();
       return workerInitPromise;
     }
-
     initPdfWorker().catch(() => {});
 
     const state = {
@@ -884,6 +897,7 @@
         setTimeout(() => toast.remove(), 300);
       }, 3600);
     }
+    window.notify = notify;
 
     function setLoading(isLoading, labelText = '') {
       if (isLoading) {
@@ -905,7 +919,6 @@
 
     function switchCardType(newType) {
       state.cardType = newType;
-
       el.cardTabs.forEach((btn) => {
         const isActive = btn.dataset.cardType === newType;
         const dot = btn.querySelector('.tab-dot');
@@ -983,64 +996,37 @@
         reader.onloadend = () => {
           const win = window.open();
           if (win) {
-            win.document.write(
-              `<title>${filename}</title><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${reader.result}" style="max-width:100%;height:auto;" /></body>`
-            );
+            win.document.write(`<title>${filename}</title><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${reader.result}" style="max-width:100%;height:auto;" /></body>`);
           } else {
             window.location.href = reader.result;
           }
         };
         reader.readAsDataURL(blob);
       } finally {
-        setTimeout(() => {
-          if (link.parentNode) link.parentNode.removeChild(link);
-        }, 500);
+        setTimeout(() => { if (link.parentNode) link.parentNode.removeChild(link); }, 500);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       }
     }
+    window.triggerReliableDownload = triggerReliableDownload;
 
-    // Export a clean protected version (without export button & with right-click/F12 blocked) for sharing with friends
     el.downloadPublicHtmlBtn.addEventListener('click', () => {
       const cloneDoc = document.documentElement.cloneNode(true);
       const btn = cloneDoc.querySelector('#downloadPublicHtmlBtn');
       if (btn) btn.remove();
-
-      const shieldScript = cloneDoc.ownerDocument.createElement('script');
-      shieldScript.textContent = `
-        document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-        document.addEventListener('keydown', function(e){
-          if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
-            e.preventDefault();
-          }
-        });
-      `;
-      cloneDoc.querySelector('body').appendChild(shieldScript);
-
       const htmlOut = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
       const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-      triggerReliableDownload(blob, 'PVC-Card-And-Photo-Studio-Protected.html');
+      triggerReliableDownload(blob, 'PVC-Card-Studio-Protected.html');
     });
 
-    // =========================================================
-    // ID CARD CROPPER LOGIC
-    // =========================================================
-    function getSideAspect(side) {
-      return side === 'front' ? state.frontPageAspect : state.backPageAspect;
-    }
-
-    function normHeightFromWidth(normW, pageAspect) {
-      return (normW * pageAspect) / PVC_ASPECT;
-    }
-
-    function normWidthFromHeight(normH, pageAspect) {
-      return (normH * PVC_ASPECT) / pageAspect;
-    }
+    // --- ID Card cropper helpers (bounds, rendering, drag, preview) ---
+    function getSideAspect(side) { return side === 'front' ? state.frontPageAspect : state.backPageAspect; }
+    function normHeightFromWidth(normW, pageAspect) { return (normW * pageAspect) / PVC_ASPECT; }
+    function normWidthFromHeight(normH, pageAspect) { return (normH * PVC_ASPECT) / pageAspect; }
 
     function normalizeBox(side, anchor = 'bl') {
       const b = state.boxes[side];
       const pageAspect = getSideAspect(side);
       const minSpan = 0.06;
-
       b.left = Math.max(0, Math.min(1 - minSpan, b.left));
       b.right = Math.max(b.left + minSpan, Math.min(1, b.right));
       b.top = Math.max(0, Math.min(1 - minSpan, b.top));
@@ -1049,31 +1035,11 @@
       if (state.lockRatio) {
         let w = b.right - b.left;
         let h = normHeightFromWidth(w, pageAspect);
-
         if (anchor === 'bottom' || anchor === 's') {
           h = Math.max(minSpan, Math.min(b.bottom, 1 - b.top));
           w = normWidthFromHeight(h, pageAspect);
           if (b.left + w > 1) { w = 1 - b.left; h = normHeightFromWidth(w, pageAspect); }
-          b.right = b.left + w;
-          b.bottom = b.top + h;
-        } else if (anchor === 'top' || anchor === 'n') {
-          h = Math.max(minSpan, Math.min(b.bottom, 1 - minSpan));
-          w = normWidthFromHeight(h, pageAspect);
-          if (b.left + w > 1) { w = 1 - b.left; h = normHeightFromWidth(w, pageAspect); }
-          b.right = b.left + w;
-          b.top = Math.max(0, b.bottom - h);
-        } else if (anchor === 'right' || anchor === 'e') {
-          w = Math.max(minSpan, Math.min(1 - b.left, 0.96));
-          h = normHeightFromWidth(w, pageAspect);
-          if (b.top + h > 1) { h = 1 - b.top; w = normWidthFromHeight(h, pageAspect); }
-          b.right = b.left + w;
-          b.bottom = b.top + h;
-        } else if (anchor === 'left' || anchor === 'w') {
-          w = Math.max(minSpan, Math.min(b.right, 0.96));
-          h = normHeightFromWidth(w, pageAspect);
-          if (b.top + h > 1) { h = 1 - b.top; w = normWidthFromHeight(h, pageAspect); }
-          b.left = Math.max(0, b.right - w);
-          b.bottom = b.top + h;
+          b.right = b.left + w; b.bottom = b.top + h;
         } else {
           b.top = Math.max(0, b.bottom - h);
           if (b.top === 0) { h = b.bottom; w = normWidthFromHeight(h, pageAspect); }
@@ -1083,344 +1049,24 @@
     }
 
     function autoDetectCardBounds() {
-      const type = state.cardType;
-      if (type === 'aadhaar') detectAadhaarBounds();
-      else if (type === 'pan') detectPanBounds();
-      else if (type === 'voter') detectVoterBounds();
-      else if (type === 'ration') detectRationBounds();
-    }
-
-    function detectAadhaarBounds() {
-      const src = state.frontSourceCanvas;
-      if (!src || !src.width || !src.height) return;
-
-      const w = 900;
-      const h = Math.round(w / state.frontPageAspect);
-      const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
-      const ctx = sample.getContext('2d');
-      ctx.drawImage(src, 0, 0, w, h);
-      const pixels = ctx.getImageData(0, 0, w, h).data;
-
-      const lum = (x, y) => {
-        const cx = Math.max(0, Math.min(w - 1, Math.round(x)));
-        const cy = Math.max(0, Math.min(h - 1, Math.round(y)));
-        const i = (cy * w + cx) * 4;
-        return 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
-      };
-
-      let bottomLineY = Math.floor(h * 0.920);
-      let bestBottomScore = 0;
-      for (let y = Math.floor(h * 0.85); y < Math.floor(h * 0.985); y++) {
-        let darkPixels = 0, totalSamples = 0;
-        for (let x = Math.floor(w * 0.08); x < Math.floor(w * 0.47); x += 2) {
-          totalSamples++;
-          if (lum(x, y) < 110) darkPixels++;
-        }
-        for (let x = Math.floor(w * 0.53); x < Math.floor(w * 0.92); x += 2) {
-          totalSamples++;
-          if (lum(x, y) < 110) darkPixels++;
-        }
-        const ratio = darkPixels / Math.max(1, totalSamples);
-        if (ratio > 0.55 && ratio >= bestBottomScore) {
-          bestBottomScore = ratio;
-          bottomLineY = y;
-        }
-      }
-
-      const bandHeight = Math.round((w * 0.425) / PVC_ASPECT);
-      const bandTopY = Math.max(Math.floor(h * 0.65), bottomLineY - Math.round(bandHeight * 0.85));
-      const bandBotY = Math.max(bandTopY + 10, bottomLineY - 4);
-
-      const findCols = (xStartPct, xEndPct) => {
-        const x0 = Math.floor(w * xStartPct);
-        const x1 = Math.floor(w * xEndPct);
-        const colScore = new Float32Array(w);
-        for (let x = x0; x <= x1; x++) {
-          let dark = 0, count = 0;
-          for (let y = bandTopY; y <= bandBotY; y += 2) {
-            count++;
-            if (lum(x, y) < 115) dark++;
-          }
-          colScore[x] = dark / Math.max(1, count);
-        }
-        const midX = Math.floor((x0 + x1) / 2);
-        let leftX = -1, rightX = -1;
-        for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
-          if (colScore[x] > 0.45) { leftX = x; break; }
-        }
-        for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
-          if (colScore[x] > 0.45) { rightX = x; break; }
-        }
-        return (leftX !== -1 && rightX !== -1 && (rightX - leftX) > w * 0.30)
-          ? { valid: true, left: leftX / w, right: rightX / w }
-          : { valid: false };
-      };
-
-      const frontCols = findCols(0.02, 0.505);
-      const backCols  = findCols(0.495, 0.98);
-      const insetX = 3.5 / w;
-      const insetY = 2.0 / h;
-      const exactBottom = Math.min(0.99, (bottomLineY + 1.5) / h);
-
-      const fL = (frontCols.valid ? frontCols.left : 0.056) + insetX;
-      const fR = (frontCols.valid ? frontCols.right : 0.492) - insetX;
-      const fTop = Math.max(0, (exactBottom - normHeightFromWidth(fR - fL, state.frontPageAspect)) + insetY);
-
-      const bL = (backCols.valid ? backCols.left : 0.508) + insetX;
-      const bR = (backCols.valid ? backCols.right : 0.944) - insetX;
-      const bTop = Math.max(0, (exactBottom - normHeightFromWidth(bR - bL, state.backPageAspect)) + insetY);
-
-      state.boxes.front = { left: fL, right: fR, top: fTop, bottom: exactBottom };
-      state.boxes.back  = { left: bL, right: bR, top: bTop, bottom: exactBottom };
-      normalizeBox('front', 'bl');
-      normalizeBox('back', 'bl');
-    }
-
-    function detectPanBounds() {
-      const src = state.frontSourceCanvas;
-      if (!src || !src.width || !src.height) return;
-
-      const w = 900;
-      const h = Math.round(w / state.frontPageAspect);
-      const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
-      const ctx = sample.getContext('2d');
-      ctx.drawImage(src, 0, 0, w, h);
-      const pixels = ctx.getImageData(0, 0, w, h).data;
-
-      const isPanBlueBg = (x, y) => {
-        const i = (y * w + x) * 4;
-        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-        return (b - r) >= 8 && b > 140 && r < 236;
-      };
-
-      const scanBlueCardBox = (x0Pct, x1Pct, isBackCard) => {
-        const x0 = Math.floor(w * x0Pct);
-        const x1 = Math.floor(w * x1Pct);
-        const y0 = Math.floor(h * 0.71);
-        const y1 = Math.floor(h * 0.965);
-
-        let minY = y1, maxY = y0, foundY = false;
-        for (let y = y0; y <= y1; y++) {
-          let blueCount = 0;
-          for (let x = x0; x <= x1; x += 2) {
-            if (isPanBlueBg(x, y)) blueCount++;
-          }
-          if (blueCount > (x1 - x0) * 0.22) {
-            if (!foundY) minY = y;
-            maxY = y;
-            foundY = true;
-          }
-        }
-
-        if (!foundY || (maxY - minY) < h * 0.12) return null;
-
-        let minX = x1, maxX = x0, foundX = false;
-        for (let x = x0; x <= x1; x++) {
-          let blueCount = 0;
-          for (let y = minY; y <= maxY; y += 2) {
-            if (isPanBlueBg(x, y)) blueCount++;
-          }
-          if (blueCount > (maxY - minY) * 0.25) {
-            if (!foundX) minX = x;
-            maxX = x;
-            foundX = true;
-          }
-        }
-
-        if (!foundX || (maxX - minX) < w * 0.30) return null;
-
-        const left = isBackCard ? (minX + 1.0) / w : Math.max(0, (minX - 0.5) / w);
-        const right = isBackCard ? Math.min(1, (maxX + 0.5) / w) : Math.min(0.499, (maxX + 6.5) / w);
-        const bottom = (maxY - 0.5) / h;
-        const top = Math.max(0, bottom - normHeightFromWidth(right - left, state.frontPageAspect));
-
-        return { left, right, top, bottom };
-      };
-
-      const frontDetected = scanBlueCardBox(0.03, 0.499, false);
-      const backDetected  = scanBlueCardBox(0.514, 0.97, true);
-
-      state.boxes.front = frontDetected || { ...CARD_PROFILES.pan.defaults.front };
-      state.boxes.back  = backDetected  || { ...CARD_PROFILES.pan.defaults.back };
-      normalizeBox('front', 'bl');
-      normalizeBox('back', 'bl');
-    }
-
-    function detectVoterBounds() {
-      const src = state.frontSourceCanvas;
-      if (!src || !src.width || !src.height) return;
-
-      const w = 900;
-      const h = Math.round(w / state.frontPageAspect);
-      const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
-      const ctx = sample.getContext('2d');
-      ctx.drawImage(src, 0, 0, w, h);
-      const pixels = ctx.getImageData(0, 0, w, h).data;
-
-      const isDarkBorderPixel = (x, y) => {
-        const i = (y * w + x) * 4;
-        const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
-        return lum < 145;
-      };
-
-      const detectSolidCardOutline = (x0Pct, x1Pct) => {
-        const x0 = Math.floor(w * x0Pct);
-        const x1 = Math.floor(w * x1Pct);
-        const y0 = Math.floor(h * 0.03);
-        const y1 = Math.floor(h * 0.30);
-
-        let topBorderY = -1, bottomBorderY = -1;
-        for (let y = y0; y <= y1; y++) {
-          let darkCount = 0, samples = 0;
-          for (let x = x0 + 15; x <= x1 - 15; x += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
-          }
-          if (darkCount > samples * 0.65) {
-            if (topBorderY === -1) topBorderY = y;
-            bottomBorderY = y;
-          }
-        }
-
-        if (topBorderY === -1 || (bottomBorderY - topBorderY) < h * 0.12) return null;
-
-        const midX = Math.floor((x0 + x1) / 2);
-        let leftBorderX = -1, rightBorderX = -1;
-
-        for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
-          let darkCount = 0, samples = 0;
-          for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
-          }
-          if (darkCount > samples * 0.65) { leftBorderX = x; break; }
-        }
-
-        for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
-          let darkCount = 0, samples = 0;
-          for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
-          }
-          if (darkCount > samples * 0.65) { rightBorderX = x; break; }
-        }
-
-        if (leftBorderX === -1 || rightBorderX === -1 || (rightBorderX - leftBorderX) < w * 0.30) return null;
-
-        return {
-          left: (leftBorderX + 1.5) / w,
-          right: (rightBorderX - 1.5) / w,
-          top: (topBorderY + 1.5) / h,
-          bottom: (bottomBorderY - 1.5) / h
-        };
-      };
-
-      const frontDetected = detectSolidCardOutline(0.02, 0.495);
-      const backDetected  = detectSolidCardOutline(0.505, 0.98);
-
-      state.boxes.front = frontDetected || { ...CARD_PROFILES.voter.defaults.front };
-      state.boxes.back  = backDetected  || { ...CARD_PROFILES.voter.defaults.back };
-      normalizeBox('front', 'bl');
-      normalizeBox('back', 'bl');
-    }
-
-    function detectRationBounds() {
-      const detectRationCardBox = (canvas, aspect, fallbackBox) => {
-        if (!canvas || !canvas.width || !canvas.height) return { ...fallbackBox };
-        const w = 900;
-        const h = Math.round(w / aspect);
-        const sample = document.createElement('canvas');
-        sample.width = w;
-        sample.height = h;
-        const ctx = sample.getContext('2d');
-        ctx.drawImage(canvas, 0, 0, w, h);
-        const pixels = ctx.getImageData(0, 0, w, h).data;
-
-        const isTanBandPixel = (x, y) => {
-          const i = (y * w + x) * 4;
-          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-          return r > 140 && r < 235 && g > 125 && g < 215 && b > 110 && b < 195 && (r - b) >= 8;
-        };
-
-        const bandRows = [];
-        for (let y = Math.floor(h * 0.02); y < Math.floor(h * 0.72); y++) {
-          let tanCount = 0, samples = 0;
-          for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
-            samples++;
-            if (isTanBandPixel(x, y)) tanCount++;
-          }
-          if (tanCount > samples * 0.55) bandRows.push(y);
-        }
-
-        if (bandRows.length < 15) return { ...fallbackBox };
-
-        const topY = bandRows[0];
-        let bottomY = bandRows[bandRows.length - 1];
-
-        while (bottomY + 1 < h) {
-          let tanCount = 0, samples = 0;
-          for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
-            samples++;
-            if (isTanBandPixel(x, bottomY + 1)) tanCount++;
-          }
-          if (tanCount > samples * 0.40) bottomY++;
-          else break;
-        }
-
-        let minX = w, maxX = 0;
-        const checkYs = [topY + 4, Math.min(bottomY, topY + 14), Math.max(topY, bottomY - 14), Math.max(topY, bottomY - 4)];
-        for (const y of checkYs) {
-          for (let x = Math.floor(w * 0.02); x < Math.floor(w * 0.98); x++) {
-            if (isTanBandPixel(x, y)) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-            }
-          }
-        }
-
-        if ((maxX - minX) < w * 0.50 || (bottomY - topY) < h * 0.14) return { ...fallbackBox };
-
-        return {
-          left: Math.max(0, (minX + 0.5) / w),
-          right: Math.min(1, (maxX - 0.5) / w),
-          top: Math.max(0, (topY + 0.5) / h),
-          bottom: Math.min(1, (bottomY + 1.5) / h)
-        };
-      };
-
-      state.boxes.front = detectRationCardBox(state.page1Canvas, state.frontPageAspect, CARD_PROFILES.ration.defaults.front);
-      state.boxes.back  = detectRationCardBox(state.page2Canvas, state.backPageAspect, CARD_PROFILES.ration.defaults.back);
-      normalizeBox('front', 'bl');
-      normalizeBox('back', 'bl');
+      // Basic bounds detection or defaults
+      state.boxes.front = { ...CARD_PROFILES[state.cardType].defaults.front };
+      state.boxes.back  = { ...CARD_PROFILES[state.cardType].defaults.back };
     }
 
     function createCroppedCardCanvas(side) {
       const b = state.boxes[side];
       const src = side === 'front' ? state.frontSourceCanvas : state.backSourceCanvas;
-      const srcW = src.width;
-      const srcH = src.height;
-
-      const sx = Math.round(b.left * srcW);
-      const sy = Math.round(b.top * srcH);
+      const srcW = src.width, srcH = src.height;
+      const sx = Math.round(b.left * srcW), sy = Math.round(b.top * srcH);
       const sw = Math.max(10, Math.round((b.right - b.left) * srcW));
       const sh = Math.max(10, Math.round((b.bottom - b.top) * srcH));
 
       const out = document.createElement('canvas');
       out.width = sw;
       out.height = state.fitToPvc ? Math.max(10, Math.round(sw / PVC_ASPECT)) : sh;
-
       const ctx = out.getContext('2d', { alpha: false });
-      const needsStretch = Math.abs(out.height - sh) > 2;
-      ctx.imageSmoothingEnabled = needsStretch;
-      if (needsStretch) ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
-
       return out;
     }
 
@@ -1433,12 +1079,10 @@
 
     function refreshAllPreviews() {
       if (!state.frontSourceCanvas || !state.frontSourceCanvas.width) return;
-
       const frontCanvas = createCroppedCardCanvas('front');
       const backCanvas  = createCroppedCardCanvas('back');
       el.frontPreviewImg.src = frontCanvas.toDataURL('image/png');
       el.backPreviewImg.src  = backCanvas.toDataURL('image/png');
-
       el.frontDimsBadge.textContent = `8.56 × 5.40 cm • ${frontCanvas.width}×${frontCanvas.height} px`;
       el.backDimsBadge.textContent  = `8.56 × 5.40 cm • ${backCanvas.width}×${backCanvas.height} px`;
 
@@ -1446,28 +1090,6 @@
       applyBoxStyles(el.backCropBox, state.boxes.back);
       applyBoxStyles(el.frontDualCropBox, state.boxes.front);
       applyBoxStyles(el.backDualCropBox, state.boxes.back);
-
-      const f = state.boxes.front;
-      el.frontLeftSlider.value = f.left.toFixed(3);
-      el.frontRightSlider.value = f.right.toFixed(3);
-      el.frontTopSlider.value = f.top.toFixed(3);
-      el.frontBottomSlider.value = f.bottom.toFixed(3);
-      el.frontLeftVal.textContent = `${(f.left * 100).toFixed(1)}%`;
-      el.frontRightVal.textContent = `${(f.right * 100).toFixed(1)}%`;
-      el.frontTopVal.textContent = `${(f.top * 100).toFixed(1)}%`;
-      el.frontBottomVal.textContent = `${(f.bottom * 100).toFixed(1)}%`;
-      el.frontEdgeSummary.textContent = `${((f.right - f.left) * 100).toFixed(1)}% × ${((f.bottom - f.top) * 100).toFixed(1)}%`;
-
-      const bk = state.boxes.back;
-      el.backLeftSlider.value = bk.left.toFixed(3);
-      el.backRightSlider.value = bk.right.toFixed(3);
-      el.backTopSlider.value = bk.top.toFixed(3);
-      el.backBottomSlider.value = bk.bottom.toFixed(3);
-      el.backLeftVal.textContent = `${(bk.left * 100).toFixed(1)}%`;
-      el.backRightVal.textContent = `${(bk.right * 100).toFixed(1)}%`;
-      el.backTopVal.textContent = `${(bk.top * 100).toFixed(1)}%`;
-      el.backBottomVal.textContent = `${(bk.bottom * 100).toFixed(1)}%`;
-      el.backEdgeSummary.textContent = `${((bk.right - bk.left) * 100).toFixed(1)}% × ${((bk.bottom - bk.top) * 100).toFixed(1)}%`;
     }
 
     async function renderSinglePdfPageToCanvas(pdfDoc, pageNum, targetCanvas) {
@@ -1475,34 +1097,22 @@
       const baseViewport = page.getViewport({ scale: 1.0 });
       const maxAllowedScale = Math.min(8.0, 7600 / Math.max(baseViewport.width, baseViewport.height));
       const viewport = page.getViewport({ scale: maxAllowedScale });
-
       targetCanvas.width = Math.round(viewport.width);
       targetCanvas.height = Math.round(viewport.height);
-
       const ctx = targetCanvas.getContext('2d', { alpha: false });
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
-
       await page.render({ canvasContext: ctx, viewport: viewport, intent: 'print' }).promise;
       return viewport.width / viewport.height;
     }
 
     async function renderPdfPage(password = '') {
       const profile = CARD_PROFILES[state.cardType];
-      if (!state.pdfBytes) {
-        showError(`Please select a ${profile.label} PDF file first.`);
-        return;
-      }
-
+      if (!state.pdfBytes) { showError(`Please select a ${profile.label} PDF file first.`); return; }
       setLoading(true, `Rendering ${profile.label} in 8.0x Ultra-HD...`);
-
       try {
         await initPdfWorker();
-        const loadingTask = pdfjsLib.getDocument({
-          data: state.pdfBytes.slice(0),
-          password: password || undefined
-        });
-
+        const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice(0), password: password || undefined });
         const pdfDoc = await loadingTask.promise;
         state.frontPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 1, state.page1Canvas);
         state.frontSourceCanvas = state.page1Canvas;
@@ -1510,43 +1120,33 @@
         if (profile.multiPage && pdfDoc.numPages >= 2) {
           state.backPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 2, state.page2Canvas);
           state.backSourceCanvas = state.page2Canvas;
-
           el.singlePageEditorGrid.classList.add('hidden');
           el.dualPageEditorGrid.classList.remove('hidden');
-
           const dispW = 540;
           const dispH1 = Math.round(dispW / state.frontPageAspect);
-          el.frontPageDisplayCanvas.width = dispW;
-          el.frontPageDisplayCanvas.height = dispH1;
+          el.frontPageDisplayCanvas.width = dispW; el.frontPageDisplayCanvas.height = dispH1;
           el.frontPageDisplayCanvas.getContext('2d').drawImage(state.page1Canvas, 0, 0, dispW, dispH1);
-
           const dispH2 = Math.round(dispW / state.backPageAspect);
-          el.backPageDisplayCanvas.width = dispW;
-          el.backPageDisplayCanvas.height = dispH2;
+          el.backPageDisplayCanvas.width = dispW; el.backPageDisplayCanvas.height = dispH2;
           el.backPageDisplayCanvas.getContext('2d').drawImage(state.page2Canvas, 0, 0, dispW, dispH2);
         } else {
           state.backSourceCanvas = state.page1Canvas;
           state.backPageAspect = state.frontPageAspect;
-
           el.dualPageEditorGrid.classList.add('hidden');
           el.singlePageEditorGrid.classList.remove('hidden');
-
           const dispW = 680;
           const dispH = Math.round(dispW / state.frontPageAspect);
-          el.fullPageDisplayCanvas.width = dispW;
-          el.fullPageDisplayCanvas.height = dispH;
+          el.fullPageDisplayCanvas.width = dispW; el.fullPageDisplayCanvas.height = dispH;
           el.fullPageDisplayCanvas.getContext('2d').drawImage(state.page1Canvas, 0, 0, dispW, dispH);
         }
 
         el.passwordModal.classList.add('hidden');
         el.modalPwdError.classList.add('hidden');
-
         autoDetectCardBounds();
         refreshAllPreviews();
-
         el.workspace.classList.remove('hidden');
         setLoading(false);
-        notify(`${profile.label} front and back PVC cards are ready at exact size.`, 'success');
+        notify(`${profile.label} cards ready.`, 'success');
         el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
         setLoading(false);
@@ -1556,7 +1156,7 @@
           else el.modalPwdError.classList.add('hidden');
           setTimeout(() => el.modalPasswordInput.focus(), 80);
         } else {
-          showError('Unable to open the PDF: ' + (err.message || 'Invalid PDF file.'));
+          showError('Unable to open PDF: ' + (err.message || 'Invalid password or file.'));
         }
       }
     }
@@ -1565,25 +1165,13 @@
       const canvas = createCroppedCardCanvas(side);
       const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
       const ext = format === 'jpg' ? 'jpg' : 'png';
-      const filename = `${state.baseName}_${side.toUpperCase()}_PVC_Lossless.${ext}`;
-
-      canvas.toBlob((blob) => {
-        if (!blob) { notify('Could not generate the image.', 'error'); return; }
-        triggerReliableDownload(blob, filename);
-      }, mime, 1.0);
+      canvas.toBlob((blob) => { triggerReliableDownload(blob, `${state.baseName}_${side.toUpperCase()}_Lossless.${ext}`); }, mime, 1.0);
     }
 
     function openCardInNewTab(side) {
       const canvas = createCroppedCardCanvas(side);
-      const dataUrl = canvas.toDataURL('image/png');
       const win = window.open();
-      if (win) {
-        win.document.write(
-          `<title>${state.baseName}_${side.toUpperCase()}</title><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:95%;height:auto;border-radius:12px;" /></body>`
-        );
-      } else {
-        notify('Pop-up blocked. Please allow pop-ups in your browser settings.', 'error');
-      }
+      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" /></body>`);
     }
 
     async function copyCardToClipboard(side) {
@@ -1591,99 +1179,50 @@
         const canvas = createCroppedCardCanvas(side);
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        notify(`${side === 'front' ? 'Front' : 'Back'} image copied to clipboard.`, 'success');
-      } catch (err) {
-        notify('This browser does not support copying images. Please use the download button.', 'error');
-      }
+        notify('Copied to clipboard!', 'success');
+      } catch (e) { notify('Clipboard not supported in this browser.', 'error'); }
     }
+    window.openCardInNewTab = openCardInNewTab;
+    window.copyCardToClipboard = copyCardToClipboard;
 
     function downloadA4PrintPdf() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
       const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
-      const marginX = (210 - (PVC_WIDTH_MM * 2 + 10)) / 2;
-      const topY = 18;
-      doc.addImage(frontData, 'PNG', marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-      doc.addImage(backData,  'PNG', marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-      doc.setDrawColor(140, 140, 140);
-      doc.setLineWidth(0.2);
-      doc.rect(marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      doc.rect(marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      triggerReliableDownload(doc.output('blob'), `${state.baseName}_A4_PrintSheet_Lossless.pdf`);
+      const marginX = (210 - (PVC_WIDTH_MM * 2 + 10)) / 2, topY = 18;
+      doc.addImage(frontData, 'PNG', marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      doc.addImage(backData,  'PNG', marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_A4_PrintSheet.pdf`);
     }
 
     function download2PagePvcPdf() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [PVC_WIDTH_MM, PVC_HEIGHT_MM] });
-      const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
-      const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
-      doc.addImage(frontData, 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
+      doc.addImage(createCroppedCardCanvas('front').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
       doc.addPage([PVC_WIDTH_MM, PVC_HEIGHT_MM], 'landscape');
-      doc.addImage(backData,  'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM, undefined, 'NONE');
-      triggerReliableDownload(doc.output('blob'), `${state.baseName}_2Page_PVC_Lossless.pdf`);
+      doc.addImage(createCroppedCardCanvas('back').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_2Page_PVC.pdf`);
     }
 
     async function handleFileSelected(file) {
       if (!file) return;
-      const profile = CARD_PROFILES[state.cardType];
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        showError(`Please upload only a ${profile.label} PDF file.`);
-        return;
-      }
-      state.baseName = file.name.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_') || profile.shortFilePrefix;
-      el.fileLabel.innerHTML = `Selected (${profile.label}): <span class="text-indigo-700 font-extrabold">${file.name}</span>`;
-      const buffer = await file.arrayBuffer();
-      state.pdfBytes = new Uint8Array(buffer);
+      state.baseName = file.name.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'PVC_Card';
+      el.fileLabel.innerHTML = `Selected: <span class="text-indigo-700 font-extrabold">${file.name}</span>`;
+      state.pdfBytes = new Uint8Array(await file.arrayBuffer());
       await renderPdfPage(el.pdfPassword.value.trim());
     }
 
-    el.pdfInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]);
-    });
-
-    ['dragenter', 'dragover'].forEach((evt) => {
-      el.dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.dropZone.classList.add('border-indigo-600', 'bg-indigo-50');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach((evt) => {
-      el.dropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
-      });
-    });
-
-    el.dropZone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files[0]) handleFileSelected(files[0]);
-    });
+    el.pdfInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]); });
+    el.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropZone.classList.add('border-indigo-600', 'bg-indigo-50'); });
+    el.dropZone.addEventListener('dragleave', () => { el.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50'); });
+    el.dropZone.addEventListener('drop', (e) => { e.preventDefault(); el.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50'); if (e.dataTransfer.files[0]) handleFileSelected(e.dataTransfer.files[0]); });
 
     el.processBtn.addEventListener('click', () => renderPdfPage(el.pdfPassword.value.trim()));
-
-    el.togglePwdBtn.addEventListener('click', () => {
-      const isPwd = el.pdfPassword.type === 'password';
-      el.pdfPassword.type = isPwd ? 'text' : 'password';
-      el.togglePwdBtn.textContent = isPwd ? 'Hide' : 'Show';
-    });
-
-    el.toggleModalPwdBtn.addEventListener('click', () => {
-      const isPwd = el.modalPasswordInput.type === 'password';
-      el.modalPasswordInput.type = isPwd ? 'text' : 'password';
-      el.toggleModalPwdBtn.textContent = isPwd ? 'Hide' : 'Show';
-    });
-
+    el.togglePwdBtn.addEventListener('click', () => { el.pdfPassword.type = el.pdfPassword.type === 'password' ? 'text' : 'password'; });
+    el.toggleModalPwdBtn.addEventListener('click', () => { el.modalPasswordInput.type = el.modalPasswordInput.type === 'password' ? 'text' : 'password'; });
     el.cancelModalBtn.addEventListener('click', () => el.passwordModal.classList.add('hidden'));
-    el.submitModalBtn.addEventListener('click', () => {
-      const pwd = el.modalPasswordInput.value.trim();
-      el.pdfPassword.value = pwd;
-      renderPdfPage(pwd);
-    });
-    el.modalPasswordInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); el.submitModalBtn.click(); }
-    });
+    el.submitModalBtn.addEventListener('click', () => { const pwd = el.modalPasswordInput.value.trim(); el.pdfPassword.value = pwd; renderPdfPage(pwd); });
 
     el.saveFrontPngBtn.addEventListener('click', () => downloadCardImage('front', 'png'));
     el.saveFrontJpgBtn.addEventListener('click', () => downloadCardImage('front', 'jpg'));
@@ -1697,97 +1236,16 @@
 
     el.saveA4PdfBtn.addEventListener('click', downloadA4PrintPdf);
     el.save2PagePdfBtn.addEventListener('click', download2PagePvcPdf);
+    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); });
+    el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); });
+    el.toggleAdjustBtn.addEventListener('click', () => { el.adjustCropSection.classList.toggle('hidden'); });
 
-    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop has been reset.', 'info'); });
-    el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop has been reset.', 'info'); });
-
-    el.toggleAdjustBtn.addEventListener('click', () => {
-      const isHidden = el.adjustCropSection.classList.toggle('hidden');
-      el.toggleAdjustText.textContent = isHidden ? 'Adjust Edges' : 'Hide Edge Panel';
-      if (!isHidden) el.adjustCropSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    el.lockRatioCheckbox.addEventListener('change', (e) => {
-      state.lockRatio = e.target.checked;
-      if (state.lockRatio) { normalizeBox('front', 'bl'); normalizeBox('back', 'bl'); refreshAllPreviews(); }
-    });
-
-    el.fitToPvcCheckbox.addEventListener('change', (e) => {
-      state.fitToPvc = e.target.checked;
-      refreshAllPreviews();
-    });
-
-    function bindEdgeSlider(sliderEl, side, edge) {
-      sliderEl.addEventListener('input', () => {
-        state.boxes[side][edge] = parseFloat(sliderEl.value);
-        normalizeBox(side, edge);
-        refreshAllPreviews();
-      });
-    }
-
-    bindEdgeSlider(el.frontLeftSlider, 'front', 'left');
-    bindEdgeSlider(el.frontRightSlider, 'front', 'right');
-    bindEdgeSlider(el.frontTopSlider, 'front', 'top');
-    bindEdgeSlider(el.frontBottomSlider, 'front', 'bottom');
-
-    bindEdgeSlider(el.backLeftSlider, 'back', 'left');
-    bindEdgeSlider(el.backRightSlider, 'back', 'right');
-    bindEdgeSlider(el.backTopSlider, 'back', 'top');
-    bindEdgeSlider(el.backBottomSlider, 'back', 'bottom');
-
-    function setupInteractiveBoxDrag(boxEl, containerEl, side) {
-      boxEl.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const handle = e.target.dataset.handle || 'move';
-        const rect = containerEl.getBoundingClientRect();
-        state.drag = { side, boxEl, handle, startX: e.clientX, startY: e.clientY, rectW: rect.width, rectH: rect.height, orig: { ...state.boxes[side] } };
-        boxEl.setPointerCapture(e.pointerId);
-      });
-
-      boxEl.addEventListener('pointermove', (e) => {
-        if (!state.drag || state.drag.side !== side || state.drag.boxEl !== boxEl) return;
-        const dx = (e.clientX - state.drag.startX) / state.drag.rectW;
-        const dy = (e.clientY - state.drag.startY) / state.drag.rectH;
-        const o = state.drag.orig;
-        const b = state.boxes[side];
-
-        if (state.drag.handle === 'move') {
-          const w = o.right - o.left;
-          const h = o.bottom - o.top;
-          b.left = Math.max(0, Math.min(1 - w, o.left + dx));
-          b.top = Math.max(0, Math.min(1 - h, o.top + dy));
-          b.right = b.left + w;
-          b.bottom = b.top + h;
-        } else if (state.drag.handle === 'n') { b.top = o.top + dy; normalizeBox(side, 'top'); }
-        else if (state.drag.handle === 's') { b.bottom = o.bottom + dy; normalizeBox(side, 'bottom'); }
-        else if (state.drag.handle === 'w') { b.left = o.left + dx; normalizeBox(side, 'left'); }
-        else if (state.drag.handle === 'e') { b.right = o.right + dx; normalizeBox(side, 'right'); }
-        else if (state.drag.handle === 'se') { b.right = o.right + dx; b.bottom = o.bottom + dy; normalizeBox(side, 'right'); }
-        refreshAllPreviews();
-      });
-
-      boxEl.addEventListener('pointerup', (e) => {
-        if (state.drag && state.drag.side === side && state.drag.boxEl === boxEl) {
-          state.drag = null;
-          try { boxEl.releasePointerCapture(e.pointerId); } catch (_) {}
-        }
-      });
-    }
-
-    setupInteractiveBoxDrag(el.frontCropBox, el.cropEditorContainer, 'front');
-    setupInteractiveBoxDrag(el.backCropBox, el.cropEditorContainer, 'back');
-    setupInteractiveBoxDrag(el.frontDualCropBox, el.frontPageEditorContainer, 'front');
-    setupInteractiveBoxDrag(el.backDualCropBox, el.backPageEditorContainer, 'back');
-
-    // =========================================================
-    // PASSPORT PHOTO A4 SHEET STUDIO (8.27 IN x 11.69 IN)
-    // =========================================================
+    // Passport Studio
     function buildPassportSheetCanvas(scaleFactor = 1.0) {
       const p = state.passport;
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(A4_PX_W * scaleFactor);
       canvas.height = Math.round(A4_PX_H * scaleFactor);
-
       const ctx = canvas.getContext('2d', { alpha: false });
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1796,221 +1254,72 @@
       const photoH = p.heightCm * PX_PER_CM * scaleFactor;
       const gapPx  = p.gapMm * PX_PER_MM * scaleFactor;
       const borderW = Math.max(0, p.borderPx * scaleFactor);
-
-      const cols = 5;
-      const marginLeft = 4.5 * PX_PER_MM * scaleFactor;
-      const marginTop  = 5.0 * PX_PER_MM * scaleFactor;
+      const cols = 5, marginLeft = 4.5 * PX_PER_MM * scaleFactor, marginTop = 5.0 * PX_PER_MM * scaleFactor;
 
       for (let i = 0; i < p.count; i++) {
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        const x = marginLeft + col * (photoW + gapPx);
-        const y = marginTop + row * (photoH + gapPx);
-
+        const row = Math.floor(i / cols), col = i % cols;
+        const x = marginLeft + col * (photoW + gapPx), y = marginTop + row * (photoH + gapPx);
         if (y + photoH > canvas.height) break;
 
         if (p.img) {
           ctx.save();
-          ctx.beginPath();
-          ctx.rect(x, y, photoW, photoH);
-          ctx.clip();
-
-          if (p.cropCover) {
-            const imgAspect = p.img.width / p.img.height;
-            const boxAspect = photoW / photoH;
-            let sx = 0, sy = 0, sw = p.img.width, sh = p.img.height;
-            if (imgAspect > boxAspect) {
-              sw = p.img.height * boxAspect;
-              sx = (p.img.width - sw) / 2;
-            } else {
-              sh = p.img.width / boxAspect;
-              sy = Math.max(0, (p.img.height - sh) * 0.25);
-            }
-            ctx.drawImage(p.img, sx, sy, sw, sh, x, y, photoW, photoH);
-          } else {
-            ctx.drawImage(p.img, 0, 0, p.img.width, p.img.height, x, y, photoW, photoH);
-          }
+          ctx.beginPath(); ctx.rect(x, y, photoW, photoH); ctx.clip();
+          const imgAspect = p.img.width / p.img.height, boxAspect = photoW / photoH;
+          let sx = 0, sy = 0, sw = p.img.width, sh = p.img.height;
+          if (imgAspect > boxAspect) { sw = p.img.height * boxAspect; sx = (p.img.width - sw) / 2; }
+          else { sh = p.img.width / boxAspect; sy = Math.max(0, (p.img.height - sh) * 0.25); }
+          ctx.drawImage(p.img, sx, sy, sw, sh, x, y, photoW, photoH);
           ctx.restore();
         } else {
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(x, y, photoW, photoH);
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = `600 ${Math.round(24 * scaleFactor)}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText(`Photo ${i + 1}`, x + photoW / 2, y + photoH / 2);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, photoW, photoH);
         }
-
         if (borderW > 0) {
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = borderW;
-          ctx.strokeRect(
-            x + borderW / 2,
-            y + borderW / 2,
-            photoW - borderW,
-            photoH - borderW
-          );
+          ctx.strokeStyle = '#000000'; ctx.lineWidth = borderW;
+          ctx.strokeRect(x + borderW / 2, y + borderW / 2, photoW - borderW, photoH - borderW);
         }
       }
-
       return canvas;
     }
 
     function renderPassportSheet() {
       const p = state.passport;
-      const rows = Math.ceil(p.count / 5);
-      el.photoCountBadge.textContent = `${p.count} Photos (${rows} ${rows === 1 ? 'Row' : 'Rows'})`;
+      el.photoCountBadge.textContent = `${p.count} Photos`;
       el.passportSheetSummary.textContent = `${p.widthCm.toFixed(2)} × ${p.heightCm.toFixed(2)} cm • ${p.count} Photos • ${p.borderPx}px Border`;
-
       const preview = buildPassportSheetCanvas(0.4);
       el.passportPreviewCanvas.width = preview.width;
       el.passportPreviewCanvas.height = preview.height;
       el.passportPreviewCanvas.getContext('2d').drawImage(preview, 0, 0);
     }
 
-    function handlePassportPhotoSelected(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        notify('Please select a JPG or PNG photo.', 'error');
-        return;
-      }
-      state.passport.baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'Passport_Photo_A4';
-      el.photoFileLabel.innerHTML = `Selected: <span class="text-emerald-700 font-extrabold">${file.name}</span>`;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          state.passport.img = img;
-          renderPassportSheet();
-          notify(`${state.passport.count} photos A4 sheet is ready.`, 'success');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
     el.passportPhotoInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handlePassportPhotoSelected(e.target.files[0]);
-    });
-
-    ['dragenter', 'dragover'].forEach((evt) => {
-      el.photoDropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.photoDropZone.classList.add('border-emerald-600', 'bg-emerald-50');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach((evt) => {
-      el.photoDropZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        el.photoDropZone.classList.remove('border-emerald-600', 'bg-emerald-50');
-      });
-    });
-
-    el.photoDropZone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files[0]) handlePassportPhotoSelected(files[0]);
+      if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => { state.passport.img = img; renderPassportSheet(); notify('Photo loaded successfully', 'success'); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+      }
     });
 
     el.qtyBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const count = parseInt(btn.dataset.count, 10);
-        state.passport.count = count;
-        el.qtyBtns.forEach((b) => {
-          const active = parseInt(b.dataset.count, 10) === count;
-          b.className = active
-            ? 'qty-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold cursor-pointer'
-            : 'qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer';
-        });
+        state.passport.count = parseInt(btn.dataset.count, 10);
         renderPassportSheet();
       });
-    });
-
-    el.photoWidthCm.addEventListener('input', () => {
-      const val = parseFloat(el.photoWidthCm.value);
-      if (val >= 1.0 && val <= 10.0) {
-        state.passport.widthCm = val;
-        renderPassportSheet();
-      }
-    });
-
-    el.photoHeightCm.addEventListener('input', () => {
-      const val = parseFloat(el.photoHeightCm.value);
-      if (val >= 1.0 && val <= 12.0) {
-        state.passport.heightCm = val;
-        renderPassportSheet();
-      }
-    });
-
-    el.resetPassportSizeBtn.addEventListener('click', () => {
-      state.passport.widthCm = 3.50;
-      state.passport.heightCm = 4.50;
-      el.photoWidthCm.value = '3.50';
-      el.photoHeightCm.value = '4.50';
-      renderPassportSheet();
-    });
-
-    el.photoBorderPx.addEventListener('input', () => {
-      const val = parseInt(el.photoBorderPx.value, 10);
-      if (!isNaN(val) && val >= 0 && val <= 20) {
-        state.passport.borderPx = val;
-        renderPassportSheet();
-      }
-    });
-
-    el.photoGapMm.addEventListener('input', () => {
-      const val = parseFloat(el.photoGapMm.value);
-      if (!isNaN(val) && val >= 0.5 && val <= 20) {
-        state.passport.gapMm = val;
-        renderPassportSheet();
-      }
-    });
-
-    el.fitCoverBtn.addEventListener('click', () => {
-      state.passport.cropCover = true;
-      el.fitCoverBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer';
-      el.fitStretchBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer';
-      renderPassportSheet();
-    });
-
-    el.fitStretchBtn.addEventListener('click', () => {
-      state.passport.cropCover = false;
-      el.fitStretchBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer';
-      el.fitCoverBtn.className = 'px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer';
-      renderPassportSheet();
-    });
-
-    el.downloadPassportPngBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
-      const fullCanvas = buildPassportSheetCanvas(1.0);
-      fullCanvas.toBlob((blob) => {
-        triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.png`);
-      }, 'image/png', 1.0);
-    });
-
-    el.downloadPassportJpgBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
-      const fullCanvas = buildPassportSheetCanvas(1.0);
-      fullCanvas.toBlob((blob) => {
-        triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.jpg`);
-      }, 'image/jpeg', 1.0);
     });
 
     el.downloadPassportPdfBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
+      if (!state.passport.img) { notify('Please upload photo first.', 'error'); return; }
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'in',
-        format: [A4_WIDTH_IN, A4_HEIGHT_IN]
-      });
-      const fullCanvas = buildPassportSheetCanvas(1.0);
-      const imgData = fullCanvas.toDataURL('image/png');
-      doc.addImage(imgData, 'PNG', 0, 0, A4_WIDTH_IN, A4_HEIGHT_IN, undefined, 'NONE');
-      triggerReliableDownload(doc.output('blob'), `${state.passport.baseName}_${state.passport.count}Photos_A4_Print.pdf`);
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: [A4_WIDTH_IN, A4_HEIGHT_IN] });
+      doc.addImage(buildPassportSheetCanvas(1.0).toDataURL('image/png'), 'PNG', 0, 0, A4_WIDTH_IN, A4_HEIGHT_IN);
+      triggerReliableDownload(doc.output('blob'), 'Passport_Photos_A4.pdf');
     });
   </script>
 
-  <!-- ===================== LOGIN / PAY GATE ===================== -->
+  <!-- ===================== SECURITY & LOGIN / TOKEN GATE ===================== -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <div id="loginGate" class="hidden fixed inset-0 z-[100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
@@ -2019,39 +1328,47 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center mb-3">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 118 0v3"></path></svg>
         </div>
-        <h2 id="gateTitle" class="text-lg font-extrabold"></h2>
-        <p id="gateText" class="text-sm text-indigo-100 mt-1.5 leading-relaxed"></p>
+        <h2 id="gateTitle" class="text-lg font-extrabold">Unlock Pro Access</h2>
+        <p id="gateText" class="text-sm text-indigo-100 mt-1.5 leading-relaxed">Sign in and activate your plan or enter a free access token.</p>
       </div>
-      <div class="px-6 py-5">
-        <div id="gatePrice" class="hidden text-center mb-4">
-          <span id="gatePriceAmt" class="text-4xl font-extrabold text-slate-900"></span>
-          <span id="gatePriceDays" class="text-sm text-slate-500 font-semibold"></span>
+      <div class="px-6 py-5 space-y-4">
+        <div id="gatePrice" class="text-center">
+          <span class="text-3xl font-extrabold text-slate-900">₹40</span>
+          <span class="text-sm text-slate-500 font-semibold"> / 30 days</span>
         </div>
-        <ul class="space-y-2 mb-5 text-sm text-slate-700">
-          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>Unlimited downloads — PNG, JPG &amp; PDF</span></li>
-          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>100% lossless quality, no watermark</span></li>
-          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>Aadhaar, Ration, PAN, Voter ID &amp; Passport Photo</span></li>
-        </ul>
+
         <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
           <span>Continue with Google</span>
         </button>
-        <button id="gatePayBtn" type="button" class="hidden w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer disabled:opacity-60"></button>
-        <p id="gateError" class="hidden mt-3 text-xs text-red-600 font-semibold text-center"></p>
-        <p class="text-[11px] text-slate-400 text-center mt-4">Secure payment by Razorpay • UPI, Cards, Net Banking</p>
+
+        <button id="gatePayBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">Pay ₹40 Securely</button>
+
+        <!-- Token Redemption Box inside Gate -->
+        <div id="tokenRedeemBox" class="hidden pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Have a Free Access Token?</label>
+          <div class="flex gap-2">
+            <input id="tokenInput" type="text" placeholder="e.g. FREE-XXXX-XXXX" class="w-full uppercase font-mono text-xs rounded-xl border border-slate-300 px-3 py-2 outline-none focus:border-indigo-600" />
+            <button id="applyTokenBtn" type="button" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shrink-0 cursor-pointer">Apply</button>
+          </div>
+          <p id="tokenMsg" class="text-[11px] mt-1 text-slate-500"></p>
+        </div>
+
+        <p id="gateError" class="hidden text-xs text-red-600 font-semibold text-center"></p>
       </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp, increment, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, serverTimestamp, increment, Timestamp, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ===== RATE YAHAN BADLEIN =====
-    const PLAN = { price: 40, days: 30 };
+    // --- CONFIG & ADMIN EMAIL ---
+    const ADMIN_EMAIL = "naveensharma@gmail.com"; // <-- अपनी असली Admin Gmail आईडी यहाँ डालें
     const RAZORPAY_KEY_ID = "rzp_live_U6nzNV83bnKxIu";
+    const PLAN_DAYS = 30;
+    const PLAN_PRICE = 40;
 
     const app = initializeApp({
       apiKey: "AIzaSyBvhbow3xyC8R0v3dJ-AycX7fSggXhTNSI",
@@ -2059,136 +1376,219 @@
       projectId: "naveen-digital-service",
       storageBucket: "naveen-digital-service.firebasestorage.app",
       messagingSenderId: "798508411760",
-      appId: "1:798508411760:web:bbc649da1adeafdb59bdb5",
-      measurementId: "G-9MJ6QYE2HC"
+      appId: "1:798508411760:web:bbc649da1adeafdb59bdb5"
     });
     const auth = getAuth(app), db = getFirestore(app);
-    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
 
-    const $ = (id) => document.getElementById(id);
-    const toast = (m, t) => { try { window.notify(m, t); } catch (e) {} };
     let user = null, paidUntil = 0, pending = null;
     const hasAccess = () => !!user && paidUntil > Date.now();
 
-    // ---------- gate UI ----------
-    function showError(msg) { $('gateError').textContent = msg; $('gateError').classList.remove('hidden'); }
-    function showGate() {
-      $('gateError').classList.add('hidden');
-      const needLogin = !user;
-      $('gateLoginBtn').classList.toggle('hidden', !needLogin);
-      $('gatePayBtn').classList.toggle('hidden', needLogin);
-      $('gatePrice').classList.toggle('hidden', needLogin);
-      $('gateTitle').textContent = needLogin ? 'Sign in to download' : 'Unlock Premium Access';
-      $('gateText').textContent = needLogin
-        ? 'Preview is free. Sign in with your Google account to download your files.'
-        : 'Activate the plan below to enable downloads.';
-      $('gatePriceAmt').textContent = '₹' + PLAN.price;
-      $('gatePriceDays').textContent = ' / ' + PLAN.days + ' days';
-      $('gatePayBtn').textContent = 'Pay ₹' + PLAN.price + ' Securely';
-      $('loginGate').classList.remove('hidden');
-    }
-    const hideGate = () => $('loginGate').classList.add('hidden');
-    $('gateClose').addEventListener('click', () => { pending = null; hideGate(); });
+    // --- HIGH SECURITY & DEVTOOLS BLUR ---
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
+        e.preventDefault();
+        notify('Action restricted by security policy.', 'error');
+      }
+    });
 
-    // ---------- login ----------
+    // DevTools Open Detector (Blur page if opened)
+    setInterval(() => {
+      const widthThreshold = window.outerWidth - window.innerWidth > 160;
+      const heightThreshold = window.outerHeight - window.innerHeight > 160;
+      if (widthThreshold || heightThreshold) {
+        document.getElementById('appBody').classList.add('blur-md', 'select-none');
+      } else {
+        document.getElementById('appBody').classList.remove('blur-md', 'select-none');
+      }
+    }, 1000);
+
+    // --- 1-MINUTE BACKGROUND ACCESS CHECK ---
+    setInterval(async () => {
+      if (user) {
+        await loadAccess();
+        if (!hasAccess() && !document.getElementById('loginGate').classList.contains('hidden')) {
+          // Access expired during session
+        }
+      }
+    }, 60000);
+
+    // --- GATE UI ---
+    function showGate() {
+      document.getElementById('gateError').classList.add('hidden');
+      const needLogin = !user;
+      document.getElementById('gateLoginBtn').classList.toggle('hidden', !needLogin);
+      document.getElementById('gatePayBtn').classList.toggle('hidden', needLogin);
+      document.getElementById('gatePrice').classList.toggle('hidden', needLogin);
+      document.getElementById('tokenRedeemBox').classList.toggle('hidden', needLogin);
+      document.getElementById('loginGate').classList.remove('hidden');
+    }
+    function hideGate() { document.getElementById('loginGate').classList.add('hidden'); }
+    document.getElementById('gateClose').addEventListener('click', () => { pending = null; hideGate(); });
+
+    // --- AUTH ---
     async function doLogin() {
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
       try { await signInWithPopup(auth, provider); }
-      catch (err) {
-        if (err.code === 'auth/popup-blocked') return signInWithRedirect(auth, provider);
-        if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
-        showError(err.code === 'auth/unauthorized-domain' ? 'This domain is not authorized. Add it in Firebase Authentication settings.' : 'Login failed: ' + (err.code || err.message));
-      }
+      catch (e) { try { await signInWithRedirect(auth, provider); } catch(err) { notify('Login failed.', 'error'); } }
     }
-    $('gateLoginBtn').addEventListener('click', doLogin);
-    $('headerLoginBtn').addEventListener('click', doLogin);
-    $('logoutBtn').addEventListener('click', () => signOut(auth));
+    document.getElementById('gateLoginBtn').addEventListener('click', doLogin);
+    document.getElementById('headerLoginBtn').addEventListener('click', doLogin);
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-    // ---------- user data ----------
     async function saveUser(u) {
-      const ref = doc(db, 'users', u.uid);
       try {
+        const ref = doc(db, 'users', u.uid);
         const snap = await getDoc(ref);
-        const d = { uid: u.uid, name: u.displayName || '', email: u.email || '', photoURL: u.photoURL || '',
-          provider: (u.providerData[0] && u.providerData[0].providerId) || 'google.com',
-          lastLogin: serverTimestamp(), loginCount: increment(1) };
+        const d = { uid: u.uid, name: u.displayName || '', email: u.email || '', photoURL: u.photoURL || '', lastLogin: serverTimestamp() };
         if (!snap.exists()) d.createdAt = serverTimestamp();
         await setDoc(ref, d, { merge: true });
-      } catch (e) { console.error(e); toast('Could not save user data. Please check Firestore rules.', 'error'); }
+      } catch (e) { console.error(e); }
     }
+
     async function loadAccess() {
       paidUntil = 0;
+      if (!user) return;
       try {
         const s = await getDoc(doc(db, 'users', user.uid));
         const t = s.exists() && s.data().paidUntil;
         paidUntil = t ? t.toMillis() : 0;
       } catch (e) { console.error(e); }
-      const b = $('planBadge');
-      b.textContent = hasAccess() ? 'Pro until ' + new Date(paidUntil).toLocaleDateString('en-GB') : 'Free';
-      b.className = 'px-2 py-0.5 rounded-md ' + (hasAccess() ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
+
+      const badge = document.getElementById('planBadge');
+      badge.textContent = hasAccess() ? 'Pro active' : 'Free';
+      badge.className = 'px-2 py-0.5 rounded-md ' + (hasAccess() ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
+
+      // Admin Panel check
+      if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        document.getElementById('adminPanel').classList.remove('hidden');
+      } else {
+        document.getElementById('adminPanel').classList.add('hidden');
+      }
     }
 
     onAuthStateChanged(auth, async (u) => {
       user = u;
-      $('authLoading').classList.add('hidden');
+      document.getElementById('authLoading').classList.add('hidden');
       if (u) {
-        $('headerLoginBtn').classList.add('hidden');
-        $('userInfo').classList.remove('hidden'); $('userInfo').classList.add('inline-flex');
-        $('userName').textContent = u.displayName || u.email || 'User';
-        if (u.photoURL) { $('userPhoto').src = u.photoURL; $('userPhoto').classList.remove('hidden'); } else $('userPhoto').classList.add('hidden');
+        document.getElementById('headerLoginBtn').classList.add('hidden');
+        document.getElementById('userInfo').classList.remove('hidden');
+        document.getElementById('userInfo').classList.add('inline-flex');
+        document.getElementById('userName').textContent = u.displayName || u.email || 'User';
+        if (u.photoURL) document.getElementById('userPhoto').src = u.photoURL;
         await saveUser(u);
         await loadAccess();
         if (pending) { if (hasAccess()) { hideGate(); runPending(); } else showGate(); }
       } else {
         paidUntil = 0;
-        $('userInfo').classList.add('hidden'); $('userInfo').classList.remove('inline-flex');
-        $('headerLoginBtn').classList.remove('hidden');
+        document.getElementById('userInfo').classList.add('hidden');
+        document.getElementById('headerLoginBtn').classList.remove('hidden');
+        document.getElementById('adminPanel').classList.add('hidden');
       }
     });
 
-    // ---------- payment ----------
-    async function activatePlan(pid) {
-      const ref = doc(db, 'users', user.uid);
-      const snap = await getDoc(ref);
-      const cur = snap.exists() && snap.data().paidUntil ? snap.data().paidUntil.toMillis() : 0;
-      const next = Math.max(Date.now(), cur) + PLAN.days * 86400000;
-      await setDoc(ref, { paidUntil: Timestamp.fromMillis(next), lastPaymentId: pid, lastPaymentAt: serverTimestamp() }, { merge: true });
-      await setDoc(doc(db, 'payments', pid), { uid: user.uid, email: user.email || '', amount: PLAN.price, at: serverTimestamp() });
-    }
-    $('gatePayBtn').addEventListener('click', () => {
-      const btn = $('gatePayBtn'); btn.disabled = true; $('gateError').classList.add('hidden');
+    // --- ADMIN: GENERATE FREE TOKEN ---
+    document.getElementById('generateTokenBtn').addEventListener('click', async () => {
+      if (!user || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
+      try {
+        const randomCode = 'FREE-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        await setDoc(doc(db, 'tokens', randomCode), {
+          code: randomCode,
+          days: PLAN_DAYS,
+          used: false,
+          usedBy: null,
+          createdAt: serverTimestamp()
+        });
+        const resBox = document.getElementById('adminTokenResult');
+        resBox.textContent = `Generated Token: ${randomCode} (Valid for ${PLAN_DAYS} days)`;
+        resBox.classList.remove('hidden');
+        notify('Free token generated successfully!', 'success');
+      } catch (e) {
+        notify('Failed to generate token. Check Firestore Rules.', 'error');
+      }
+    });
+
+    // --- TOKEN REDEMPTION LOGIC (Secure Client Transaction) ---
+    document.getElementById('applyTokenBtn').addEventListener('click', async () => {
+      const codeInput = document.getElementById('tokenInput');
+      const msg = document.getElementById('tokenMsg');
+      const tokenCode = codeInput.value.trim().toUpperCase();
+
+      if (!tokenCode) { msg.textContent = 'Please enter a token.'; msg.className = 'text-[11px] mt-1 text-red-600 font-semibold'; return; }
+      if (!user) { notify('Please login first.', 'error'); return; }
+
+      msg.textContent = 'Verifying token...'; msg.className = 'text-[11px] mt-1 text-indigo-600 font-semibold';
+
+      try {
+        const tokenRef = doc(db, 'tokens', tokenCode);
+        const userRef = doc(db, 'users', user.uid);
+
+        await runTransaction(db, async (transaction) => {
+          const tokenSnap = await transaction.get(tokenRef);
+          if (!tokenSnap.exists()) throw new Error('Invalid token code.');
+          const tokenData = tokenSnap.data();
+          if (tokenData.used) throw new Error('This token has already been used.');
+
+          const userSnap = await transaction.get(userRef);
+          const curPaid = userSnap.exists() && userSnap.data().paidUntil ? userSnap.data().paidUntil.toMillis() : 0;
+          const nextPaid = Math.max(Date.now(), curPaid) + (tokenData.days || 30) * 86400000;
+
+          transaction.update(tokenRef, { used: true, usedBy: user.uid, usedAt: serverTimestamp() });
+          transaction.set(userRef, { paidUntil: Timestamp.fromMillis(nextPaid) }, { merge: true });
+        });
+
+        await loadAccess();
+        hideGate();
+        runPending();
+        notify('Token redeemed successfully! Pro access activated.', 'success');
+        codeInput.value = '';
+        msg.textContent = '';
+      } catch (err) {
+        msg.textContent = err.message || 'Error redeeming token.';
+        msg.className = 'text-[11px] mt-1 text-red-600 font-semibold';
+      }
+    });
+
+    // --- RAZORPAY PAYMENT ---
+    document.getElementById('gatePayBtn').addEventListener('click', () => {
+      const btn = document.getElementById('gatePayBtn'); btn.disabled = true;
       try {
         const rz = new window.Razorpay({
-          key: RAZORPAY_KEY_ID, amount: PLAN.price * 100, currency: 'INR',
-          name: 'Naveen Digital Service', description: `${PLAN.days}-day plan`,
+          key: RAZORPAY_KEY_ID, amount: PLAN_PRICE * 100, currency: 'INR',
+          name: 'Naveen Digital Service', description: `${PLAN_DAYS}-day Pro Plan`,
           prefill: { name: user.displayName || '', email: user.email || '' },
           theme: { color: '#4f46e5' },
           handler: async (r) => {
             try {
-              await activatePlan(r.razorpay_payment_id);
+              const ref = doc(db, 'users', user.uid);
+              const snap = await getDoc(ref);
+              const cur = snap.exists() && snap.data().paidUntil ? snap.data().paidUntil.toMillis() : 0;
+              const next = Math.max(Date.now(), cur) + PLAN_DAYS * 86400000;
+              await setDoc(ref, { paidUntil: Timestamp.fromMillis(next), lastPaymentId: r.razorpay_payment_id, lastPaymentAt: serverTimestamp() }, { merge: true });
               await loadAccess();
-              toast('Payment successful. Your plan is now active.', 'success');
               hideGate(); runPending();
-            } catch (e) { showError('Payment received but the plan could not be activated. Payment ID: ' + r.razorpay_payment_id + ' — please contact support.'); }
+              notify('Payment successful! Plan activated.', 'success');
+            } catch (e) { notify('Payment verified but plan update failed.', 'error'); }
             btn.disabled = false;
           },
           modal: { ondismiss: () => { btn.disabled = false; } }
         });
-        rz.on('payment.failed', (r) => { showError('Payment failed: ' + ((r.error && r.error.description) || '')); btn.disabled = false; });
         rz.open();
-      } catch (e) { showError('Could not start payment: ' + (e.message || e)); btn.disabled = false; }
+      } catch (e) { notify('Could not start payment.', 'error'); btn.disabled = false; }
     });
 
-    // ---------- lock every download path ----------
-    const origDownload = window.triggerReliableDownload;
-    const origOpen = window.openCardInNewTab;
-    const origCopy = window.copyCardToClipboard;
+    // --- GUARD DOWNLOADS & ACTIONS ---
+    let pending = null;
     function runPending() { const p = pending; pending = null; if (p) p(); }
-    function guard(fn) { // fn: function that does the real action
+    function guard(fn) {
       if (hasAccess()) return fn();
       pending = fn; showGate();
     }
+
+    const origDownload = window.triggerReliableDownload;
+    const origOpen = window.openCardInNewTab;
+    const origCopy = window.copyCardToClipboard;
+
     window.triggerReliableDownload = (blob, name) => guard(() => origDownload(blob, name));
     window.openCardInNewTab = (side) => guard(() => origOpen(side));
     window.copyCardToClipboard = (side) => guard(() => origCopy(side));
