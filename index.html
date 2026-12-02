@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -64,18 +64,18 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
           </svg>
-          <span>100% Local • Zero Quality Loss</span>
+          <span>100% Local Processing • Zero Quality Loss</span>
         </div>
 
         <!-- Firebase Auth: user box -->
         <div id="authBox" class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
           <span id="authLoading" class="text-slate-400">Loading...</span>
-          <button id="headerLoginBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Login</button>
+          <button id="headerLoginBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Log in</button>
           <div id="userInfo" class="hidden items-center gap-2">
             <img id="userPhoto" alt="" referrerpolicy="no-referrer" class="w-6 h-6 rounded-full border border-slate-200" />
             <span id="userName" class="max-w-[120px] truncate"></span>
             <span id="planBadge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"></span>
-            <button id="logoutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Logout</button>
+            <button id="logoutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Log out</button>
           </div>
         </div>
 
@@ -99,8 +99,8 @@
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1: Option Chunein</span>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">Jis ID Card ya Passport Photo Sheet par kaam karna hai us tab par click karein</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1: Select Document Type</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Choose the ID card or passport photo sheet you want to work on</h2>
         </div>
         <span id="activeCardBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto">
           Selected: e-Aadhaar Card
@@ -158,7 +158,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7">
             <div id="dropZone" class="relative flex flex-col items-center justify-center w-full min-h-52 border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
-              <input id="pdfInput" type="file" accept=".pdf,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="ID Card PDF upload karein" />
+              <input id="pdfInput" type="file" accept=".pdf,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Upload ID Card PDF" />
 
               <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -167,13 +167,13 @@
               </div>
 
               <p id="fileLabel" class="text-sm sm:text-base font-bold text-slate-800 pointer-events-none">
-                e-Aadhaar Card PDF yahan drop karein ya <span class="text-indigo-600 underline">PDF Chunein</span>
+                Drag &amp; drop your e-Aadhaar Card PDF here, or <span class="text-indigo-600 underline">Choose PDF</span>
               </p>
               <p class="text-xs text-slate-600 mt-1.5 max-w-md pointer-events-none leading-relaxed">
-                PDF ko <strong>8.0x native vector resolution</strong> par render karke exact <strong>8.56 cm × 5.40 cm PVC size</strong> mein crop kiya jayega.
+                The PDF is rendered at <strong>8.0x native vector resolution</strong> and cropped to the exact <strong>8.56 cm × 5.40 cm PVC size</strong>.
               </p>
               <span id="selectBtnLabel" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold pointer-events-none">
-                e-Aadhaar PDF Select Karein
+                Select e-Aadhaar PDF
               </span>
             </div>
           </div>
@@ -181,7 +181,7 @@
           <div class="lg:col-span-5 space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
             <div>
               <label for="pdfPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                PDF Password (Agar Locked Hai Toh)
+                PDF Password (if protected)
               </label>
               <div class="relative flex items-center">
                 <input id="pdfPassword" type="password" placeholder="e.g. RAME1995" maxlength="20" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-16 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
@@ -192,15 +192,15 @@
             </div>
 
             <div id="passwordRuleBox" class="text-xs text-slate-600 leading-relaxed bg-white p-3 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Apne naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).<br />
-              <span class="text-slate-500">Udaharan: Naam <b>Ramesh</b> aur Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>
+              <span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Use the first <strong>4 CAPITAL letters</strong> of your name + Birth Year (<strong>YYYY</strong>).<br />
+              <span class="text-slate-500">Example: Name <b>Ramesh</b>, Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>
             </div>
 
             <button id="processBtn" type="button" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z"></path>
               </svg>
-              <span>Front &amp; Back Lossless Crop Karein</span>
+              <span>Crop Front &amp; Back</span>
             </button>
           </div>
         </div>
@@ -210,7 +210,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span id="loadingText">8.0x Native Ultra-HD mein PDF render ho rahi hai...</span>
+          <span id="loadingText">Rendering PDF in 8.0x Ultra-HD...</span>
         </div>
 
         <div id="uploadErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2.5">
@@ -230,16 +230,16 @@
                 100% Lossless Cropped Front &amp; Back PVC Cards
               </h2>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Exact <strong>8.56 cm × 5.40 cm</strong> CR80 PVC card size — bina kisi edge cut ya compression ke.
+                Exact <strong>8.56 cm × 5.40 cm</strong> CR80 PVC card size — no edge cuts, no compression.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <button id="redetectBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors cursor-pointer">
-                <span>Auto-Crop Reset Karein</span>
+                <span>Reset Auto-Crop</span>
               </button>
               <button id="toggleAdjustBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors cursor-pointer">
-                <span id="toggleAdjustText">Edges Adjust Karein</span>
+                <span id="toggleAdjustText">Adjust Edges</span>
               </button>
             </div>
           </div>
@@ -249,7 +249,7 @@
             <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">
-                  Front Side (Aage ka Hissa)
+                  Front Side
                 </span>
                 <span id="frontDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
                   8.56 × 5.40 cm • Native PNG
@@ -268,7 +268,7 @@
                   Download JPG (100%)
                 </button>
                 <button id="openFrontTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  New Tab Mein Kholein
+                  Open in New Tab
                 </button>
                 <button id="copyFrontImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
                   Copy Image
@@ -280,7 +280,7 @@
             <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">
-                  Back Side (Piche ka Hissa)
+                  Back Side
                 </span>
                 <span id="backDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
                   8.56 × 5.40 cm • Native PNG
@@ -299,7 +299,7 @@
                   Download JPG (100%)
                 </button>
                 <button id="openBackTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  New Tab Mein Kholein
+                  Open in New Tab
                 </button>
                 <button id="copyBackImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
                   Copy Image
@@ -311,7 +311,7 @@
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-xs sm:text-sm text-slate-700 text-center sm:text-left">
               <span class="font-bold text-slate-900">Lossless Print PDFs:</span>
-              <span> Exact <strong class="font-mono">8.56 cm × 5.40 cm</strong> A4 sheet ya 2-page PVC PDF</span>
+              <span> Exact <strong class="font-mono">8.56 cm × 5.40 cm</strong> A4 sheet or 2-page PVC PDF</span>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
               <button id="saveA4PdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
@@ -328,8 +328,8 @@
         <section id="adjustCropSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Edges Adjust Karein (Manual Fine-Tune)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Blue (Front) aur Emerald (Back) boxes ko drag karein ya handles se fine-tune karein.</p>
+              <h3 class="text-base font-bold text-slate-900">Adjust Edges (Manual Fine-Tune)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Drag the Blue (Front) and Emerald (Back) boxes, or use the handles to fine-tune.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 cursor-pointer">
@@ -466,7 +466,7 @@
 
           <div class="lg:col-span-5 space-y-4">
             <div id="photoDropZone" class="relative flex flex-col items-center justify-center w-full min-h-44 border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
-              <input id="passportPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Passport Photo upload karein" />
+              <input id="passportPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Upload passport photo" />
 
               <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -475,7 +475,7 @@
               </div>
 
               <p id="photoFileLabel" class="text-sm font-bold text-slate-800 pointer-events-none">
-                Customer Photo Upload Karein <span class="text-emerald-700 underline">(JPG / PNG)</span>
+                Upload Customer Photo <span class="text-emerald-700 underline">(JPG / PNG)</span>
               </p>
               <p class="text-[11px] text-slate-500 mt-1 pointer-events-none">
                 Page Size: <strong>8.27 in × 11.69 in</strong> (A4 • 300 DPI)
@@ -486,7 +486,7 @@
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <label class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Kitni Photos Nikalni Hain? (5-5 ke Set)
+                    How many photos? (in sets of 5)
                   </label>
                   <span id="photoCountBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg font-mono">
                     15 Photos (3 Rows)
@@ -507,7 +507,7 @@
               <div class="pt-3 border-t border-slate-200 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Photo Size (Live Change)
+                    Photo Size (Live Preview)
                   </span>
                   <button id="resetPassportSizeBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
                     Default (3.5 × 4.5 cm)
@@ -597,25 +597,25 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">PDF Password Protected Hai</h3>
-            <p class="text-xs text-slate-500">PDF unlock karne ke liye password dalein</p>
+            <h3 class="text-base font-bold text-slate-900">PDF is Password Protected</h3>
+            <p class="text-xs text-slate-500">Enter the password to unlock this PDF</p>
           </div>
         </div>
 
         <p id="modalPwdError" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl">
-          Password galat hai! Kripya sahi password dalein.
+          Incorrect password. Please try again.
         </p>
 
         <div>
           <label for="modalPasswordInput" class="sr-only">PDF Password</label>
           <div class="relative flex items-center">
-            <input id="modalPasswordInput" type="password" placeholder="Password dalein" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
+            <input id="modalPasswordInput" type="password" placeholder="Enter password" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
             <button id="toggleModalPwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
               Show
             </button>
           </div>
           <p id="modalPwdHint" class="text-xs text-slate-500 mt-2 leading-relaxed">
-            Format: Naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).
+            Format: first <strong>4 CAPITAL letters</strong> of the name + Birth Year (<strong>YYYY</strong>).
           </p>
         </div>
 
@@ -662,8 +662,8 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'e.g. RAME1995',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Apne naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>).<br /><span class="text-slate-500">Udaharan: Naam <b>Ramesh</b> aur Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>`,
-        modalHintHtml: `Format: Naam ke pehle <strong>4 CAPITAL letters</strong> + Birth Year (<strong>YYYY</strong>), jaise <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">RAME1995</code>.`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Use the first <strong>4 CAPITAL letters</strong> of your name + Birth Year (<strong>YYYY</strong>).<br /><span class="text-slate-500">Example: Name <b>Ramesh</b>, Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>`,
+        modalHintHtml: `Format: first <strong>4 CAPITAL letters</strong> of the name + Birth Year (<strong>YYYY</strong>), e.g. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">RAME1995</code>.`,
         defaults: {
           front: { left: 0.060, top: 0.732, right: 0.488, bottom: 0.920 },
           back:  { left: 0.512, top: 0.732, right: 0.940, bottom: 0.920 }
@@ -676,9 +676,9 @@
         multiPage: true,
         lockBoxRatioByDefault: false,
         fitOutputToPvc: true,
-        placeholder: 'Optional (Agar locked ho)',
-        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> se Front card aur <strong>Page 2</strong> se Back card poora edge-to-edge (1967 helpline &amp; email footer sahit) crop hokar exact <strong>8.56 × 5.40 cm</strong> PVC size mein fit hoga.`,
-        modalHintHtml: `Agar Ration Card PDF password protected hai toh uska password dalein.`,
+        placeholder: 'Optional (if locked)',
+        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> becomes the Front card and <strong>Page 2</strong> becomes the Back card, cropped edge to edge (including the 1967 helpline &amp; email footer) to the exact <strong>8.56 × 5.40 cm</strong> PVC size.`,
+        modalHintHtml: `If the Ration Card PDF is password protected, enter its password.`,
         defaults: {
           front: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.464 },
           back:  { left: 0.088, top: 0.085, right: 0.912, bottom: 0.415 }
@@ -692,8 +692,8 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'e.g. 15071966',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Aapki poori Date of Birth (<strong>DDMMYYYY</strong>) bina slash ke.<br /><span class="text-slate-500">Udaharan: Janm tithi <b>15/07/1966</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">15071966</code></span>`,
-        modalHintHtml: `Format: Full Date of Birth (<strong>DDMMYYYY</strong>), jaise <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">15071966</code>.`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Your full Date of Birth (<strong>DDMMYYYY</strong>) without slashes.<br /><span class="text-slate-500">Example: Date of Birth <b>15/07/1966</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">15071966</code></span>`,
+        modalHintHtml: `Format: Full Date of Birth (<strong>DDMMYYYY</strong>), e.g. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">15071966</code>.`,
         defaults: {
           front: { left: 0.056, top: 0.742, right: 0.493, bottom: 0.935 },
           back:  { left: 0.518, top: 0.742, right: 0.951, bottom: 0.935 }
@@ -707,8 +707,8 @@
         lockBoxRatioByDefault: true,
         fitOutputToPvc: true,
         placeholder: 'Optional (EPIC / Mobile)',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> Page ke <strong>top section</strong> mein Left side se Front aur Right side se Back outer black border se exact corner-to-corner PVC crop hoga.`,
-        modalHintHtml: `Agar e-EPIC PDF locked hai toh apna EPIC number ya registered password dalein.`,
+        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> The <strong>top section</strong> of the page is cropped corner to corner along the outer black border: Left side as Front and Right side as Back, at exact PVC size.`,
+        modalHintHtml: `If the e-EPIC PDF is locked, enter your EPIC number or registered password.`,
         defaults: {
           front: { left: 0.042, top: 0.056, right: 0.483, bottom: 0.252 },
           back:  { left: 0.517, top: 0.056, right: 0.958, bottom: 0.252 }
@@ -723,7 +723,7 @@
       if (workerInitPromise) return workerInitPromise;
       workerInitPromise = (async () => {
         if (typeof pdfjsLib === 'undefined') {
-          throw new Error('PDF.js library load nahi ho payi.');
+          throw new Error('Failed to load the PDF.js library.');
         }
         try {
           const res = await fetch(PDF_WORKER_URL, { mode: 'cors' });
@@ -950,8 +950,8 @@
       el.fitToPvcCheckbox.checked = state.fitToPvc;
 
       el.activeCardBadge.textContent = `Selected: ${profile.label}`;
-      el.fileLabel.innerHTML = `${profile.label} PDF yahan drop karein ya <span class="text-indigo-600 underline">PDF Chunein</span>`;
-      el.selectBtnLabel.textContent = `${profile.label} PDF Select Karein`;
+      el.fileLabel.innerHTML = `Drag &amp; drop your ${profile.label} PDF here, or <span class="text-indigo-600 underline">Choose PDF</span>`;
+      el.selectBtnLabel.textContent = `Select ${profile.label} PDF`;
       el.pdfPassword.placeholder = profile.placeholder;
       el.passwordRuleBox.innerHTML = profile.ruleHtml;
       el.modalPwdHint.innerHTML = profile.modalHintHtml;
@@ -977,7 +977,7 @@
 
       try {
         link.click();
-        notify(`Download shuru: ${filename}`, 'success');
+        notify(`Download started: ${filename}`, 'success');
       } catch (e) {
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -1490,11 +1490,11 @@
     async function renderPdfPage(password = '') {
       const profile = CARD_PROFILES[state.cardType];
       if (!state.pdfBytes) {
-        showError(`Pehle ${profile.label} PDF file select karein.`);
+        showError(`Please select a ${profile.label} PDF file first.`);
         return;
       }
 
-      setLoading(true, `${profile.label} 8.0x Native Ultra-HD mein render ho rahi hai...`);
+      setLoading(true, `Rendering ${profile.label} in 8.0x Ultra-HD...`);
 
       try {
         await initPdfWorker();
@@ -1546,7 +1546,7 @@
 
         el.workspace.classList.remove('hidden');
         setLoading(false);
-        notify(`${profile.label} ke Front aur Back PVC card exact size mein taiyar hain!`, 'success');
+        notify(`${profile.label} front and back PVC cards are ready at exact size.`, 'success');
         el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
         setLoading(false);
@@ -1556,7 +1556,7 @@
           else el.modalPwdError.classList.add('hidden');
           setTimeout(() => el.modalPasswordInput.focus(), 80);
         } else {
-          showError('PDF open karne mein dikkat aayi: ' + (err.message || 'Invalid PDF file.'));
+          showError('Unable to open the PDF: ' + (err.message || 'Invalid PDF file.'));
         }
       }
     }
@@ -1568,7 +1568,7 @@
       const filename = `${state.baseName}_${side.toUpperCase()}_PVC_Lossless.${ext}`;
 
       canvas.toBlob((blob) => {
-        if (!blob) { notify('Image generate nahi ho payi.', 'error'); return; }
+        if (!blob) { notify('Could not generate the image.', 'error'); return; }
         triggerReliableDownload(blob, filename);
       }, mime, 1.0);
     }
@@ -1582,7 +1582,7 @@
           `<title>${state.baseName}_${side.toUpperCase()}</title><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:95%;height:auto;border-radius:12px;" /></body>`
         );
       } else {
-        notify('Popup blocked hai — browser settings mein popup allow karein.', 'error');
+        notify('Pop-up blocked. Please allow pop-ups in your browser settings.', 'error');
       }
     }
 
@@ -1591,9 +1591,9 @@
         const canvas = createCroppedCardCanvas(side);
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        notify(`${side === 'front' ? 'Front' : 'Back'} lossless image clipboard par copy ho gayi!`, 'success');
+        notify(`${side === 'front' ? 'Front' : 'Back'} image copied to clipboard.`, 'success');
       } catch (err) {
-        notify('Is browser mein direct image copy supported nahi hai. Download button use karein.', 'error');
+        notify('This browser does not support copying images. Please use the download button.', 'error');
       }
     }
 
@@ -1628,7 +1628,7 @@
       if (!file) return;
       const profile = CARD_PROFILES[state.cardType];
       if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        showError(`Kripya sirf ${profile.label} ki PDF file hi upload karein.`);
+        showError(`Please upload only a ${profile.label} PDF file.`);
         return;
       }
       state.baseName = file.name.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_') || profile.shortFilePrefix;
@@ -1698,12 +1698,12 @@
     el.saveA4PdfBtn.addEventListener('click', downloadA4PrintPdf);
     el.save2PagePdfBtn.addEventListener('click', download2PagePvcPdf);
 
-    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop reset ho gaya!', 'info'); });
-    el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop reset ho gaya.', 'info'); });
+    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop has been reset.', 'info'); });
+    el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop has been reset.', 'info'); });
 
     el.toggleAdjustBtn.addEventListener('click', () => {
       const isHidden = el.adjustCropSection.classList.toggle('hidden');
-      el.toggleAdjustText.textContent = isHidden ? 'Edges Adjust Karein' : 'Adjust Panel Band Karein';
+      el.toggleAdjustText.textContent = isHidden ? 'Adjust Edges' : 'Hide Edge Panel';
       if (!isHidden) el.adjustCropSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
@@ -1869,7 +1869,7 @@
 
     function handlePassportPhotoSelected(file) {
       if (!file || !file.type.startsWith('image/')) {
-        notify('Kripya JPG ya PNG photo select karein.', 'error');
+        notify('Please select a JPG or PNG photo.', 'error');
         return;
       }
       state.passport.baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'Passport_Photo_A4';
@@ -1881,7 +1881,7 @@
         img.onload = () => {
           state.passport.img = img;
           renderPassportSheet();
-          notify(`${state.passport.count} photos ki A4 sheet taiyar hai!`, 'success');
+          notify(`${state.passport.count} photos A4 sheet is ready.`, 'success');
         };
         img.src = ev.target.result;
       };
@@ -1980,7 +1980,7 @@
     });
 
     el.downloadPassportPngBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
       const fullCanvas = buildPassportSheetCanvas(1.0);
       fullCanvas.toBlob((blob) => {
         triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.png`);
@@ -1988,7 +1988,7 @@
     });
 
     el.downloadPassportJpgBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
       const fullCanvas = buildPassportSheetCanvas(1.0);
       fullCanvas.toBlob((blob) => {
         triggerReliableDownload(blob, `${state.passport.baseName}_${state.passport.count}Photos_A4_300DPI.jpg`);
@@ -1996,7 +1996,7 @@
     });
 
     el.downloadPassportPdfBtn.addEventListener('click', () => {
-      if (!state.passport.img) { notify('Pehle customer ki photo upload karein.', 'error'); return; }
+      if (!state.passport.img) { notify('Please upload the customer photo first.', 'error'); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({
         orientation: 'portrait',
@@ -2012,17 +2012,34 @@
 
   <!-- ===================== LOGIN / PAY GATE ===================== -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <div id="loginGate" class="hidden fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative">
-      <button id="gateClose" type="button" class="absolute top-3 right-4 text-slate-400 hover:text-slate-700 text-lg cursor-pointer">&#10005;</button>
-      <h2 id="gateTitle" class="text-lg font-extrabold text-slate-900">Naveen Digital Service</h2>
-      <p id="gateText" class="text-sm text-slate-500 mt-1 mb-5"></p>
-      <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-        <span>Google se Login karein</span>
-      </button>
-      <button id="gatePayBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer"></button>
-      <p id="gateError" class="hidden mt-3 text-xs text-red-600 font-semibold"></p>
+  <div id="loginGate" class="hidden fixed inset-0 z-[100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
+      <button id="gateClose" type="button" aria-label="Close" class="absolute top-3 right-4 text-white/80 hover:text-white text-lg cursor-pointer">&#10005;</button>
+      <div class="bg-gradient-to-br from-indigo-600 to-violet-600 px-6 pt-7 pb-6 text-center text-white">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 118 0v3"></path></svg>
+        </div>
+        <h2 id="gateTitle" class="text-lg font-extrabold"></h2>
+        <p id="gateText" class="text-sm text-indigo-100 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="px-6 py-5">
+        <div id="gatePrice" class="hidden text-center mb-4">
+          <span id="gatePriceAmt" class="text-4xl font-extrabold text-slate-900"></span>
+          <span id="gatePriceDays" class="text-sm text-slate-500 font-semibold"></span>
+        </div>
+        <ul class="space-y-2 mb-5 text-sm text-slate-700">
+          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>Unlimited downloads — PNG, JPG &amp; PDF</span></li>
+          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>100% lossless quality, no watermark</span></li>
+          <li class="flex gap-2"><span class="text-emerald-600 font-bold">&#10003;</span><span>Aadhaar, Ration, PAN, Voter ID &amp; Passport Photo</span></li>
+        </ul>
+        <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <button id="gatePayBtn" type="button" class="hidden w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer disabled:opacity-60"></button>
+        <p id="gateError" class="hidden mt-3 text-xs text-red-600 font-semibold text-center"></p>
+        <p class="text-[11px] text-slate-400 text-center mt-4">Secure payment by Razorpay • UPI, Cards, Net Banking</p>
+      </div>
     </div>
   </div>
 
@@ -2033,7 +2050,7 @@
     import { getFirestore, doc, getDoc, setDoc, serverTimestamp, increment, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // ===== RATE YAHAN BADLEIN =====
-    const PLAN = { price: 99, days: 30 };
+    const PLAN = { price: 40, days: 30 };
     const RAZORPAY_KEY_ID = "rzp_live_U6nzNV83bnKxIu";
 
     const app = initializeApp({
@@ -2060,11 +2077,14 @@
       const needLogin = !user;
       $('gateLoginBtn').classList.toggle('hidden', !needLogin);
       $('gatePayBtn').classList.toggle('hidden', needLogin);
-      $('gateTitle').textContent = needLogin ? 'Download ke liye login karein' : 'Subscription lein';
+      $('gatePrice').classList.toggle('hidden', needLogin);
+      $('gateTitle').textContent = needLogin ? 'Sign in to download' : 'Unlock Premium Access';
       $('gateText').textContent = needLogin
-        ? 'Preview free hai. Download karne ke liye Google se login karna hoga.'
-        : `Download unlock karne ke liye ₹${PLAN.price} mein ${PLAN.days} din ka plan lein.`;
-      $('gatePayBtn').textContent = `₹${PLAN.price} Pay karein (${PLAN.days} din)`;
+        ? 'Preview is free. Sign in with your Google account to download your files.'
+        : 'Activate the plan below to enable downloads.';
+      $('gatePriceAmt').textContent = '₹' + PLAN.price;
+      $('gatePriceDays').textContent = ' / ' + PLAN.days + ' days';
+      $('gatePayBtn').textContent = 'Pay ₹' + PLAN.price + ' Securely';
       $('loginGate').classList.remove('hidden');
     }
     const hideGate = () => $('loginGate').classList.add('hidden');
@@ -2078,7 +2098,7 @@
       catch (err) {
         if (err.code === 'auth/popup-blocked') return signInWithRedirect(auth, provider);
         if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
-        showError(err.code === 'auth/unauthorized-domain' ? 'Is domain ko Firebase Authorized domains mein add karein.' : 'Login fail: ' + (err.code || err.message));
+        showError(err.code === 'auth/unauthorized-domain' ? 'This domain is not authorized. Add it in Firebase Authentication settings.' : 'Login failed: ' + (err.code || err.message));
       }
     }
     $('gateLoginBtn').addEventListener('click', doLogin);
@@ -2095,7 +2115,7 @@
           lastLogin: serverTimestamp(), loginCount: increment(1) };
         if (!snap.exists()) d.createdAt = serverTimestamp();
         await setDoc(ref, d, { merge: true });
-      } catch (e) { console.error(e); toast('User data save nahi hua (Firestore rules check karein).', 'error'); }
+      } catch (e) { console.error(e); toast('Could not save user data. Please check Firestore rules.', 'error'); }
     }
     async function loadAccess() {
       paidUntil = 0;
@@ -2105,7 +2125,7 @@
         paidUntil = t ? t.toMillis() : 0;
       } catch (e) { console.error(e); }
       const b = $('planBadge');
-      b.textContent = hasAccess() ? 'Pro: ' + new Date(paidUntil).toLocaleDateString('en-GB') : 'Free';
+      b.textContent = hasAccess() ? 'Pro until ' + new Date(paidUntil).toLocaleDateString('en-GB') : 'Free';
       b.className = 'px-2 py-0.5 rounded-md ' + (hasAccess() ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
     }
 
@@ -2141,23 +2161,23 @@
       try {
         const rz = new window.Razorpay({
           key: RAZORPAY_KEY_ID, amount: PLAN.price * 100, currency: 'INR',
-          name: 'Naveen Digital Service', description: `${PLAN.days} din ka plan`,
+          name: 'Naveen Digital Service', description: `${PLAN.days}-day plan`,
           prefill: { name: user.displayName || '', email: user.email || '' },
           theme: { color: '#4f46e5' },
           handler: async (r) => {
             try {
               await activatePlan(r.razorpay_payment_id);
               await loadAccess();
-              toast('Payment safal! Plan chalu ho gaya.', 'success');
+              toast('Payment successful. Your plan is now active.', 'success');
               hideGate(); runPending();
-            } catch (e) { showError('Payment ho gaya par plan save nahi hua. Payment ID: ' + r.razorpay_payment_id + ' — humse sampark karein.'); }
+            } catch (e) { showError('Payment received but the plan could not be activated. Payment ID: ' + r.razorpay_payment_id + ' — please contact support.'); }
             btn.disabled = false;
           },
           modal: { ondismiss: () => { btn.disabled = false; } }
         });
-        rz.on('payment.failed', (r) => { showError('Payment fail: ' + ((r.error && r.error.description) || '')); btn.disabled = false; });
+        rz.on('payment.failed', (r) => { showError('Payment failed: ' + ((r.error && r.error.description) || '')); btn.disabled = false; });
         rz.open();
-      } catch (e) { showError('Payment shuru nahi ho paya: ' + (e.message || e)); btn.disabled = false; }
+      } catch (e) { showError('Could not start payment: ' + (e.message || e)); btn.disabled = false; }
     });
 
     // ---------- lock every download path ----------
