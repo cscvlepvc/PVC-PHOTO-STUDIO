@@ -1018,7 +1018,7 @@
       triggerReliableDownload(blob, 'PVC-Card-Studio-Protected.html');
     });
 
-    // --- ID Card cropper helpers ---
+    // --- ID Card cropper helpers & auto-detection logic from index6 ---
     function getSideAspect(side) { return side === 'front' ? state.frontPageAspect : state.backPageAspect; }
     function normHeightFromWidth(normW, pageAspect) { return (normW * pageAspect) / PVC_ASPECT; }
     function normWidthFromHeight(normH, pageAspect) { return (normH * PVC_ASPECT) / pageAspect; }
@@ -1049,8 +1049,321 @@
     }
 
     function autoDetectCardBounds() {
-      state.boxes.front = { ...CARD_PROFILES[state.cardType].defaults.front };
-      state.boxes.back  = { ...CARD_PROFILES[state.cardType].defaults.back };
+      const type = state.cardType;
+      if (type === 'aadhaar') detectAadhaarBounds();
+      else if (type === 'pan') detectPanBounds();
+      else if (type === 'voter') detectVoterBounds();
+      else if (type === 'ration') detectRationBounds();
+    }
+
+    function detectAadhaarBounds() {
+      const src = state.frontSourceCanvas;
+      if (!src || !src.width || !src.height) return;
+
+      const w = 900;
+      const h = Math.round(w / state.frontPageAspect);
+      const sample = document.createElement('canvas');
+      sample.width = w;
+      sample.height = h;
+      const ctx = sample.getContext('2d');
+      ctx.drawImage(src, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h).data;
+
+      const lum = (x, y) => {
+        const cx = Math.max(0, Math.min(w - 1, Math.round(x)));
+        const cy = Math.max(0, Math.min(h - 1, Math.round(y)));
+        const i = (cy * w + cx) * 4;
+        return 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+      };
+
+      let bottomLineY = Math.floor(h * 0.920);
+      let bestBottomScore = 0;
+      for (let y = Math.floor(h * 0.85); y < Math.floor(h * 0.985); y++) {
+        let darkPixels = 0, totalSamples = 0;
+        for (let x = Math.floor(w * 0.08); x < Math.floor(w * 0.47); x += 2) {
+          totalSamples++;
+          if (lum(x, y) < 110) darkPixels++;
+        }
+        for (let x = Math.floor(w * 0.53); x < Math.floor(w * 0.92); x += 2) {
+          totalSamples++;
+          if (lum(x, y) < 110) darkPixels++;
+        }
+        const ratio = darkPixels / Math.max(1, totalSamples);
+        if (ratio > 0.55 && ratio >= bestBottomScore) {
+          bestBottomScore = ratio;
+          bottomLineY = y;
+        }
+      }
+
+      const bandHeight = Math.round((w * 0.425) / PVC_ASPECT);
+      const bandTopY = Math.max(Math.floor(h * 0.65), bottomLineY - Math.round(bandHeight * 0.85));
+      const bandBotY = Math.max(bandTopY + 10, bottomLineY - 4);
+
+      const findCols = (xStartPct, xEndPct) => {
+        const x0 = Math.floor(w * xStartPct);
+        const x1 = Math.floor(w * xEndPct);
+        const colScore = new Float32Array(w);
+        for (let x = x0; x <= x1; x++) {
+          let dark = 0, count = 0;
+          for (let y = bandTopY; y <= bandBotY; y += 2) {
+            count++;
+            if (lum(x, y) < 115) dark++;
+          }
+          colScore[x] = dark / Math.max(1, count);
+        }
+        const midX = Math.floor((x0 + x1) / 2);
+        let leftX = -1, rightX = -1;
+        for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
+          if (colScore[x] > 0.45) { leftX = x; break; }
+        }
+        for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
+          if (colScore[x] > 0.45) { rightX = x; break; }
+        }
+        return (leftX !== -1 && rightX !== -1 && (rightX - leftX) > w * 0.30)
+          ? { valid: true, left: leftX / w, right: rightX / w }
+          : { valid: false };
+      };
+
+      const frontCols = findCols(0.02, 0.505);
+      const backCols  = findCols(0.495, 0.98);
+      const insetX = 3.5 / w;
+      const insetY = 2.0 / h;
+      const exactBottom = Math.min(0.99, (bottomLineY + 1.5) / h);
+
+      const fL = (frontCols.valid ? frontCols.left : 0.056) + insetX;
+      const fR = (frontCols.valid ? frontCols.right : 0.492) - insetX;
+      const fTop = Math.max(0, (exactBottom - normHeightFromWidth(fR - fL, state.frontPageAspect)) + insetY);
+
+      const bL = (backCols.valid ? backCols.left : 0.508) + insetX;
+      const bR = (backCols.valid ? backCols.right : 0.944) - insetX;
+      const bTop = Math.max(0, (exactBottom - normHeightFromWidth(bR - bL, state.backPageAspect)) + insetY);
+
+      state.boxes.front = { left: fL, right: fR, top: fTop, bottom: exactBottom };
+      state.boxes.back  = { left: bL, right: bR, top: bTop, bottom: exactBottom };
+      normalizeBox('front', 'bl');
+      normalizeBox('back', 'bl');
+    }
+
+    function detectPanBounds() {
+      const src = state.frontSourceCanvas;
+      if (!src || !src.width || !src.height) return;
+
+      const w = 900;
+      const h = Math.round(w / state.frontPageAspect);
+      const sample = document.createElement('canvas');
+      sample.width = w;
+      sample.height = h;
+      const ctx = sample.getContext('2d');
+      ctx.drawImage(src, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h).data;
+
+      const isPanBlueBg = (x, y) => {
+        const i = (y * w + x) * 4;
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        return (b - r) >= 8 && b > 140 && r < 236;
+      };
+
+      const scanBlueCardBox = (x0Pct, x1Pct, isBackCard) => {
+        const x0 = Math.floor(w * x0Pct);
+        const x1 = Math.floor(w * x1Pct);
+        const y0 = Math.floor(h * 0.71);
+        const y1 = Math.floor(h * 0.965);
+
+        let minY = y1, maxY = y0, foundY = false;
+        for (let y = y0; y <= y1; y++) {
+          let blueCount = 0;
+          for (let x = x0; x <= x1; x += 2) {
+            if (isPanBlueBg(x, y)) blueCount++;
+          }
+          if (blueCount > (x1 - x0) * 0.22) {
+            if (!foundY) minY = y;
+            maxY = y;
+            foundY = true;
+          }
+        }
+
+        if (!foundY || (maxY - minY) < h * 0.12) return null;
+
+        let minX = x1, maxX = x0, foundX = false;
+        for (let x = x0; x <= x1; x++) {
+          let blueCount = 0;
+          for (let y = minY; y <= maxY; y += 2) {
+            if (isPanBlueBg(x, y)) blueCount++;
+          }
+          if (blueCount > (maxY - minY) * 0.25) {
+            if (!foundX) minX = x;
+            maxX = x;
+            foundX = true;
+          }
+        }
+
+        if (!foundX || (maxX - minX) < w * 0.30) return null;
+
+        const left = isBackCard ? (minX + 1.0) / w : Math.max(0, (minX - 0.5) / w);
+        const right = isBackCard ? Math.min(1, (maxX + 0.5) / w) : Math.min(0.499, (maxX + 6.5) / w);
+        const bottom = (maxY - 0.5) / h;
+        const top = Math.max(0, bottom - normHeightFromWidth(right - left, state.frontPageAspect));
+
+        return { left, right, top, bottom };
+      };
+
+      const frontDetected = scanBlueCardBox(0.03, 0.499, false);
+      const backDetected  = scanBlueCardBox(0.514, 0.97, true);
+
+      state.boxes.front = frontDetected || { ...CARD_PROFILES.pan.defaults.front };
+      state.boxes.back  = backDetected  || { ...CARD_PROFILES.pan.defaults.back };
+      normalizeBox('front', 'bl');
+      normalizeBox('back', 'bl');
+    }
+
+    function detectVoterBounds() {
+      const src = state.frontSourceCanvas;
+      if (!src || !src.width || !src.height) return;
+
+      const w = 900;
+      const h = Math.round(w / state.frontPageAspect);
+      const sample = document.createElement('canvas');
+      sample.width = w;
+      sample.height = h;
+      const ctx = sample.getContext('2d');
+      ctx.drawImage(src, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h).data;
+
+      const isDarkBorderPixel = (x, y) => {
+        const i = (y * w + x) * 4;
+        const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+        return lum < 145;
+      };
+
+      const detectSolidCardOutline = (x0Pct, x1Pct) => {
+        const x0 = Math.floor(w * x0Pct);
+        const x1 = Math.floor(w * x1Pct);
+        const y0 = Math.floor(h * 0.03);
+        const y1 = Math.floor(h * 0.30);
+
+        let topBorderY = -1, bottomBorderY = -1;
+        for (let y = y0; y <= y1; y++) {
+          let darkCount = 0, samples = 0;
+          for (let x = x0 + 15; x <= x1 - 15; x += 2) {
+            samples++;
+            if (isDarkBorderPixel(x, y)) darkCount++;
+          }
+          if (darkCount > samples * 0.65) {
+            if (topBorderY === -1) topBorderY = y;
+            bottomBorderY = y;
+          }
+        }
+
+        if (topBorderY === -1 || (bottomBorderY - topBorderY) < h * 0.12) return null;
+
+        const midX = Math.floor((x0 + x1) / 2);
+        let leftBorderX = -1, rightBorderX = -1;
+
+        for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
+          let darkCount = 0, samples = 0;
+          for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
+            samples++;
+            if (isDarkBorderPixel(x, y)) darkCount++;
+          }
+          if (darkCount > samples * 0.65) { leftBorderX = x; break; }
+        }
+
+        for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
+          let darkCount = 0, samples = 0;
+          for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
+            samples++;
+            if (isDarkBorderPixel(x, y)) darkCount++;
+          }
+          if (darkCount > samples * 0.65) { rightBorderX = x; break; }
+        }
+
+        if (leftBorderX === -1 || rightBorderX === -1 || (rightBorderX - leftBorderX) < w * 0.30) return null;
+
+        return {
+          left: (leftBorderX + 1.5) / w,
+          right: (rightBorderX - 1.5) / w,
+          top: (topBorderY + 1.5) / h,
+          bottom: (bottomBorderY - 1.5) / h
+        };
+      };
+
+      const frontDetected = detectSolidCardOutline(0.02, 0.495);
+      const backDetected  = detectSolidCardOutline(0.505, 0.98);
+
+      state.boxes.front = frontDetected || { ...CARD_PROFILES.voter.defaults.front };
+      state.boxes.back  = backDetected  || { ...CARD_PROFILES.voter.defaults.back };
+      normalizeBox('front', 'bl');
+      normalizeBox('back', 'bl');
+    }
+
+    function detectRationBounds() {
+      const detectRationCardBox = (canvas, aspect, fallbackBox) => {
+        if (!canvas || !canvas.width || !canvas.height) return { ...fallbackBox };
+        const w = 900;
+        const h = Math.round(w / aspect);
+        const sample = document.createElement('canvas');
+        sample.width = w;
+        sample.height = h;
+        const ctx = sample.getContext('2d');
+        ctx.drawImage(canvas, 0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h).data;
+
+        const isTanBandPixel = (x, y) => {
+          const i = (y * w + x) * 4;
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+          return r > 140 && r < 235 && g > 125 && g < 215 && b > 110 && b < 195 && (r - b) >= 8;
+        };
+
+        const bandRows = [];
+        for (let y = Math.floor(h * 0.02); y < Math.floor(h * 0.72); y++) {
+          let tanCount = 0, samples = 0;
+          for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
+            samples++;
+            if (isTanBandPixel(x, y)) tanCount++;
+          }
+          if (tanCount > samples * 0.55) bandRows.push(y);
+        }
+
+        if (bandRows.length < 15) return { ...fallbackBox };
+
+        const topY = bandRows[0];
+        let bottomY = bandRows[bandRows.length - 1];
+
+        while (bottomY + 1 < h) {
+          let tanCount = 0, samples = 0;
+          for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
+            samples++;
+            if (isTanBandPixel(x, bottomY + 1)) tanCount++;
+          }
+          if (tanCount > samples * 0.40) bottomY++;
+          else break;
+        }
+
+        let minX = w, maxX = 0;
+        const checkYs = [topY + 4, Math.min(bottomY, topY + 14), Math.max(topY, bottomY - 14), Math.max(topY, bottomY - 4)];
+        for (const y of checkYs) {
+          for (let x = Math.floor(w * 0.02); x < Math.floor(w * 0.98); x++) {
+            if (isTanBandPixel(x, y)) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
+          }
+        }
+
+        if ((maxX - minX) < w * 0.50 || (bottomY - topY) < h * 0.14) return { ...fallbackBox };
+
+        return {
+          left: Math.max(0, (minX + 0.5) / w),
+          right: Math.min(1, (maxX - 0.5) / w),
+          top: Math.max(0, (topY + 0.5) / h),
+          bottom: Math.min(1, (bottomY + 1.5) / h)
+        };
+      };
+
+      state.boxes.front = detectRationCardBox(state.page1Canvas, state.frontPageAspect, CARD_PROFILES.ration.defaults.front);
+      state.boxes.back  = detectRationCardBox(state.page2Canvas, state.backPageAspect, CARD_PROFILES.ration.defaults.back);
+      normalizeBox('front', 'bl');
+      normalizeBox('back', 'bl');
     }
 
     function createCroppedCardCanvas(side) {
@@ -1309,7 +1622,6 @@
       });
     });
 
-    // Passport downloads guarded directly via triggerReliableDownload or wrapped functions
     function downloadPassportPdfAction() {
       if (!state.passport.img) { notify('Please upload photo first.', 'error'); return; }
       const { jsPDF } = window.jspdf;
