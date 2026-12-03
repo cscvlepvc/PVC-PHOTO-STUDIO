@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All-in-One PVC Card &amp; Passport Photo Studio</title>
+  <title>All-in-One PVC Card, Passport Photo &amp; Smart Doc Scanner Studio</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +28,12 @@
       },
     };
   </script>
+  <style>
+    .crop-canvas {
+      touch-action: none;
+      user-select: none;
+    }
+  </style>
 </head>
 <body id="appBody" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col transition-all duration-300">
 
@@ -49,16 +55,16 @@
               All-in-One PVC Card &amp; Photo Studio
             </h1>
             <span class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-lg font-mono">
-              PVC 8.56×5.40 cm • A4 Photo Sheet
+              PVC 8.56×5.40 cm • A4 Photo &amp; Scanner
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">
-            e-Aadhaar • Ration Card • PAN Card • Voter ID • A4 Passport Photo Sheet
+            e-Aadhaar • Ration Card • PAN • Voter ID • Passport Sheet • CSC Smart Doc Scanner Pro
           </p>
         </div>
       </div>
 
-      <!-- Status Badge & Save Utility -->
+      <!-- Status Badge & Auth -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs font-semibold">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -67,7 +73,6 @@
           <span>100% Local Processing • Zero Quality Loss</span>
         </div>
 
-        <!-- Firebase Auth: user box -->
         <div id="authBox" class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
           <span id="authLoading" class="text-slate-400">Loading...</span>
           <button id="headerLoginBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Log in</button>
@@ -78,18 +83,11 @@
             <button id="logoutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Log out</button>
           </div>
         </div>
-
-        <button id="downloadPublicHtmlBtn" style="display:none" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-          </svg>
-          <span>Export Protected HTML</span>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- Admin Panel for Token Generation (Visible only to Admin Gmail) -->
+  <!-- Admin Panel -->
   <div id="adminPanel" class="hidden bg-indigo-900 text-white py-2.5 px-4 text-xs">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
@@ -105,26 +103,26 @@
     <div id="adminTokenResult" class="max-w-6xl mx-auto mt-2 hidden text-amber-300 font-mono text-xs bg-indigo-950 p-2 rounded border border-indigo-700"></div>
   </div>
 
-  <!-- Toast Notification Banner Container -->
+  <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
 
-    <!-- Step 1: Tool Mode & Card Type Selector Tabs -->
+    <!-- Step 1: 6 Tool Tabs (5 Original + CSC Smart Doc Scanner Pro) -->
     <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1: Select Document Type</span>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">Choose the ID card or passport photo sheet you want to work on</h2>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Choose the ID card, photo sheet, or smart scanner you want to work on</h2>
         </div>
         <span id="activeCardBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto">
           Selected: e-Aadhaar Card
         </span>
       </div>
 
-      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer">
+      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-indigo-950">e-Aadhaar Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot"></span>
@@ -132,7 +130,7 @@
           <span class="text-[11px] text-indigo-700 font-medium">UIDAI PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Ration Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -140,7 +138,7 @@
           <span class="text-[11px] text-slate-500 font-medium">2-Page PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="pan" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="pan" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">PAN Card (e-PAN)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -148,7 +146,7 @@
           <span class="text-[11px] text-slate-500 font-medium">NSDL / UTI PDF</span>
         </button>
 
-        <button type="button" data-card-type="voter" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="voter" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Voter ID (e-EPIC)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -156,12 +154,20 @@
           <span class="text-[11px] text-slate-500 font-medium">ECI PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="passport" class="card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition-all cursor-pointer col-span-2 sm:col-span-1">
+        <button type="button" data-card-type="passport" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-emerald-900">Passport Photo A4</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
           <span class="text-[11px] text-emerald-700 font-medium">5-40 Photos (3.5×4.5 cm)</span>
+        </button>
+
+        <button type="button" data-card-type="scanner" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 text-left transition-all cursor-pointer">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-violet-950">CSC Smart Doc Scanner Pro</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
+          </div>
+          <span class="text-[11px] text-violet-700 font-medium">Auto-Crop • A4 • KB Compressor</span>
         </button>
       </div>
     </section>
@@ -213,9 +219,6 @@
             </div>
 
             <button id="processBtn" type="button" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243z"></path>
-              </svg>
               <span>Crop Front &amp; Back</span>
             </button>
           </div>
@@ -230,9 +233,6 @@
         </div>
 
         <div id="uploadErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2.5">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-          </svg>
           <div id="uploadErrorText" class="font-medium"></div>
         </div>
       </section>
@@ -261,65 +261,35 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- FRONT SIDE -->
             <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">
-                  Front Side
-                </span>
-                <span id="frontDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                  8.56 × 5.40 cm • Native PNG
-                </span>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-lg">Front Side</span>
+                <span id="frontDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">8.56 × 5.40 cm • Native PNG</span>
               </div>
-
               <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
                 <img id="frontPreviewImg" alt="Cropped Front Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block" />
               </div>
-
               <div class="grid grid-cols-2 gap-2.5">
-                <button id="saveFrontPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Download PNG (Lossless)
-                </button>
-                <button id="saveFrontJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-indigo-50 text-slate-900 border border-slate-300 hover:border-indigo-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Download JPG (100%)
-                </button>
-                <button id="openFrontTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Open in New Tab
-                </button>
-                <button id="copyFrontImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Copy Image
-                </button>
+                <button id="saveFrontPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download PNG (Lossless)</button>
+                <button id="saveFrontJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-indigo-50 text-slate-900 border border-slate-300 hover:border-indigo-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download JPG (100%)</button>
+                <button id="openFrontTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Open in New Tab</button>
+                <button id="copyFrontImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Copy Image</button>
               </div>
             </div>
 
-            <!-- BACK SIDE -->
             <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">
-                  Back Side
-                </span>
-                <span id="backDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                  8.56 × 5.40 cm • Native PNG
-                </span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">Back Side</span>
+                <span id="backDimsBadge" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">8.56 × 5.40 cm • Native PNG</span>
               </div>
-
               <div class="w-full rounded-xl bg-white border border-slate-300 overflow-hidden flex items-center justify-center p-2">
                 <img id="backPreviewImg" alt="Cropped Back Side" class="max-w-full max-h-72 w-auto h-auto rounded-lg block" />
               </div>
-
               <div class="grid grid-cols-2 gap-2.5">
-                <button id="saveBackPngBtn" type="button" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Download PNG (Lossless)
-                </button>
-                <button id="saveBackJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-emerald-50 text-slate-900 border border-slate-300 hover:border-emerald-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Download JPG (100%)
-                </button>
-                <button id="openBackTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Open in New Tab
-                </button>
-                <button id="copyBackImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                  Copy Image
-                </button>
+                <button id="saveBackPngBtn" type="button" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download PNG (Lossless)</button>
+                <button id="saveBackJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-emerald-50 text-slate-900 border border-slate-300 hover:border-emerald-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download JPG (100%)</button>
+                <button id="openBackTabBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Open in New Tab</button>
+                <button id="copyBackImgBtn" type="button" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Copy Image</button>
               </div>
             </div>
           </div>
@@ -330,12 +300,8 @@
               <span> Exact <strong class="font-mono">8.56 cm × 5.40 cm</strong> A4 sheet or 2-page PVC PDF</span>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
-              <button id="saveA4PdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download Print Sheet (A4 PDF)
-              </button>
-              <button id="save2PagePdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Download 2-Page PVC PDF
-              </button>
+              <button id="saveA4PdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download Print Sheet (A4 PDF)</button>
+              <button id="save2PagePdfBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download 2-Page PVC PDF</button>
             </div>
           </div>
         </section>
@@ -356,9 +322,7 @@
                 <input id="fitToPvcCheckbox" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
                 <span>Auto-Fit Output to 8.56×5.40 cm</span>
               </label>
-              <button id="resetCropBtn" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                Reset Auto-Crop
-              </button>
+              <button id="resetCropBtn" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Reset Auto-Crop</button>
             </div>
           </div>
 
@@ -479,169 +443,357 @@
     <div id="passportModeWrapper" class="hidden space-y-6">
       <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
           <div class="lg:col-span-5 space-y-4">
             <div id="photoDropZone" class="relative flex flex-col items-center justify-center w-full min-h-44 border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
-              <input id="passportPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Upload passport photo" />
-
-              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-              </div>
-
-              <p id="photoFileLabel" class="text-sm font-bold text-slate-800 pointer-events-none">
-                Upload Customer Photo <span class="text-emerald-700 underline">(JPG / PNG)</span>
-              </p>
-              <p class="text-[11px] text-slate-500 mt-1 pointer-events-none">
-                Page Size: <strong>8.27 in × 11.69 in</strong> (A4 • 300 DPI)
-              </p>
+              <input id="passportPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+              <p id="photoFileLabel" class="text-sm font-bold text-slate-800 pointer-events-none">Upload Customer Photo <span class="text-emerald-700 underline">(JPG / PNG)</span></p>
+              <p class="text-[11px] text-slate-500 mt-1 pointer-events-none">Page Size: <strong>8.27 in × 11.69 in</strong> (A4 • 300 DPI)</p>
             </div>
 
             <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-4">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <label class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    How many photos? (in sets of 5)
-                  </label>
-                  <span id="photoCountBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg font-mono">
-                    15 Photos (3 Rows)
-                  </span>
+                  <label class="text-xs font-bold uppercase tracking-wider text-slate-700">How many photos? (in sets of 5)</label>
+                  <span id="photoCountBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg font-mono">15 Photos</span>
                 </div>
                 <div id="photoCountGrid" class="grid grid-cols-4 gap-2">
-                  <button type="button" data-count="5" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">5</button>
-                  <button type="button" data-count="10" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">10</button>
+                  <button type="button" data-count="5" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">5</button>
+                  <button type="button" data-count="10" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">10</button>
                   <button type="button" data-count="15" class="qty-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">15</button>
-                  <button type="button" data-count="20" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">20</button>
-                  <button type="button" data-count="25" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">25</button>
-                  <button type="button" data-count="30" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">30</button>
-                  <button type="button" data-count="35" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">35</button>
-                  <button type="button" data-count="40" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white hover:border-emerald-500 text-xs font-bold text-slate-800 cursor-pointer">40</button>
+                  <button type="button" data-count="20" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">20</button>
+                  <button type="button" data-count="25" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">25</button>
+                  <button type="button" data-count="30" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">30</button>
+                  <button type="button" data-count="35" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">35</button>
+                  <button type="button" data-count="40" class="qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">40</button>
                 </div>
               </div>
 
               <div class="pt-3 border-t border-slate-200 space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Photo Size (Live Preview)
-                  </span>
-                  <button id="resetPassportSizeBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
-                    Default (3.5 × 4.5 cm)
-                  </button>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Photo Size (Live Preview)</span>
+                  <button id="resetPassportSizeBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">Default (3.5 × 4.5 cm)</button>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label for="photoWidthCm" class="block text-[11px] font-semibold text-slate-600 mb-1">Width (cm)</label>
-                    <input id="photoWidthCm" type="number" step="0.05" min="1.5" max="8.0" value="3.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                    <input id="photoWidthCm" type="number" step="0.05" min="1.5" max="8.0" value="3.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 outline-none" />
                   </div>
                   <div>
                     <label for="photoHeightCm" class="block text-[11px] font-semibold text-slate-600 mb-1">Height (cm)</label>
-                    <input id="photoHeightCm" type="number" step="0.05" min="1.5" max="10.0" value="4.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                    <input id="photoHeightCm" type="number" step="0.05" min="1.5" max="10.0" value="4.50" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 outline-none" />
                   </div>
                 </div>
               </div>
 
               <div class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
                 <div>
-                  <label for="photoBorderPx" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Black Border (px)
-                  </label>
-                  <input id="photoBorderPx" type="number" step="1" min="0" max="15" value="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
+                  <label for="photoBorderPx" class="block text-[11px] font-semibold text-slate-600 mb-1">Black Border (px)</label>
+                  <input id="photoBorderPx" type="number" step="1" min="0" max="15" value="4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 outline-none" />
                 </div>
                 <div>
-                  <label for="photoGapMm" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Photos Gap (mm)
-                  </label>
-                  <input id="photoGapMm" type="number" step="0.5" min="1" max="15" value="3.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:border-emerald-500 outline-none select-text" />
-                </div>
-              </div>
-
-              <div class="pt-2 flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-700">Photo Framing:</span>
-                <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5">
-                  <button type="button" id="fitCoverBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer">Auto-Fill (Crop)</button>
-                  <button type="button" id="fitStretchBtn" class="px-2.5 py-1 rounded-lg text-slate-700 font-semibold cursor-pointer">Exact Fit</button>
+                  <label for="photoGapMm" class="block text-[11px] font-semibold text-slate-600 mb-1">Photos Gap (mm)</label>
+                  <input id="photoGapMm" type="number" step="0.5" min="1" max="15" value="3.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900 outline-none" />
                 </div>
               </div>
 
               <div class="pt-3 border-t border-slate-200 space-y-2">
                 <button id="downloadPassportPdfBtn" type="button" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer">
-                  Download A4 Print Sheet (PDF • 8.27×11.69 in)
+                  Download A4 Print Sheet (PDF)
                 </button>
                 <div class="grid grid-cols-2 gap-2">
-                  <button id="downloadPassportPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                    Download PNG (300 DPI)
-                  </button>
-                  <button id="downloadPassportJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
-                    Download JPG (100%)
-                  </button>
+                  <button id="downloadPassportPngBtn" type="button" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download PNG</button>
+                  <button id="downloadPassportJpgBtn" type="button" class="py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-semibold text-xs rounded-xl transition-colors cursor-pointer">Download JPG</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Right Column: Live A4 Sheet Preview -->
           <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
             <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-bold text-slate-800">
-                Live A4 Sheet Preview (8.27 in × 11.69 in)
-              </span>
-              <span id="passportSheetSummary" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                3.50 × 4.50 cm • 15 Photos • 4px Black Border
-              </span>
+              <span class="text-xs font-bold text-slate-800">Live A4 Sheet Preview (8.27 in × 11.69 in)</span>
+              <span id="passportSheetSummary" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">3.50 × 4.50 cm • 15 Photos</span>
             </div>
-
             <div class="w-full flex justify-center overflow-auto py-2">
               <div class="bg-white shadow-lg border border-slate-300 p-1 rounded">
                 <canvas id="passportPreviewCanvas" class="block max-w-full h-auto" style="max-height: 620px;"></canvas>
               </div>
             </div>
           </div>
-
         </div>
       </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODE C: CSC SMART DOC SCANNER PRO (NEW INTEGRATED TAB)    -->
+    <!-- ========================================================= -->
+    <div id="scannerModeWrapper" class="hidden space-y-5">
+      <!-- Upload Section -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600">CSC Smart Doc Scanner Pro</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Select 1 Photo (Single-Sided) or 2 Photos (Front &amp; Back)</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+            1 Photo = Top • 2 Photos = Top &amp; Bottom
+          </span>
+        </div>
+
+        <button type="button" onclick="reRunScannerAutoDetectAll()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-700 hover:from-violet-700 hover:to-indigo-800 text-white font-extrabold text-sm sm:text-base shadow-md transition-all cursor-pointer flex items-center justify-center gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-violet-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+          <span id="scannerAutoDetectLabel">Auto-Detect Mode Active (Tap to Re-Detect Corners)</span>
+        </button>
+
+        <div class="relative flex flex-col items-center justify-center w-full min-h-36 border-2 border-dashed border-violet-400 hover:border-violet-600 bg-violet-50/40 hover:bg-violet-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
+          <input id="scannerMultiPhotoInput" type="file" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+          <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-800 pointer-events-none">
+            Tap here to upload <span class="text-violet-600 underline">1 Photo</span> or <span class="text-emerald-700 underline">2 Photos</span> from Gallery / Camera
+          </p>
+          <p class="text-xs text-slate-500 mt-1 pointer-events-none">
+            Precision Auto-Crop for Aadhaar, PAN, Voter ID, PVC Cards, and Full-Page Documents
+          </p>
+          <span class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold pointer-events-none shadow-sm">
+            Choose Photo(s)
+          </span>
+        </div>
+      </section>
+
+      <!-- Editor & A4 Studio -->
+      <div id="scannerEditorSection" class="hidden space-y-5">
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-600">Crop &amp; Enhance</span>
+              <span id="scannerActiveTargetPill" class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-bold">
+                Selected: Front Side
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="scannerAutoOrientBtn" onclick="enableScannerAutoStraighten(scannerActiveSide)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm">
+                Auto-Straighten: ON
+              </button>
+              <button type="button" onclick="rotateScannerSide(scannerActiveSide, -90)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↺ Left</button>
+              <button type="button" onclick="rotateScannerSide(scannerActiveSide, 90)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↻ Right</button>
+              <button type="button" onclick="rotateScannerSide(scannerActiveSide, 180)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">180°</button>
+              <button type="button" onclick="detectScannerSide(scannerActiveSide, true)" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer shadow-sm">Re-Crop</button>
+              <button type="button" id="scannerSwapBtn" onclick="swapScannerFrontBack()" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">⇄ Swap</button>
+              <button type="button" id="scannerRemoveBackBtn" onclick="removeScannerBackSide()" class="hidden px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">✕ Remove Back</button>
+            </div>
+          </div>
+
+          <!-- Parallel External Labels -->
+          <div class="grid grid-cols-2 gap-3">
+            <div onclick="selectScannerActiveSide('front')" class="flex items-center justify-between px-1 cursor-pointer">
+              <span id="scannerFrontLabelBadge" class="text-xs font-extrabold text-violet-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-violet-600"></span>1. Front Side (Selected)
+              </span>
+              <span id="scannerFrontDocTag" class="text-[11px] font-semibold text-slate-500">Auto-Detected</span>
+            </div>
+            <div onclick="selectScannerActiveSide('back')" class="flex items-center justify-between px-1 cursor-pointer">
+              <span id="scannerBackLabelBadge" class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>2. Back Side (Blank)
+              </span>
+              <span id="scannerBackDocTag" class="text-[11px] font-semibold text-slate-400">Optional</span>
+            </div>
+          </div>
+
+          <!-- Parallel Frames -->
+          <div class="grid grid-cols-2 gap-3 items-stretch">
+            <div id="scannerFrontSlotBox" onclick="selectScannerActiveSide('front')" class="rounded-xl border-[3px] border-violet-600 bg-slate-900/5 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center">
+              <canvas id="scannerFrontCropCanvas" class="crop-canvas w-full h-auto block"></canvas>
+            </div>
+
+            <div id="scannerBackSlotBox" onclick="selectScannerActiveSide('back')" class="rounded-xl border-[3px] border-dashed border-slate-300 bg-slate-50 overflow-hidden transition-all flex items-center justify-center relative">
+              <canvas id="scannerBackCropCanvas" class="hidden crop-canvas w-full h-auto"></canvas>
+              <label id="scannerBackBlankPlaceholder" class="w-full h-full min-h-[130px] flex flex-col items-center justify-center text-center p-3 cursor-pointer hover:bg-emerald-50/50 transition-colors group">
+                <input id="scannerSingleBackAddInput" type="file" accept="image/*" class="hidden" />
+                <div class="w-8 h-8 rounded-full bg-slate-200 group-hover:bg-emerald-100 text-slate-500 group-hover:text-emerald-700 flex items-center justify-center mb-1.5 transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-slate-600 group-hover:text-emerald-800">Blank (Back Side)</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">Tap to add Back photo</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Enhancement Sliders -->
+          <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="scannerSliderHeading" class="text-xs font-extrabold text-slate-900">Image Enhancements — Front Side</span>
+              <button type="button" onclick="setScannerPreset('original')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900 underline cursor-pointer">Reset to Original</button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="setScannerPreset('original')" data-mode="original" class="sc-fmode-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Original</button>
+              <button type="button" onclick="setScannerPreset('magic')" data-mode="magic" class="sc-fmode-btn py-1.5 px-2 rounded-lg border-2 border-violet-600 bg-violet-50 text-violet-800 text-xs font-extrabold cursor-pointer">Magic Clean</button>
+              <button type="button" onclick="setScannerPreset('bw')" data-mode="bw" class="sc-fmode-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">B&amp;W Doc</button>
+              <button type="button" onclick="setScannerPreset('sharp')" data-mode="sharp" class="sc-fmode-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Sharp Text</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                  <span>Brightness</span>
+                  <span id="scBrightVal" class="font-mono font-bold text-violet-700">112%</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="nudgeScannerSlider('Bright', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
+                  <input id="scBrightSlider" type="range" min="60" max="175" step="1" value="112" class="flex-1 accent-violet-600 cursor-pointer" oninput="onScannerSliderChange()" />
+                  <button type="button" onclick="nudgeScannerSlider('Bright', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                  <span>Contrast</span>
+                  <span id="scContrastVal" class="font-mono font-bold text-violet-700">122%</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="nudgeScannerSlider('Contrast', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
+                  <input id="scContrastSlider" type="range" min="70" max="185" step="1" value="122" class="flex-1 accent-violet-600 cursor-pointer" oninput="onScannerSliderChange()" />
+                  <button type="button" onclick="nudgeScannerSlider('Contrast', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-semibold text-slate-900 mb-1">
+                  <span>Text Darkness</span>
+                  <span id="scDarkVal" class="font-mono font-bold text-slate-900">25%</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="nudgeScannerSlider('Dark', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
+                  <input id="scDarkSlider" type="range" min="0" max="85" step="1" value="25" class="flex-1 accent-slate-900 cursor-pointer" oninput="onScannerSliderChange()" />
+                  <button type="button" onclick="nudgeScannerSlider('Dark', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- A4 Sheet Preview + Bottom Smart KB Compressor -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Ready-to-Print A4 Layout</h2>
+                <span id="scannerA4StatusBadge" class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">Single-Sided (Top Placement)</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Click Front or Back card to resize individually, or keep Both checked</p>
+            </div>
+          </div>
+
+          <div class="bg-violet-50/70 border border-violet-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-violet-950">A4 Print Scale</span>
+                <span id="scA4TargetBadge" class="px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold">Scaling: Both Sides</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="scA4ScaleVal" class="font-mono font-extrabold text-violet-700 bg-white px-2 py-0.5 rounded border border-violet-200">100%</span>
+                <button type="button" onclick="setScannerA4Scale(78)" class="px-2 py-0.5 rounded bg-white hover:bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-bold cursor-pointer">Standard ID Size</button>
+                <button type="button" onclick="setScannerA4Scale(100)" class="px-2 py-0.5 rounded bg-white hover:bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-bold cursor-pointer">Reset (100%)</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 border border-violet-100 rounded-lg px-2.5 py-1.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="scSyncBothCheckbox" type="checkbox" checked onchange="onScannerSyncScaleToggle()" class="w-4 h-4 rounded accent-violet-600 cursor-pointer" />
+                <span class="text-xs font-bold text-slate-800">Resize Both Photos Together (Front &amp; Back)</span>
+              </label>
+
+              <div id="scIndividualQuickPick" class="hidden inline-flex items-center gap-1">
+                <button type="button" id="scPickFrontBtn" onclick="selectScannerActiveSide('front')" class="px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold cursor-pointer">1. Front</button>
+                <button type="button" id="scPickBackBtn" onclick="selectScannerActiveSide('back')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">2. Back</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="nudgeScannerA4Scale(-5)" class="w-7 h-7 rounded-lg bg-white border border-violet-300 font-extrabold text-violet-900 cursor-pointer">−</button>
+              <input id="scA4ScaleSlider" type="range" min="45" max="135" step="1" value="100" class="flex-1 accent-violet-600 cursor-pointer" oninput="onScannerA4ScaleInput()" />
+              <button type="button" onclick="nudgeScannerA4Scale(5)" class="w-7 h-7 rounded-lg bg-white border border-violet-300 font-extrabold text-violet-900 cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-3 sm:p-5 border border-slate-200 flex justify-center">
+            <div class="bg-white shadow-xl border border-slate-300 p-1 rounded">
+              <canvas id="scannerA4PreviewCanvas" class="block max-w-full h-auto cursor-pointer" style="max-height: 640px;"></canvas>
+            </div>
+          </div>
+
+          <!-- Bottom Smart KB Compressor & Guarded Export Bar -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-4 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-violet-500/20 border border-violet-400/40 text-violet-200 text-[10px] font-bold uppercase">Smart KB Compressor</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">Target File Size &amp; Export</h3>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Clarity-protected adaptive compression keeps text sharp even at 10–30 KB</p>
+              </div>
+              <span id="scEstSizeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-extrabold self-start sm:self-auto">
+                HD Auto (~280–420 KB)
+              </span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-300">Select Target File Size (KB):</span>
+                <div class="flex items-center gap-1.5">
+                  <label for="scCustomKbInput" class="text-[11px] font-semibold text-slate-400">Custom KB:</label>
+                  <input id="scCustomKbInput" type="number" min="5" max="5000" placeholder="e.g. 25" oninput="onScannerCustomKbInput()" class="w-24 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono text-xs font-bold" />
+                  <span class="text-xs font-bold text-slate-400">KB</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                <button type="button" onclick="selectScannerTargetKb(0)" data-kb="0" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-violet-600 border border-violet-400 text-white text-xs font-extrabold cursor-pointer">HD Auto</button>
+                <button type="button" onclick="selectScannerTargetKb(10)" data-kb="10" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">10 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(20)" data-kb="20" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">20 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(30)" data-kb="30" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">30 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(50)" data-kb="50" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">50 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(100)" data-kb="100" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">100 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(200)" data-kb="200" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">200 KB</button>
+                <button type="button" onclick="selectScannerTargetKb(300)" data-kb="300" class="sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer">300 KB</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button type="button" id="scDownloadPdfBtn" onclick="guard(downloadScannerA4Pdf)" class="w-full py-3.5 px-5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span id="scPdfBtnLabel">Download A4 PDF (HD Auto)</span>
+              </button>
+              <button type="button" id="scDownloadJpgBtn" onclick="guard(downloadScannerA4Jpg)" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span id="scJpgBtnLabel">Download A4 JPG (HD Auto)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- Password Unlock Modal -->
     <div id="passwordModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 space-y-4 shadow-xl">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">PDF is Password Protected</h3>
-            <p class="text-xs text-slate-500">Enter the password to unlock this PDF</p>
-          </div>
+        <h3 class="text-base font-bold text-slate-900">PDF is Password Protected</h3>
+        <p id="modalPwdError" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl">Incorrect password. Please try again.</p>
+        <div class="relative flex items-center">
+          <input id="modalPasswordInput" type="password" placeholder="Enter password" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 outline-none select-text" />
+          <button id="toggleModalPwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 px-2.5 py-1.5 rounded-lg bg-slate-100 cursor-pointer">Show</button>
         </div>
-
-        <p id="modalPwdError" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl">
-          Incorrect password. Please try again.
-        </p>
-
-        <div>
-          <label for="modalPasswordInput" class="sr-only">PDF Password</label>
-          <div class="relative flex items-center">
-            <input id="modalPasswordInput" type="password" placeholder="Enter password" maxlength="20" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-base font-mono font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none select-text" />
-            <button id="toggleModalPwdBtn" type="button" class="absolute right-2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
-              Show
-            </button>
-          </div>
-          <p id="modalPwdHint" class="text-xs text-slate-500 mt-2 leading-relaxed">
-            Format: first <strong>4 CAPITAL letters</strong> of the name + Birth Year (<strong>YYYY</strong>).
-          </p>
-        </div>
-
+        <p id="modalPwdHint" class="text-xs text-slate-500 leading-relaxed"></p>
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="cancelModalBtn" type="button" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
-            Cancel
-          </button>
-          <button id="submitModalBtn" type="button" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors cursor-pointer">
-            Unlock &amp; Crop
-          </button>
+          <button id="cancelModalBtn" type="button" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button id="submitModalBtn" type="button" class="px-5 py-2.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl cursor-pointer">Unlock &amp; Crop</button>
         </div>
       </div>
     </div>
@@ -650,231 +802,128 @@
 
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-    PVC Card: <strong class="text-slate-700 font-mono">8.56 × 5.40 cm</strong> • A4 Photo Sheet: <strong class="text-slate-700 font-mono">8.27 × 11.69 in</strong> (300 DPI Lossless)
+    PVC Card: <strong class="text-slate-700 font-mono">8.56 × 5.40 cm</strong> • A4 Photo &amp; Smart Scanner Studio (300 DPI Lossless)
   </footer>
 
   <!-- Main JavaScript App Logic -->
   <script>
-    const PVC_WIDTH_CM = 8.56;
-    const PVC_HEIGHT_CM = 5.40;
-    const PVC_WIDTH_MM = 85.6;
-    const PVC_HEIGHT_MM = 54.0;
+    const PVC_WIDTH_CM = 8.56, PVC_HEIGHT_CM = 5.40;
+    const PVC_WIDTH_MM = 85.6, PVC_HEIGHT_MM = 54.0;
     const PVC_ASPECT = PVC_WIDTH_CM / PVC_HEIGHT_CM;
-
-    const A4_WIDTH_IN = 8.27;
-    const A4_HEIGHT_IN = 11.69;
-    const A4_DPI = 300;
-    const A4_PX_W = Math.round(A4_WIDTH_IN * A4_DPI);
-    const A4_PX_H = Math.round(A4_HEIGHT_IN * A4_DPI);
-    const PX_PER_CM = A4_DPI / 2.54;
-    const PX_PER_MM = A4_DPI / 25.4;
+    const A4_WIDTH_IN = 8.27, A4_HEIGHT_IN = 11.69, A4_DPI = 300;
+    const A4_PX_W = Math.round(A4_WIDTH_IN * A4_DPI), A4_PX_H = Math.round(A4_HEIGHT_IN * A4_DPI);
+    const PX_PER_CM = A4_DPI / 2.54, PX_PER_MM = A4_DPI / 25.4;
 
     const CARD_PROFILES = {
       aadhaar: {
-        id: 'aadhaar',
-        label: 'e-Aadhaar Card',
-        shortFilePrefix: 'eAadhaar_PVC',
-        multiPage: false,
-        lockBoxRatioByDefault: true,
-        fitOutputToPvc: true,
+        id: 'aadhaar', label: 'e-Aadhaar Card', multiPage: false, lockBoxRatioByDefault: true, fitOutputToPvc: true,
         placeholder: 'e.g. RAME1995',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> Use the first <strong>4 CAPITAL letters</strong> of your name + Birth Year (<strong>YYYY</strong>).<br /><span class="text-slate-500">Example: Name <b>Ramesh</b>, Birth Year <b>1995</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">RAME1995</code></span>`,
-        modalHintHtml: `Format: first <strong>4 CAPITAL letters</strong> of the name + Birth Year (<strong>YYYY</strong>), e.g. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">RAME1995</code>.`,
-        defaults: {
-          front: { left: 0.060, top: 0.732, right: 0.488, bottom: 0.920 },
-          back:  { left: 0.512, top: 0.732, right: 0.940, bottom: 0.920 }
-        }
+        ruleHtml: `<span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> First <strong>4 CAPITAL letters</strong> of name + Birth Year (<strong>YYYY</strong>).`,
+        modalHintHtml: `Format: first <strong>4 CAPITAL letters</strong> of name + Birth Year (<strong>YYYY</strong>).`,
+        defaults: { front: { left: 0.060, top: 0.732, right: 0.488, bottom: 0.920 }, back: { left: 0.512, top: 0.732, right: 0.940, bottom: 0.920 } }
       },
       ration: {
-        id: 'ration',
-        label: 'Ration Card',
-        shortFilePrefix: 'RationCard_PVC',
-        multiPage: true,
-        lockBoxRatioByDefault: false,
-        fitOutputToPvc: true,
+        id: 'ration', label: 'Ration Card', multiPage: true, lockBoxRatioByDefault: false, fitOutputToPvc: true,
         placeholder: 'Optional (if locked)',
-        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> <strong>Page 1</strong> becomes the Front card and <strong>Page 2</strong> becomes the Back card, cropped edge to edge to the exact <strong>8.56 × 5.40 cm</strong> PVC size.`,
-        modalHintHtml: `If the Ration Card PDF is password protected, enter its password.`,
-        defaults: {
-          front: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.464 },
-          back:  { left: 0.088, top: 0.085, right: 0.912, bottom: 0.415 }
-        }
+        ruleHtml: `<span class="font-bold text-indigo-700">Ration Card PVC Auto-Fit:</span> Page 1 = Front, Page 2 = Back.`,
+        modalHintHtml: `Enter password if locked.`,
+        defaults: { front: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.464 }, back: { left: 0.088, top: 0.085, right: 0.912, bottom: 0.415 } }
       },
       pan: {
-        id: 'pan',
-        label: 'PAN Card (e-PAN)',
-        shortFilePrefix: 'PANCard_PVC',
-        multiPage: false,
-        lockBoxRatioByDefault: true,
-        fitOutputToPvc: true,
+        id: 'pan', label: 'PAN Card (e-PAN)', multiPage: false, lockBoxRatioByDefault: true, fitOutputToPvc: true,
         placeholder: 'e.g. 15071966',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Your full Date of Birth (<strong>DDMMYYYY</strong>) without slashes.<br /><span class="text-slate-500">Example: Date of Birth <b>15/07/1966</b> → <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold text-slate-800">15071966</code></span>`,
-        modalHintHtml: `Format: Full Date of Birth (<strong>DDMMYYYY</strong>), e.g. <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">15071966</code>.`,
-        defaults: {
-          front: { left: 0.056, top: 0.742, right: 0.493, bottom: 0.935 },
-          back:  { left: 0.518, top: 0.742, right: 0.951, bottom: 0.935 }
-        }
+        ruleHtml: `<span class="font-bold text-indigo-700">e-PAN Password Rule:</span> Full Date of Birth (<strong>DDMMYYYY</strong>).`,
+        modalHintHtml: `Format: Full Date of Birth (<strong>DDMMYYYY</strong>).`,
+        defaults: { front: { left: 0.056, top: 0.742, right: 0.493, bottom: 0.935 }, back: { left: 0.518, top: 0.742, right: 0.951, bottom: 0.935 } }
       },
       voter: {
-        id: 'voter',
-        label: 'Voter ID (e-EPIC)',
-        shortFilePrefix: 'VoterID_PVC',
-        multiPage: false,
-        lockBoxRatioByDefault: true,
-        fitOutputToPvc: true,
+        id: 'voter', label: 'Voter ID (e-EPIC)', multiPage: false, lockBoxRatioByDefault: true, fitOutputToPvc: true,
         placeholder: 'Optional (EPIC / Mobile)',
-        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> The <strong>top section</strong> of the page is cropped corner to corner along the outer black border.`,
-        modalHintHtml: `If the e-EPIC PDF is locked, enter your EPIC number or registered password.`,
-        defaults: {
-          front: { left: 0.042, top: 0.056, right: 0.483, bottom: 0.252 },
-          back:  { left: 0.517, top: 0.056, right: 0.958, bottom: 0.252 }
-        }
+        ruleHtml: `<span class="font-bold text-indigo-700">e-EPIC Voter Card Layout:</span> Top section cropped along black border.`,
+        modalHintHtml: `Enter EPIC number or password if locked.`,
+        defaults: { front: { left: 0.042, top: 0.056, right: 0.483, bottom: 0.252 }, back: { left: 0.517, top: 0.056, right: 0.958, bottom: 0.252 } }
       }
     };
 
     const PDF_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     let workerInitPromise = null;
-
     function initPdfWorker() {
       if (workerInitPromise) return workerInitPromise;
       workerInitPromise = (async () => {
         if (typeof pdfjsLib === 'undefined') throw new Error('Failed to load PDF.js');
         try {
           const res = await fetch(PDF_WORKER_URL, { mode: 'cors' });
-          if (!res.ok) throw new Error('Worker fetch failed');
-          const scriptText = await res.text();
-          const blob = new Blob([scriptText], { type: 'application/javascript' });
+          const blob = new Blob([await res.text()], { type: 'application/javascript' });
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-        } catch (err) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-        }
+        } catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = ''; }
       })();
       return workerInitPromise;
     }
     initPdfWorker().catch(() => {});
 
     const state = {
-      cardType: 'aadhaar',
-      pdfBytes: null,
-      baseName: 'eAadhaar_PVC',
-      page1Canvas: document.createElement('canvas'),
-      page2Canvas: document.createElement('canvas'),
-      frontSourceCanvas: null,
-      backSourceCanvas: null,
-      frontPageAspect: 210 / 297,
-      backPageAspect: 210 / 297,
-      lockRatio: true,
-      fitToPvc: true,
-      boxes: {
-        front: { ...CARD_PROFILES.aadhaar.defaults.front },
-        back:  { ...CARD_PROFILES.aadhaar.defaults.back }
-      },
+      cardType: 'aadhaar', pdfBytes: null, baseName: 'eAadhaar_PVC',
+      page1Canvas: document.createElement('canvas'), page2Canvas: document.createElement('canvas'),
+      frontSourceCanvas: null, backSourceCanvas: null,
+      frontPageAspect: 210 / 297, backPageAspect: 210 / 297,
+      lockRatio: true, fitToPvc: true,
+      boxes: { front: { ...CARD_PROFILES.aadhaar.defaults.front }, back: { ...CARD_PROFILES.aadhaar.defaults.back } },
       drag: null,
-      passport: {
-        img: null,
-        baseName: 'Passport_Photo_A4',
-        count: 15,
-        widthCm: 3.50,
-        heightCm: 4.50,
-        borderPx: 4,
-        gapMm: 3.5,
-        cropCover: true
-      }
+      passport: { img: null, count: 15, widthCm: 3.50, heightCm: 4.50, borderPx: 4, gapMm: 3.5, cropCover: true }
     };
     state.frontSourceCanvas = state.page1Canvas;
     state.backSourceCanvas = state.page1Canvas;
 
     const el = {
-      downloadPublicHtmlBtn: document.getElementById('downloadPublicHtmlBtn'),
       toastContainer: document.getElementById('toastContainer'),
       activeCardBadge: document.getElementById('activeCardBadge'),
       cardTabs: Array.from(document.querySelectorAll('.card-tab')),
       idCardModeWrapper: document.getElementById('idCardModeWrapper'),
       passportModeWrapper: document.getElementById('passportModeWrapper'),
-      dropZone: document.getElementById('dropZone'),
-      pdfInput: document.getElementById('pdfInput'),
-      fileLabel: document.getElementById('fileLabel'),
-      selectBtnLabel: document.getElementById('selectBtnLabel'),
-      pdfPassword: document.getElementById('pdfPassword'),
-      passwordRuleBox: document.getElementById('passwordRuleBox'),
-      togglePwdBtn: document.getElementById('togglePwdBtn'),
-      processBtn: document.getElementById('processBtn'),
-      loadingBar: document.getElementById('loadingBar'),
-      loadingText: document.getElementById('loadingText'),
-      uploadErrorBox: document.getElementById('uploadErrorBox'),
-      uploadErrorText: document.getElementById('uploadErrorText'),
-      passwordModal: document.getElementById('passwordModal'),
-      modalPasswordInput: document.getElementById('modalPasswordInput'),
-      modalPwdHint: document.getElementById('modalPwdHint'),
-      toggleModalPwdBtn: document.getElementById('toggleModalPwdBtn'),
-      modalPwdError: document.getElementById('modalPwdError'),
-      cancelModalBtn: document.getElementById('cancelModalBtn'),
-      submitModalBtn: document.getElementById('submitModalBtn'),
-      workspace: document.getElementById('workspace'),
-      workspaceHeading: document.getElementById('workspaceHeading'),
-      redetectBtn: document.getElementById('redetectBtn'),
-      toggleAdjustBtn: document.getElementById('toggleAdjustBtn'),
-      toggleAdjustText: document.getElementById('toggleAdjustText'),
-      frontDimsBadge: document.getElementById('frontDimsBadge'),
-      backDimsBadge: document.getElementById('backDimsBadge'),
-      frontPreviewImg: document.getElementById('frontPreviewImg'),
-      backPreviewImg: document.getElementById('backPreviewImg'),
-      saveFrontPngBtn: document.getElementById('saveFrontPngBtn'),
-      saveFrontJpgBtn: document.getElementById('saveFrontJpgBtn'),
-      openFrontTabBtn: document.getElementById('openFrontTabBtn'),
-      copyFrontImgBtn: document.getElementById('copyFrontImgBtn'),
-      saveBackPngBtn: document.getElementById('saveBackPngBtn'),
-      saveBackJpgBtn: document.getElementById('saveBackJpgBtn'),
-      openBackTabBtn: document.getElementById('openBackTabBtn'),
-      copyBackImgBtn: document.getElementById('copyBackImgBtn'),
-      saveA4PdfBtn: document.getElementById('saveA4PdfBtn'),
-      save2PagePdfBtn: document.getElementById('save2PagePdfBtn'),
+      scannerModeWrapper: document.getElementById('scannerModeWrapper'),
+      dropZone: document.getElementById('dropZone'), pdfInput: document.getElementById('pdfInput'),
+      fileLabel: document.getElementById('fileLabel'), selectBtnLabel: document.getElementById('selectBtnLabel'),
+      pdfPassword: document.getElementById('pdfPassword'), passwordRuleBox: document.getElementById('passwordRuleBox'),
+      togglePwdBtn: document.getElementById('togglePwdBtn'), processBtn: document.getElementById('processBtn'),
+      loadingBar: document.getElementById('loadingBar'), loadingText: document.getElementById('loadingText'),
+      uploadErrorBox: document.getElementById('uploadErrorBox'), uploadErrorText: document.getElementById('uploadErrorText'),
+      passwordModal: document.getElementById('passwordModal'), modalPasswordInput: document.getElementById('modalPasswordInput'),
+      modalPwdHint: document.getElementById('modalPwdHint'), toggleModalPwdBtn: document.getElementById('toggleModalPwdBtn'),
+      modalPwdError: document.getElementById('modalPwdError'), cancelModalBtn: document.getElementById('cancelModalBtn'),
+      submitModalBtn: document.getElementById('submitModalBtn'), workspace: document.getElementById('workspace'),
+      workspaceHeading: document.getElementById('workspaceHeading'), redetectBtn: document.getElementById('redetectBtn'),
+      toggleAdjustBtn: document.getElementById('toggleAdjustBtn'), toggleAdjustText: document.getElementById('toggleAdjustText'),
+      frontDimsBadge: document.getElementById('frontDimsBadge'), backDimsBadge: document.getElementById('backDimsBadge'),
+      frontPreviewImg: document.getElementById('frontPreviewImg'), backPreviewImg: document.getElementById('backPreviewImg'),
+      saveFrontPngBtn: document.getElementById('saveFrontPngBtn'), saveFrontJpgBtn: document.getElementById('saveFrontJpgBtn'),
+      openFrontTabBtn: document.getElementById('openFrontTabBtn'), copyFrontImgBtn: document.getElementById('copyFrontImgBtn'),
+      saveBackPngBtn: document.getElementById('saveBackPngBtn'), saveBackJpgBtn: document.getElementById('saveBackJpgBtn'),
+      openBackTabBtn: document.getElementById('openBackTabBtn'), copyBackImgBtn: document.getElementById('copyBackImgBtn'),
+      saveA4PdfBtn: document.getElementById('saveA4PdfBtn'), save2PagePdfBtn: document.getElementById('save2PagePdfBtn'),
       adjustCropSection: document.getElementById('adjustCropSection'),
-      lockRatioCheckbox: document.getElementById('lockRatioCheckbox'),
-      fitToPvcCheckbox: document.getElementById('fitToPvcCheckbox'),
-      resetCropBtn: document.getElementById('resetCropBtn'),
-      singlePageEditorGrid: document.getElementById('singlePageEditorGrid'),
-      dualPageEditorGrid: document.getElementById('dualPageEditorGrid'),
-      cropEditorContainer: document.getElementById('cropEditorContainer'),
-      fullPageDisplayCanvas: document.getElementById('fullPageDisplayCanvas'),
-      frontCropBox: document.getElementById('frontCropBox'),
-      backCropBox: document.getElementById('backCropBox'),
-      frontPageEditorContainer: document.getElementById('frontPageEditorContainer'),
-      frontPageDisplayCanvas: document.getElementById('frontPageDisplayCanvas'),
-      frontDualCropBox: document.getElementById('frontDualCropBox'),
-      backPageEditorContainer: document.getElementById('backPageEditorContainer'),
-      backPageDisplayCanvas: document.getElementById('backPageDisplayCanvas'),
+      lockRatioCheckbox: document.getElementById('lockRatioCheckbox'), fitToPvcCheckbox: document.getElementById('fitToPvcCheckbox'),
+      resetCropBtn: document.getElementById('resetCropBtn'), singlePageEditorGrid: document.getElementById('singlePageEditorGrid'),
+      dualPageEditorGrid: document.getElementById('dualPageEditorGrid'), cropEditorContainer: document.getElementById('cropEditorContainer'),
+      fullPageDisplayCanvas: document.getElementById('fullPageDisplayCanvas'), frontCropBox: document.getElementById('frontCropBox'),
+      backCropBox: document.getElementById('backCropBox'), frontPageEditorContainer: document.getElementById('frontPageEditorContainer'),
+      frontPageDisplayCanvas: document.getElementById('frontPageDisplayCanvas'), frontDualCropBox: document.getElementById('frontDualCropBox'),
+      backPageEditorContainer: document.getElementById('backPageEditorContainer'), backPageDisplayCanvas: document.getElementById('backPageDisplayCanvas'),
       backDualCropBox: document.getElementById('backDualCropBox'),
-      frontLeftSlider: document.getElementById('frontLeftSlider'),
-      frontRightSlider: document.getElementById('frontRightSlider'),
-      frontTopSlider: document.getElementById('frontTopSlider'),
-      frontBottomSlider: document.getElementById('frontBottomSlider'),
-      frontLeftVal: document.getElementById('frontLeftVal'),
-      frontRightVal: document.getElementById('frontRightVal'),
-      frontTopVal: document.getElementById('frontTopVal'),
-      frontBottomVal: document.getElementById('frontBottomVal'),
+      frontLeftSlider: document.getElementById('frontLeftSlider'), frontRightSlider: document.getElementById('frontRightSlider'),
+      frontTopSlider: document.getElementById('frontTopSlider'), frontBottomSlider: document.getElementById('frontBottomSlider'),
+      frontLeftVal: document.getElementById('frontLeftVal'), frontRightVal: document.getElementById('frontRightVal'),
+      frontTopVal: document.getElementById('frontTopVal'), frontBottomVal: document.getElementById('frontBottomVal'),
       frontEdgeSummary: document.getElementById('frontEdgeSummary'),
-      backLeftSlider: document.getElementById('backLeftSlider'),
-      backRightSlider: document.getElementById('backRightSlider'),
-      backTopSlider: document.getElementById('backTopSlider'),
-      backBottomSlider: document.getElementById('backBottomSlider'),
-      backLeftVal: document.getElementById('backLeftVal'),
-      backRightVal: document.getElementById('backRightVal'),
-      backTopVal: document.getElementById('backTopVal'),
-      backBottomVal: document.getElementById('backBottomVal'),
+      backLeftSlider: document.getElementById('backLeftSlider'), backRightSlider: document.getElementById('backRightSlider'),
+      backTopSlider: document.getElementById('backTopSlider'), backBottomSlider: document.getElementById('backBottomSlider'),
+      backLeftVal: document.getElementById('backLeftVal'), backRightVal: document.getElementById('backRightVal'),
+      backTopVal: document.getElementById('backTopVal'), backBottomVal: document.getElementById('backBottomVal'),
       backEdgeSummary: document.getElementById('backEdgeSummary'),
-      photoDropZone: document.getElementById('photoDropZone'),
-      passportPhotoInput: document.getElementById('passportPhotoInput'),
-      photoFileLabel: document.getElementById('photoFileLabel'),
-      photoCountBadge: document.getElementById('photoCountBadge'),
+      passportPhotoInput: document.getElementById('passportPhotoInput'), photoCountBadge: document.getElementById('photoCountBadge'),
       qtyBtns: Array.from(document.querySelectorAll('.qty-btn')),
-      photoWidthCm: document.getElementById('photoWidthCm'),
-      photoHeightCm: document.getElementById('photoHeightCm'),
+      photoWidthCm: document.getElementById('photoWidthCm'), photoHeightCm: document.getElementById('photoHeightCm'),
       resetPassportSizeBtn: document.getElementById('resetPassportSizeBtn'),
-      photoBorderPx: document.getElementById('photoBorderPx'),
-      photoGapMm: document.getElementById('photoGapMm'),
-      fitCoverBtn: document.getElementById('fitCoverBtn'),
-      fitStretchBtn: document.getElementById('fitStretchBtn'),
+      photoBorderPx: document.getElementById('photoBorderPx'), photoGapMm: document.getElementById('photoGapMm'),
       downloadPassportPdfBtn: document.getElementById('downloadPassportPdfBtn'),
       downloadPassportPngBtn: document.getElementById('downloadPassportPngBtn'),
       downloadPassportJpgBtn: document.getElementById('downloadPassportJpgBtn'),
@@ -883,39 +932,28 @@
     };
 
     function notify(message, tone = 'info') {
-      const styles = {
-        info: 'bg-slate-900 text-white border-slate-700',
-        success: 'bg-emerald-700 text-white border-emerald-600',
-        error: 'bg-rose-600 text-white border-rose-500'
-      };
+      const styles = { info: 'bg-slate-900 text-white border-slate-700', success: 'bg-emerald-700 text-white border-emerald-600', error: 'bg-rose-600 text-white border-rose-500' };
       const toast = document.createElement('div');
       toast.className = `${styles[tone] || styles.info} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 pointer-events-auto`;
       toast.textContent = message;
       el.toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3600);
     }
     window.notify = notify;
 
-    function setLoading(isLoading, labelText = '') {
-      if (isLoading) {
-        el.loadingText.textContent = labelText;
-        el.loadingBar.classList.remove('hidden');
-        el.uploadErrorBox.classList.add('hidden');
-        el.processBtn.disabled = true;
-      } else {
-        el.loadingBar.classList.add('hidden');
-        el.processBtn.disabled = false;
+    function triggerReliableDownload(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl; link.download = filename; link.target = '_self';
+      link.style.position = 'fixed'; link.style.left = '-9999px';
+      document.body.appendChild(link);
+      try { link.click(); notify(`Download started: ${filename}`, 'success'); }
+      finally {
+        setTimeout(() => { if (link.parentNode) link.parentNode.removeChild(link); }, 500);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       }
     }
-
-    function showError(msg) {
-      el.uploadErrorText.textContent = msg;
-      el.uploadErrorBox.classList.remove('hidden');
-      notify(msg, 'error');
-    }
+    window.triggerReliableDownload = triggerReliableDownload;
 
     function switchCardType(newType) {
       state.cardType = newType;
@@ -924,44 +962,49 @@
         const dot = btn.querySelector('.tab-dot');
         if (isActive) {
           if (newType === 'passport') {
-            btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition-all cursor-pointer col-span-2 sm:col-span-1';
+            btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition-all cursor-pointer';
             if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 tab-dot';
+          } else if (newType === 'scanner') {
+            btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-violet-600 bg-violet-50/70 text-left transition-all cursor-pointer';
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-violet-600 tab-dot';
           } else {
-            btn.className = 'card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer';
+            btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer';
             if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot';
           }
         } else {
-          const extraSpan = btn.dataset.cardType === 'passport' ? ' col-span-2 sm:col-span-1' : '';
-          btn.className = `card-tab flex flex-col items-start p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer${extraSpan}`;
+          btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer';
           if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot';
         }
       });
 
+      el.idCardModeWrapper.classList.add('hidden');
+      el.passportModeWrapper.classList.add('hidden');
+      el.scannerModeWrapper.classList.add('hidden');
+
       if (newType === 'passport') {
         el.activeCardBadge.textContent = 'Selected: Passport Photo A4 Sheet';
         el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold self-start sm:self-auto';
-        el.idCardModeWrapper.classList.add('hidden');
         el.passportModeWrapper.classList.remove('hidden');
         renderPassportSheet();
         return;
       }
 
-      el.passportModeWrapper.classList.add('hidden');
+      if (newType === 'scanner') {
+        el.activeCardBadge.textContent = 'Selected: CSC Smart Doc Scanner Pro';
+        el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold self-start sm:self-auto';
+        el.scannerModeWrapper.classList.remove('hidden');
+        return;
+      }
+
       el.idCardModeWrapper.classList.remove('hidden');
       el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto';
 
       const profile = CARD_PROFILES[newType];
       state.pdfBytes = null;
-      el.pdfInput.value = '';
-      el.pdfPassword.value = '';
-      el.uploadErrorBox.classList.add('hidden');
-      el.workspace.classList.add('hidden');
-
-      state.lockRatio = profile.lockBoxRatioByDefault;
-      state.fitToPvc = profile.fitOutputToPvc;
-      el.lockRatioCheckbox.checked = state.lockRatio;
-      el.fitToPvcCheckbox.checked = state.fitToPvc;
-
+      el.pdfInput.value = ''; el.pdfPassword.value = '';
+      el.uploadErrorBox.classList.add('hidden'); el.workspace.classList.add('hidden');
+      state.lockRatio = profile.lockBoxRatioByDefault; state.fitToPvc = profile.fitOutputToPvc;
+      el.lockRatioCheckbox.checked = state.lockRatio; el.fitToPvcCheckbox.checked = state.fitToPvc;
       el.activeCardBadge.textContent = `Selected: ${profile.label}`;
       el.fileLabel.innerHTML = `Drag &amp; drop your ${profile.label} PDF here, or <span class="text-indigo-600 underline">Choose PDF</span>`;
       el.selectBtnLabel.textContent = `Select ${profile.label} PDF`;
@@ -969,56 +1012,13 @@
       el.passwordRuleBox.innerHTML = profile.ruleHtml;
       el.modalPwdHint.innerHTML = profile.modalHintHtml;
       el.workspaceHeading.textContent = `${profile.label} — 100% Lossless Cropped Front & Back`;
-
       state.boxes.front = { ...profile.defaults.front };
       state.boxes.back  = { ...profile.defaults.back };
     }
 
-    el.cardTabs.forEach((btn) => {
-      btn.addEventListener('click', () => switchCardType(btn.dataset.cardType));
-    });
+    el.cardTabs.forEach((btn) => btn.addEventListener('click', () => switchCardType(btn.dataset.cardType)));
 
-    function triggerReliableDownload(blob, filename) {
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = filename;
-      link.target = '_self';
-      link.style.position = 'fixed';
-      link.style.left = '-9999px';
-      document.body.appendChild(link);
-
-      try {
-        link.click();
-        notify(`Download started: ${filename}`, 'success');
-      } catch (e) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const win = window.open();
-          if (win) {
-            win.document.write(`<title>${filename}</title><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${reader.result}" style="max-width:100%;height:auto;" /></body>`);
-          } else {
-            window.location.href = reader.result;
-          }
-        };
-        reader.readAsDataURL(blob);
-      } finally {
-        setTimeout(() => { if (link.parentNode) link.parentNode.removeChild(link); }, 500);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      }
-    }
-    window.triggerReliableDownload = triggerReliableDownload;
-
-    el.downloadPublicHtmlBtn.addEventListener('click', () => {
-      const cloneDoc = document.documentElement.cloneNode(true);
-      const btn = cloneDoc.querySelector('#downloadPublicHtmlBtn');
-      if (btn) btn.remove();
-      const htmlOut = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-      triggerReliableDownload(blob, 'PVC-Card-Studio-Protected.html');
-    });
-
-    // --- ID Card cropper helpers & auto-detection logic from index6 ---
+    // --- ORIGINAL PIXEL-ACCURATE ID CARD AUTO-DETECTION LOGIC (RESTORED 100%) ---
     function getSideAspect(side) { return side === 'front' ? state.frontPageAspect : state.backPageAspect; }
     function normHeightFromWidth(normW, pageAspect) { return (normW * pageAspect) / PVC_ASPECT; }
     function normWidthFromHeight(normH, pageAspect) { return (normH * PVC_ASPECT) / pageAspect; }
@@ -1063,8 +1063,7 @@
       const w = 900;
       const h = Math.round(w / state.frontPageAspect);
       const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
+      sample.width = w; sample.height = h;
       const ctx = sample.getContext('2d');
       ctx.drawImage(src, 0, 0, w, h);
       const pixels = ctx.getImageData(0, 0, w, h).data;
@@ -1081,17 +1080,14 @@
       for (let y = Math.floor(h * 0.85); y < Math.floor(h * 0.985); y++) {
         let darkPixels = 0, totalSamples = 0;
         for (let x = Math.floor(w * 0.08); x < Math.floor(w * 0.47); x += 2) {
-          totalSamples++;
-          if (lum(x, y) < 110) darkPixels++;
+          totalSamples++; if (lum(x, y) < 110) darkPixels++;
         }
         for (let x = Math.floor(w * 0.53); x < Math.floor(w * 0.92); x += 2) {
-          totalSamples++;
-          if (lum(x, y) < 110) darkPixels++;
+          totalSamples++; if (lum(x, y) < 110) darkPixels++;
         }
         const ratio = darkPixels / Math.max(1, totalSamples);
         if (ratio > 0.55 && ratio >= bestBottomScore) {
-          bestBottomScore = ratio;
-          bottomLineY = y;
+          bestBottomScore = ratio; bottomLineY = y;
         }
       }
 
@@ -1106,8 +1102,7 @@
         for (let x = x0; x <= x1; x++) {
           let dark = 0, count = 0;
           for (let y = bandTopY; y <= bandBotY; y += 2) {
-            count++;
-            if (lum(x, y) < 115) dark++;
+            count++; if (lum(x, y) < 115) dark++;
           }
           colScore[x] = dark / Math.max(1, count);
         }
@@ -1151,8 +1146,7 @@
       const w = 900;
       const h = Math.round(w / state.frontPageAspect);
       const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
+      sample.width = w; sample.height = h;
       const ctx = sample.getContext('2d');
       ctx.drawImage(src, 0, 0, w, h);
       const pixels = ctx.getImageData(0, 0, w, h).data;
@@ -1223,8 +1217,7 @@
       const w = 900;
       const h = Math.round(w / state.frontPageAspect);
       const sample = document.createElement('canvas');
-      sample.width = w;
-      sample.height = h;
+      sample.width = w; sample.height = h;
       const ctx = sample.getContext('2d');
       ctx.drawImage(src, 0, 0, w, h);
       const pixels = ctx.getImageData(0, 0, w, h).data;
@@ -1245,8 +1238,7 @@
         for (let y = y0; y <= y1; y++) {
           let darkCount = 0, samples = 0;
           for (let x = x0 + 15; x <= x1 - 15; x += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
+            samples++; if (isDarkBorderPixel(x, y)) darkCount++;
           }
           if (darkCount > samples * 0.65) {
             if (topBorderY === -1) topBorderY = y;
@@ -1262,8 +1254,7 @@
         for (let x = x0; x < midX - Math.floor(w * 0.12); x++) {
           let darkCount = 0, samples = 0;
           for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
+            samples++; if (isDarkBorderPixel(x, y)) darkCount++;
           }
           if (darkCount > samples * 0.65) { leftBorderX = x; break; }
         }
@@ -1271,8 +1262,7 @@
         for (let x = x1; x > midX + Math.floor(w * 0.12); x--) {
           let darkCount = 0, samples = 0;
           for (let y = topBorderY + 4; y <= bottomBorderY - 4; y += 2) {
-            samples++;
-            if (isDarkBorderPixel(x, y)) darkCount++;
+            samples++; if (isDarkBorderPixel(x, y)) darkCount++;
           }
           if (darkCount > samples * 0.65) { rightBorderX = x; break; }
         }
@@ -1302,8 +1292,7 @@
         const w = 900;
         const h = Math.round(w / aspect);
         const sample = document.createElement('canvas');
-        sample.width = w;
-        sample.height = h;
+        sample.width = w; sample.height = h;
         const ctx = sample.getContext('2d');
         ctx.drawImage(canvas, 0, 0, w, h);
         const pixels = ctx.getImageData(0, 0, w, h).data;
@@ -1318,8 +1307,7 @@
         for (let y = Math.floor(h * 0.02); y < Math.floor(h * 0.72); y++) {
           let tanCount = 0, samples = 0;
           for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
-            samples++;
-            if (isTanBandPixel(x, y)) tanCount++;
+            samples++; if (isTanBandPixel(x, y)) tanCount++;
           }
           if (tanCount > samples * 0.55) bandRows.push(y);
         }
@@ -1332,8 +1320,7 @@
         while (bottomY + 1 < h) {
           let tanCount = 0, samples = 0;
           for (let x = Math.floor(w * 0.40); x < Math.floor(w * 0.60); x += 2) {
-            samples++;
-            if (isTanBandPixel(x, bottomY + 1)) tanCount++;
+            samples++; if (isTanBandPixel(x, bottomY + 1)) tanCount++;
           }
           if (tanCount > samples * 0.40) bottomY++;
           else break;
@@ -1369,16 +1356,13 @@
     function createCroppedCardCanvas(side) {
       const b = state.boxes[side];
       const src = side === 'front' ? state.frontSourceCanvas : state.backSourceCanvas;
-      const srcW = src.width, srcH = src.height;
-      const sx = Math.round(b.left * srcW), sy = Math.round(b.top * srcH);
-      const sw = Math.max(10, Math.round((b.right - b.left) * srcW));
-      const sh = Math.max(10, Math.round((b.bottom - b.top) * srcH));
-
+      const sx = Math.round(b.left * src.width), sy = Math.round(b.top * src.height);
+      const sw = Math.max(10, Math.round((b.right - b.left) * src.width));
+      const sh = Math.max(10, Math.round((b.bottom - b.top) * src.height));
       const out = document.createElement('canvas');
       out.width = sw;
       out.height = state.fitToPvc ? Math.max(10, Math.round(sw / PVC_ASPECT)) : sh;
-      const ctx = out.getContext('2d', { alpha: false });
-      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      out.getContext('2d', { alpha: false }).drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
       return out;
     }
 
@@ -1391,12 +1375,11 @@
 
     function refreshAllPreviews() {
       if (!state.frontSourceCanvas || !state.frontSourceCanvas.width) return;
-      const frontCanvas = createCroppedCardCanvas('front');
-      const backCanvas  = createCroppedCardCanvas('back');
-      el.frontPreviewImg.src = frontCanvas.toDataURL('image/png');
-      el.backPreviewImg.src  = backCanvas.toDataURL('image/png');
-      el.frontDimsBadge.textContent = `8.56 × 5.40 cm • ${frontCanvas.width}×${frontCanvas.height} px`;
-      el.backDimsBadge.textContent  = `8.56 × 5.40 cm • ${backCanvas.width}×${backCanvas.height} px`;
+      const fc = createCroppedCardCanvas('front'), bc = createCroppedCardCanvas('back');
+      el.frontPreviewImg.src = fc.toDataURL('image/png');
+      el.backPreviewImg.src  = bc.toDataURL('image/png');
+      el.frontDimsBadge.textContent = `8.56 × 5.40 cm • ${fc.width}×${fc.height} px`;
+      el.backDimsBadge.textContent  = `8.56 × 5.40 cm • ${bc.width}×${bc.height} px`;
 
       applyBoxStyles(el.frontCropBox, state.boxes.front);
       applyBoxStyles(el.backCropBox, state.boxes.back);
@@ -1407,114 +1390,53 @@
     async function renderSinglePdfPageToCanvas(pdfDoc, pageNum, targetCanvas) {
       const page = await pdfDoc.getPage(pageNum);
       const baseViewport = page.getViewport({ scale: 1.0 });
-      const maxAllowedScale = Math.min(8.0, 7600 / Math.max(baseViewport.width, baseViewport.height));
-      const viewport = page.getViewport({ scale: maxAllowedScale });
-      targetCanvas.width = Math.round(viewport.width);
-      targetCanvas.height = Math.round(viewport.height);
+      const scale = Math.min(8.0, 7600 / Math.max(baseViewport.width, baseViewport.height));
+      const viewport = page.getViewport({ scale });
+      targetCanvas.width = Math.round(viewport.width); targetCanvas.height = Math.round(viewport.height);
       const ctx = targetCanvas.getContext('2d', { alpha: false });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
-      await page.render({ canvasContext: ctx, viewport: viewport, intent: 'print' }).promise;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+      await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;
       return viewport.width / viewport.height;
     }
 
     async function renderPdfPage(password = '') {
       const profile = CARD_PROFILES[state.cardType];
-      if (!state.pdfBytes) { showError(`Please select a ${profile.label} PDF file first.`); return; }
-      setLoading(true, `Rendering ${profile.label} in 8.0x Ultra-HD...`);
+      if (!state.pdfBytes) { notify(`Please select a ${profile.label} PDF file first.`, 'error'); return; }
+      el.loadingBar.classList.remove('hidden');
       try {
         await initPdfWorker();
-        const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice(0), password: password || undefined });
-        const pdfDoc = await loadingTask.promise;
+        const pdfDoc = await pdfjsLib.getDocument({ data: state.pdfBytes.slice(0), password: password || undefined }).promise;
         state.frontPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 1, state.page1Canvas);
         state.frontSourceCanvas = state.page1Canvas;
-
         if (profile.multiPage && pdfDoc.numPages >= 2) {
           state.backPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 2, state.page2Canvas);
           state.backSourceCanvas = state.page2Canvas;
           el.singlePageEditorGrid.classList.add('hidden');
           el.dualPageEditorGrid.classList.remove('hidden');
-          const dispW = 540;
-          const dispH1 = Math.round(dispW / state.frontPageAspect);
+          const dispW = 540, dispH1 = Math.round(dispW / state.frontPageAspect);
           el.frontPageDisplayCanvas.width = dispW; el.frontPageDisplayCanvas.height = dispH1;
           el.frontPageDisplayCanvas.getContext('2d').drawImage(state.page1Canvas, 0, 0, dispW, dispH1);
           const dispH2 = Math.round(dispW / state.backPageAspect);
           el.backPageDisplayCanvas.width = dispW; el.backPageDisplayCanvas.height = dispH2;
           el.backPageDisplayCanvas.getContext('2d').drawImage(state.page2Canvas, 0, 0, dispW, dispH2);
         } else {
-          state.backSourceCanvas = state.page1Canvas;
-          state.backPageAspect = state.frontPageAspect;
+          state.backSourceCanvas = state.page1Canvas; state.backPageAspect = state.frontPageAspect;
           el.dualPageEditorGrid.classList.add('hidden');
           el.singlePageEditorGrid.classList.remove('hidden');
-          const dispW = 680;
-          const dispH = Math.round(dispW / state.frontPageAspect);
+          const dispW = 680, dispH = Math.round(dispW / state.frontPageAspect);
           el.fullPageDisplayCanvas.width = dispW; el.fullPageDisplayCanvas.height = dispH;
           el.fullPageDisplayCanvas.getContext('2d').drawImage(state.page1Canvas, 0, 0, dispW, dispH);
         }
-
         el.passwordModal.classList.add('hidden');
-        el.modalPwdError.classList.add('hidden');
-        autoDetectCardBounds();
-        refreshAllPreviews();
+        autoDetectCardBounds(); refreshAllPreviews();
         el.workspace.classList.remove('hidden');
-        setLoading(false);
+        el.loadingBar.classList.add('hidden');
         notify(`${profile.label} cards ready.`, 'success');
-        el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
-        setLoading(false);
-        if (err && (err.name === 'PasswordException' || (err.message && err.message.toLowerCase().includes('password')))) {
-          el.passwordModal.classList.remove('hidden');
-          if (password) el.modalPwdError.classList.remove('hidden');
-          else el.modalPwdError.classList.add('hidden');
-          setTimeout(() => el.modalPasswordInput.focus(), 80);
-        } else {
-          showError('Unable to open PDF: ' + (err.message || 'Invalid password or file.'));
-        }
+        el.loadingBar.classList.add('hidden');
+        el.passwordModal.classList.remove('hidden');
+        if (password) el.modalPwdError.classList.remove('hidden');
       }
-    }
-
-    function downloadCardImage(side, format = 'png') {
-      const canvas = createCroppedCardCanvas(side);
-      const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
-      const ext = format === 'jpg' ? 'jpg' : 'png';
-      canvas.toBlob((blob) => { triggerReliableDownload(blob, `${state.baseName}_${side.toUpperCase()}_Lossless.${ext}`); }, mime, 1.0);
-    }
-
-    function openCardInNewTab(side) {
-      const canvas = createCroppedCardCanvas(side);
-      const win = window.open();
-      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" /></body>`);
-    }
-
-    async function copyCardToClipboard(side) {
-      try {
-        const canvas = createCroppedCardCanvas(side);
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        notify('Copied to clipboard!', 'success');
-      } catch (e) { notify('Clipboard not supported in this browser.', 'error'); }
-    }
-    window.openCardInNewTab = openCardInNewTab;
-    window.copyCardToClipboard = copyCardToClipboard;
-
-    function downloadA4PrintPdf() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
-      const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
-      const marginX = (210 - (PVC_WIDTH_MM * 2 + 10)) / 2, topY = 18;
-      doc.addImage(frontData, 'PNG', marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      doc.addImage(backData,  'PNG', marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      triggerReliableDownload(doc.output('blob'), `${state.baseName}_A4_PrintSheet.pdf`);
-    }
-
-    function download2PagePvcPdf() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [PVC_WIDTH_MM, PVC_HEIGHT_MM] });
-      doc.addImage(createCroppedCardCanvas('front').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      doc.addPage([PVC_WIDTH_MM, PVC_HEIGHT_MM], 'landscape');
-      doc.addImage(createCroppedCardCanvas('back').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
-      triggerReliableDownload(doc.output('blob'), `${state.baseName}_2Page_PVC.pdf`);
     }
 
     async function handleFileSelected(file) {
@@ -1525,7 +1447,7 @@
       await renderPdfPage(el.pdfPassword.value.trim());
     }
 
-    el.pdfInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]); });
+    el.pdfInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFileSelected(e.target.files[0]); });
     el.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropZone.classList.add('border-indigo-600', 'bg-indigo-50'); });
     el.dropZone.addEventListener('dragleave', () => { el.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50'); });
     el.dropZone.addEventListener('drop', (e) => { e.preventDefault(); el.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50'); if (e.dataTransfer.files[0]) handleFileSelected(e.dataTransfer.files[0]); });
@@ -1533,62 +1455,123 @@
     el.processBtn.addEventListener('click', () => renderPdfPage(el.pdfPassword.value.trim()));
     el.togglePwdBtn.addEventListener('click', () => { el.pdfPassword.type = el.pdfPassword.type === 'password' ? 'text' : 'password'; });
     el.toggleModalPwdBtn.addEventListener('click', () => { el.modalPasswordInput.type = el.modalPasswordInput.type === 'password' ? 'text' : 'password'; });
-    el.cancelModalBtn.addEventListener('click', () => el.passwordModal.classList.add('hidden'));
     el.submitModalBtn.addEventListener('click', () => { const pwd = el.modalPasswordInput.value.trim(); el.pdfPassword.value = pwd; renderPdfPage(pwd); });
+    el.cancelModalBtn.addEventListener('click', () => el.passwordModal.classList.add('hidden'));
 
-    el.saveFrontPngBtn.addEventListener('click', () => downloadCardImage('front', 'png'));
-    el.saveFrontJpgBtn.addEventListener('click', () => downloadCardImage('front', 'jpg'));
-    el.openFrontTabBtn.addEventListener('click', () => openCardInNewTab('front'));
-    el.copyFrontImgBtn.addEventListener('click', () => copyCardToClipboard('front'));
+    function downloadCardImage(side, format = 'png') {
+      const canvas = createCroppedCardCanvas(side);
+      canvas.toBlob((blob) => triggerReliableDownload(blob, `${state.baseName}_${side.toUpperCase()}_Lossless.${format}`), format === 'jpg' ? 'image/jpeg' : 'image/png', 1.0);
+    }
+    function openCardInNewTab(side) {
+      const canvas = createCroppedCardCanvas(side);
+      const win = window.open();
+      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" /></body>`);
+    }
+    async function copyCardToClipboard(side) {
+      try {
+        const canvas = createCroppedCardCanvas(side);
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        notify('Copied to clipboard!', 'success');
+      } catch (e) { notify('Clipboard not supported.', 'error'); }
+    }
 
-    el.saveBackPngBtn.addEventListener('click', () => downloadCardImage('back', 'png'));
-    el.saveBackJpgBtn.addEventListener('click', () => downloadCardImage('back', 'jpg'));
-    el.openBackTabBtn.addEventListener('click', () => openCardInNewTab('back'));
-    el.copyBackImgBtn.addEventListener('click', () => copyCardToClipboard('back'));
+    el.saveFrontPngBtn.addEventListener('click', () => guard(() => downloadCardImage('front', 'png')));
+    el.saveFrontJpgBtn.addEventListener('click', () => guard(() => downloadCardImage('front', 'jpg')));
+    el.openFrontTabBtn.addEventListener('click', () => guard(() => openCardInNewTab('front')));
+    el.copyFrontImgBtn.addEventListener('click', () => guard(() => copyCardToClipboard('front')));
 
-    el.saveA4PdfBtn.addEventListener('click', downloadA4PrintPdf);
-    el.save2PagePdfBtn.addEventListener('click', download2PagePvcPdf);
-    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); });
+    el.saveBackPngBtn.addEventListener('click', () => guard(() => downloadCardImage('back', 'png')));
+    el.saveBackJpgBtn.addEventListener('click', () => guard(() => downloadCardImage('back', 'jpg')));
+    el.openBackTabBtn.addEventListener('click', () => guard(() => openCardInNewTab('back')));
+    el.copyBackImgBtn.addEventListener('click', () => guard(() => copyCardToClipboard('back')));
+
+    el.saveA4PdfBtn.addEventListener('click', () => guard(() => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const frontData = createCroppedCardCanvas('front').toDataURL('image/png');
+      const backData  = createCroppedCardCanvas('back').toDataURL('image/png');
+      const marginX = (210 - (PVC_WIDTH_MM * 2 + 10)) / 2, topY = 18;
+      doc.addImage(frontData, 'PNG', marginX, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      doc.addImage(backData,  'PNG', marginX + PVC_WIDTH_MM + 10, topY, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_A4_PrintSheet.pdf`);
+    }));
+
+    el.save2PagePdfBtn.addEventListener('click', () => guard(() => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [PVC_WIDTH_MM, PVC_HEIGHT_MM] });
+      doc.addImage(createCroppedCardCanvas('front').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      doc.addPage([PVC_WIDTH_MM, PVC_HEIGHT_MM], 'landscape');
+      doc.addImage(createCroppedCardCanvas('back').toDataURL(), 'PNG', 0, 0, PVC_WIDTH_MM, PVC_HEIGHT_MM);
+      triggerReliableDownload(doc.output('blob'), `${state.baseName}_2Page_PVC.pdf`);
+    }));
+
+    el.redetectBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); notify('Auto-crop reset.', 'info'); });
     el.resetCropBtn.addEventListener('click', () => { autoDetectCardBounds(); refreshAllPreviews(); });
     el.toggleAdjustBtn.addEventListener('click', () => { el.adjustCropSection.classList.toggle('hidden'); });
 
-    // Passport Studio
+    // Interactive Drag & Resize for Original PVC Boxes
+    function attachBoxDragHandlers(boxEl, containerEl, side) {
+      boxEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const handle = e.target.dataset.handle || 'move';
+        state.drag = {
+          side, handle, containerEl,
+          startX: e.clientX, startY: e.clientY,
+          startBox: { ...state.boxes[side] }
+        };
+      });
+    }
+    attachBoxDragHandlers(el.frontCropBox, el.cropEditorContainer, 'front');
+    attachBoxDragHandlers(el.backCropBox, el.cropEditorContainer, 'back');
+    attachBoxDragHandlers(el.frontDualCropBox, el.frontPageEditorContainer, 'front');
+    attachBoxDragHandlers(el.backDualCropBox, el.backPageEditorContainer, 'back');
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.drag) return;
+      const { side, handle, containerEl, startX, startY, startBox } = state.drag;
+      const rect = containerEl.getBoundingClientRect();
+      const dx = (e.clientX - startX) / rect.width, dy = (e.clientY - startY) / rect.height;
+      const b = state.boxes[side];
+      if (handle === 'move') {
+        const w = startBox.right - startBox.left, h = startBox.bottom - startBox.top;
+        b.left = Math.max(0, Math.min(1 - w, startBox.left + dx));
+        b.top  = Math.max(0, Math.min(1 - h, startBox.top + dy));
+        b.right = b.left + w; b.bottom = b.top + h;
+      } else {
+        if (handle.includes('w')) b.left = Math.min(startBox.right - 0.06, Math.max(0, startBox.left + dx));
+        if (handle.includes('e')) b.right = Math.max(startBox.left + 0.06, Math.min(1, startBox.right + dx));
+        if (handle.includes('n')) b.top = Math.min(startBox.bottom - 0.06, Math.max(0, startBox.top + dy));
+        if (handle.includes('s')) b.bottom = Math.max(startBox.top + 0.06, Math.min(1, startBox.bottom + dy));
+        normalizeBox(side, handle);
+      }
+      refreshAllPreviews();
+    });
+    window.addEventListener('pointerup', () => { state.drag = null; });
+
+    // --- Passport Studio ---
     function buildPassportSheetCanvas(scaleFactor = 1.0) {
       const p = state.passport;
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(A4_PX_W * scaleFactor);
-      canvas.height = Math.round(A4_PX_H * scaleFactor);
+      canvas.width = Math.round(A4_PX_W * scaleFactor); canvas.height = Math.round(A4_PX_H * scaleFactor);
       const ctx = canvas.getContext('2d', { alpha: false });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const photoW = p.widthCm * PX_PER_CM * scaleFactor;
-      const photoH = p.heightCm * PX_PER_CM * scaleFactor;
-      const gapPx  = p.gapMm * PX_PER_MM * scaleFactor;
-      const borderW = Math.max(0, p.borderPx * scaleFactor);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const photoW = p.widthCm * PX_PER_CM * scaleFactor, photoH = p.heightCm * PX_PER_CM * scaleFactor;
+      const gapPx = p.gapMm * PX_PER_MM * scaleFactor, borderW = Math.max(0, p.borderPx * scaleFactor);
       const cols = 5, marginLeft = 4.5 * PX_PER_MM * scaleFactor, marginTop = 5.0 * PX_PER_MM * scaleFactor;
-
       for (let i = 0; i < p.count; i++) {
         const row = Math.floor(i / cols), col = i % cols;
         const x = marginLeft + col * (photoW + gapPx), y = marginTop + row * (photoH + gapPx);
         if (y + photoH > canvas.height) break;
-
         if (p.img) {
-          ctx.save();
-          ctx.beginPath(); ctx.rect(x, y, photoW, photoH); ctx.clip();
+          ctx.save(); ctx.beginPath(); ctx.rect(x, y, photoW, photoH); ctx.clip();
           const imgAspect = p.img.width / p.img.height, boxAspect = photoW / photoH;
           let sx = 0, sy = 0, sw = p.img.width, sh = p.img.height;
           if (imgAspect > boxAspect) { sw = p.img.height * boxAspect; sx = (p.img.width - sw) / 2; }
           else { sh = p.img.width / boxAspect; sy = Math.max(0, (p.img.height - sh) * 0.25); }
-          ctx.drawImage(p.img, sx, sy, sw, sh, x, y, photoW, photoH);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, photoW, photoH);
-        }
-        if (borderW > 0) {
-          ctx.strokeStyle = '#000000'; ctx.lineWidth = borderW;
-          ctx.strokeRect(x + borderW / 2, y + borderW / 2, photoW - borderW, photoH - borderW);
-        }
+          ctx.drawImage(p.img, sx, sy, sw, sh, x, y, photoW, photoH); ctx.restore();
+        } else { ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, photoW, photoH); }
+        if (borderW > 0) { ctx.strokeStyle = '#000000'; ctx.lineWidth = borderW; ctx.strokeRect(x + borderW/2, y + borderW/2, photoW - borderW, photoH - borderW); }
       }
       return canvas;
     }
@@ -1596,57 +1579,922 @@
     function renderPassportSheet() {
       const p = state.passport;
       el.photoCountBadge.textContent = `${p.count} Photos`;
-      el.passportSheetSummary.textContent = `${p.widthCm.toFixed(2)} × ${p.heightCm.toFixed(2)} cm • ${p.count} Photos • ${p.borderPx}px Border`;
+      el.passportSheetSummary.textContent = `${p.widthCm.toFixed(2)} × ${p.heightCm.toFixed(2)} cm • ${p.count} Photos`;
       const preview = buildPassportSheetCanvas(0.4);
-      el.passportPreviewCanvas.width = preview.width;
-      el.passportPreviewCanvas.height = preview.height;
+      el.passportPreviewCanvas.width = preview.width; el.passportPreviewCanvas.height = preview.height;
       el.passportPreviewCanvas.getContext('2d').drawImage(preview, 0, 0);
     }
 
     el.passportPhotoInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0]) {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
-          img.onload = () => { state.passport.img = img; renderPassportSheet(); notify('Photo loaded successfully', 'success'); };
+          img.onload = () => { state.passport.img = img; renderPassportSheet(); notify('Photo loaded', 'success'); };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(e.target.files[0]);
       }
     });
 
-    el.qtyBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.passport.count = parseInt(btn.dataset.count, 10);
-        renderPassportSheet();
-      });
+    el.qtyBtns.forEach((btn) => btn.addEventListener('click', () => {
+      state.passport.count = parseInt(btn.dataset.count, 10);
+      el.qtyBtns.forEach(b => b.className = b === btn ? 'qty-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold cursor-pointer' : 'qty-btn py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer');
+      renderPassportSheet();
+    }));
+
+    el.photoWidthCm.addEventListener('input', () => { state.passport.widthCm = parseFloat(el.photoWidthCm.value) || 3.5; renderPassportSheet(); });
+    el.photoHeightCm.addEventListener('input', () => { state.passport.heightCm = parseFloat(el.photoHeightCm.value) || 4.5; renderPassportSheet(); });
+    el.photoBorderPx.addEventListener('input', () => { state.passport.borderPx = parseInt(el.photoBorderPx.value, 10) || 0; renderPassportSheet(); });
+    el.photoGapMm.addEventListener('input', () => { state.passport.gapMm = parseFloat(el.photoGapMm.value) || 3.5; renderPassportSheet(); });
+    el.resetPassportSizeBtn.addEventListener('click', () => {
+      state.passport.widthCm = 3.50; state.passport.heightCm = 4.50;
+      el.photoWidthCm.value = '3.50'; el.photoHeightCm.value = '4.50';
+      renderPassportSheet();
     });
 
-    function downloadPassportPdfAction() {
-      if (!state.passport.img) { notify('Please upload photo first.', 'error'); return; }
+    el.downloadPassportPdfBtn.addEventListener('click', () => guard(() => {
+      if (!state.passport.img) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: [A4_WIDTH_IN, A4_HEIGHT_IN] });
       doc.addImage(buildPassportSheetCanvas(1.0).toDataURL('image/png'), 'PNG', 0, 0, A4_WIDTH_IN, A4_HEIGHT_IN);
       triggerReliableDownload(doc.output('blob'), 'Passport_Photos_A4.pdf');
+    }));
+    el.downloadPassportPngBtn.addEventListener('click', () => guard(() => {
+      if (!state.passport.img) return;
+      buildPassportSheetCanvas(1.0).toBlob((b) => triggerReliableDownload(b, 'Passport_Photos.png'), 'image/png', 1.0);
+    }));
+    el.downloadPassportJpgBtn.addEventListener('click', () => guard(() => {
+      if (!state.passport.img) return;
+      buildPassportSheetCanvas(1.0).toBlob((b) => triggerReliableDownload(b, 'Passport_Photos.jpg'), 'image/jpeg', 1.0);
+    }));
+
+    // =========================================================
+    // CSC SMART DOC SCANNER PRO (INTEGRATED TAB LOGIC)
+    // =========================================================
+    let scannerActiveSide = 'front';
+    let scannerSyncBothScale = true;
+    let scannerA4ScaleRafPending = false;
+    let scannerA4HitBoxes = { front: null, back: null };
+    let scannerTargetExportKb = 0;
+
+    const SCANNER_DOC_LABELS = {
+      aadhaar: 'Aadhaar Card',
+      pan: 'PAN Card',
+      voter: 'Voter ID (e-EPIC)',
+      rc: 'PVC / Smart ID Card',
+      ration: 'Full-Page Document'
+    };
+
+    const scannerSides = {
+      front: {
+        img: null, detectedType: 'rc',
+        canvas: document.getElementById('scannerFrontCropCanvas'),
+        pts: [ {x:0.04, y:0.06}, {x:0.96, y:0.06}, {x:0.96, y:0.94}, {x:0.04, y:0.94} ],
+        autoStraighten: true, scannerMode: 'magic',
+        brightness: 112, contrast: 122, darkness: 25, a4Scale: 1.0,
+        activeHandle: -1, dragStart: null, ptsStart: null,
+        color: '#7c3aed', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
+      },
+      back: {
+        img: null, detectedType: 'rc',
+        canvas: document.getElementById('scannerBackCropCanvas'),
+        pts: [ {x:0.04, y:0.06}, {x:0.96, y:0.06}, {x:0.96, y:0.94}, {x:0.04, y:0.94} ],
+        autoStraighten: true, scannerMode: 'magic',
+        brightness: 112, contrast: 122, darkness: 25, a4Scale: 1.0,
+        activeHandle: -1, dragStart: null, ptsStart: null,
+        color: '#059669', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
+      }
+    };
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function downloadPassportPngAction() {
-      if (!state.passport.img) { notify('Please upload photo first.', 'error'); return; }
-      buildPassportSheetCanvas(1.0).toBlob((blob) => {
-        triggerReliableDownload(blob, 'Passport_Photos_300DPI.png');
-      }, 'image/png', 1.0);
+    function selectScannerActiveSide(sideKey) {
+      if (!scannerSides[sideKey].img) return;
+      scannerActiveSide = sideKey;
+
+      const frontBox = document.getElementById('scannerFrontSlotBox');
+      const backBox  = document.getElementById('scannerBackSlotBox');
+      const frontLbl = document.getElementById('scannerFrontLabelBadge');
+      const backLbl  = document.getElementById('scannerBackLabelBadge');
+      const pill     = document.getElementById('scannerActiveTargetPill');
+      const heading  = document.getElementById('scannerSliderHeading');
+
+      if (sideKey === 'front') {
+        frontBox.className = 'rounded-xl border-[3px] border-violet-600 bg-slate-900/5 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center';
+        frontLbl.className = 'text-xs font-extrabold text-violet-700 flex items-center gap-1.5';
+        frontLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-violet-600"></span>1. Front Side (Selected)';
+
+        if (scannerSides.back.img) {
+          backBox.className = 'rounded-xl border-[3px] border-slate-300 hover:border-emerald-400 bg-slate-900/5 overflow-hidden transition-all cursor-pointer flex items-center justify-center';
+          backLbl.className = 'text-xs font-bold text-slate-500 flex items-center gap-1.5';
+          backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>2. Back Side (Tap to Select)';
+        } else {
+          backBox.className = 'rounded-xl border-[3px] border-dashed border-slate-300 bg-slate-50 overflow-hidden transition-all flex items-center justify-center relative';
+          backLbl.className = 'text-xs font-bold text-slate-400 flex items-center gap-1.5';
+          backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-300"></span>2. Back Side (Blank)';
+        }
+
+        pill.textContent = 'Selected: Front Side';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-bold';
+        heading.textContent = 'Image Enhancements — Front Side';
+      } else {
+        backBox.className = 'rounded-xl border-[3px] border-emerald-600 bg-slate-900/5 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center';
+        backLbl.className = 'text-xs font-extrabold text-emerald-700 flex items-center gap-1.5';
+        backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>2. Back Side (Selected)';
+
+        frontBox.className = 'rounded-xl border-[3px] border-slate-300 hover:border-violet-400 bg-slate-900/5 overflow-hidden transition-all cursor-pointer flex items-center justify-center';
+        frontLbl.className = 'text-xs font-bold text-slate-500 flex items-center gap-1.5';
+        frontLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>1. Front Side (Tap to Select)';
+
+        pill.textContent = 'Selected: Back Side';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold';
+        heading.textContent = 'Image Enhancements — Back Side';
+      }
+
+      updateScannerStraightenBadge(scannerActiveSide);
+      syncScannerSlidersUI();
+      syncScannerA4ScaleUI();
     }
 
-    function downloadPassportJpgAction() {
-      if (!state.passport.img) { notify('Please upload photo first.', 'error'); return; }
-      buildPassportSheetCanvas(1.0).toBlob((blob) => {
-        triggerReliableDownload(blob, 'Passport_Photos_300DPI.jpg');
-      }, 'image/jpeg', 1.0);
+    function updateScannerStraightenBadge(sideKey) {
+      const btn = document.getElementById('scannerAutoOrientBtn');
+      if (!btn || sideKey !== scannerActiveSide) return;
+      if (scannerSides[sideKey].autoStraighten) {
+        btn.textContent = 'Auto-Straighten: ON';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm';
+      } else {
+        btn.textContent = 'Manual Angle (Auto ON)';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer transition-all';
+      }
     }
 
-    el.downloadPassportPdfBtn.addEventListener('click', () => guard(downloadPassportPdfAction));
-    el.downloadPassportPngBtn.addEventListener('click', () => guard(downloadPassportPngAction));
-    el.downloadPassportJpgBtn.addEventListener('click', () => guard(downloadPassportJpgAction));
+    function enableScannerAutoStraighten(sideKey) {
+      const s = scannerSides[sideKey];
+      if (!s.img) return;
+      s.autoStraighten = true;
+      updateScannerStraightenBadge(sideKey);
+      rebuildScannerWarpedCache(sideKey);
+      renderScannerA4Sheet();
+      notify(`${sideKey === 'front' ? 'Front' : 'Back'} side auto-straightened!`, 'success');
+    }
+
+    function syncScannerSlidersUI() {
+      const s = scannerSides[scannerActiveSide];
+      document.getElementById('scBrightSlider').value = s.brightness;
+      document.getElementById('scContrastSlider').value = s.contrast;
+      document.getElementById('scDarkSlider').value = s.darkness;
+      document.getElementById('scBrightVal').textContent = s.brightness + '%';
+      document.getElementById('scContrastVal').textContent = s.contrast + '%';
+      document.getElementById('scDarkVal').textContent = s.darkness + '%';
+
+      const activeBtnClass = scannerActiveSide === 'front'
+        ? 'border-2 border-violet-600 bg-violet-50 text-violet-800 font-extrabold'
+        : 'border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold';
+
+      document.querySelectorAll('.sc-fmode-btn').forEach(btn => {
+        btn.className = btn.dataset.mode === s.scannerMode
+          ? `sc-fmode-btn py-1.5 px-2 rounded-lg ${activeBtnClass} text-xs cursor-pointer`
+          : 'sc-fmode-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer';
+      });
+    }
+
+    function onScannerSliderChange() {
+      const s = scannerSides[scannerActiveSide];
+      s.brightness = parseInt(document.getElementById('scBrightSlider').value, 10);
+      s.contrast   = parseInt(document.getElementById('scContrastSlider').value, 10);
+      s.darkness   = parseInt(document.getElementById('scDarkSlider').value, 10);
+      document.getElementById('scBrightVal').textContent = s.brightness + '%';
+      document.getElementById('scContrastVal').textContent = s.contrast + '%';
+      document.getElementById('scDarkVal').textContent = s.darkness + '%';
+
+      if (s.rafPending) return;
+      s.rafPending = true;
+      requestAnimationFrame(() => {
+        s.rafPending = false;
+        drawScannerEditorCanvas(scannerActiveSide);
+        renderScannerA4Sheet();
+      });
+    }
+
+    function nudgeScannerSlider(field, delta) {
+      const slider = document.getElementById(`sc${field}Slider`);
+      slider.value = Math.max(parseInt(slider.min, 10), Math.min(parseInt(slider.max, 10), parseInt(slider.value, 10) + delta));
+      onScannerSliderChange();
+    }
+
+    function setScannerPreset(mode) {
+      const s = scannerSides[scannerActiveSide];
+      s.scannerMode = mode;
+      if (mode === 'original') { s.brightness = 100; s.contrast = 100; s.darkness = 0; }
+      else if (mode === 'magic') { s.brightness = 112; s.contrast = 122; s.darkness = 25; }
+      else if (mode === 'bw') { s.brightness = 118; s.contrast = 142; s.darkness = 60; }
+      else if (mode === 'sharp') { s.brightness = 108; s.contrast = 132; s.darkness = 50; }
+      syncScannerSlidersUI();
+      drawScannerEditorCanvas(scannerActiveSide);
+      renderScannerA4Sheet();
+    }
+
+    function syncScannerA4ScaleUI() {
+      const targetScale = scannerSides[scannerActiveSide].a4Scale;
+      const pct = Math.round(targetScale * 100);
+      document.getElementById('scA4ScaleSlider').value = pct;
+      document.getElementById('scA4ScaleVal').textContent = pct + '%';
+
+      const badge = document.getElementById('scA4TargetBadge');
+      const quickPick = document.getElementById('scIndividualQuickPick');
+      const pickFront = document.getElementById('scPickFrontBtn');
+      const pickBack  = document.getElementById('scPickBackBtn');
+
+      if (!scannerSyncBothScale && scannerSides.back.img) {
+        quickPick.classList.remove('hidden');
+        if (scannerActiveSide === 'front') {
+          pickFront.className = 'px-2.5 py-0.5 rounded bg-violet-600 text-white text-[11px] font-bold cursor-pointer';
+          pickBack.className  = 'px-2.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer';
+        } else {
+          pickBack.className  = 'px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold cursor-pointer';
+          pickFront.className = 'px-2.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer';
+        }
+      } else {
+        quickPick.classList.add('hidden');
+      }
+
+      if (scannerSyncBothScale && scannerSides.back.img) {
+        badge.textContent = 'Scaling: Both Sides';
+        badge.className = 'px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold';
+      } else {
+        const isFront = scannerActiveSide === 'front';
+        badge.textContent = isFront ? 'Scaling: Front Side Only' : 'Scaling: Back Side Only';
+        badge.className = isFront ? 'px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-bold' : 'px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold';
+      }
+    }
+
+    function onScannerSyncScaleToggle() {
+      scannerSyncBothScale = document.getElementById('scSyncBothCheckbox').checked;
+      if (scannerSyncBothScale) {
+        const cur = scannerSides[scannerActiveSide].a4Scale;
+        scannerSides.front.a4Scale = cur;
+        scannerSides.back.a4Scale = cur;
+        renderScannerA4Sheet();
+      }
+      syncScannerA4ScaleUI();
+    }
+
+    function onScannerA4ScaleInput() {
+      const val = parseInt(document.getElementById('scA4ScaleSlider').value, 10);
+      const scale = val / 100;
+      document.getElementById('scA4ScaleVal').textContent = val + '%';
+      if (scannerSyncBothScale) {
+        scannerSides.front.a4Scale = scale;
+        scannerSides.back.a4Scale = scale;
+      } else {
+        scannerSides[scannerActiveSide].a4Scale = scale;
+      }
+      if (scannerA4ScaleRafPending) return;
+      scannerA4ScaleRafPending = true;
+      requestAnimationFrame(() => {
+        scannerA4ScaleRafPending = false;
+        renderScannerA4Sheet();
+      });
+    }
+
+    function setScannerA4Scale(pct) {
+      const slider = document.getElementById('scA4ScaleSlider');
+      slider.value = Math.max(parseInt(slider.min, 10), Math.min(parseInt(slider.max, 10), pct));
+      onScannerA4ScaleInput();
+    }
+
+    function nudgeScannerA4Scale(delta) {
+      const slider = document.getElementById('scA4ScaleSlider');
+      setScannerA4Scale(parseInt(slider.value, 10) + delta);
+    }
+
+    function selectScannerTargetKb(kb) {
+      scannerTargetExportKb = kb;
+      const custom = document.getElementById('scCustomKbInput');
+      if (kb > 0) custom.value = kb; else custom.value = '';
+      updateScannerKbUI(kb);
+    }
+
+    function onScannerCustomKbInput() {
+      const raw = parseInt(document.getElementById('scCustomKbInput').value, 10);
+      scannerTargetExportKb = (!isNaN(raw) && raw >= 5) ? Math.min(5000, raw) : 0;
+      updateScannerKbUI(scannerTargetExportKb);
+    }
+
+    function updateScannerKbUI(kb) {
+      document.querySelectorAll('.sc-kb-btn').forEach(btn => {
+        const bKb = parseInt(btn.dataset.kb, 10);
+        btn.className = bKb === kb
+          ? 'sc-kb-btn py-1.5 px-2 rounded-lg bg-violet-600 border border-violet-400 text-white text-xs font-extrabold cursor-pointer'
+          : 'sc-kb-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer';
+      });
+      const badge = document.getElementById('scEstSizeBadge');
+      const pdfLbl = document.getElementById('scPdfBtnLabel');
+      const jpgLbl = document.getElementById('scJpgBtnLabel');
+      if (kb > 0) {
+        badge.textContent = `Target: ≤ ${kb} KB (Clarity Protected)`;
+        pdfLbl.textContent = `Download A4 PDF (~${kb} KB)`;
+        jpgLbl.textContent = `Download A4 JPG (~${kb} KB)`;
+      } else {
+        badge.textContent = 'HD Auto (~280–420 KB)';
+        pdfLbl.textContent = 'Download A4 PDF (HD Auto)';
+        jpgLbl.textContent = 'Download A4 JPG (HD Auto)';
+      }
+    }
+
+    function classifyScannerCardType(data, W, H) {
+      let panBlue = 0, aadhaarSaffron = 0, aadhaarGreen = 0, aadhaarRed = 0, voterPeach = 0, whitePaper = 0, darkText = 0, sampled = 0;
+      for (let y = Math.floor(H * 0.05); y < Math.floor(H * 0.95); y += 2) {
+        for (let x = Math.floor(W * 0.08); x < Math.floor(W * 0.92); x += 2) {
+          sampled++;
+          const i = (y * W + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (b > r + 15 && g > r + 5 && b > 130) panBlue++;
+          if (y < H * 0.30) {
+            if (r > 185 && g > 95 && g < 180 && b < 115) aadhaarSaffron++;
+            if (g > r + 18 && g > b + 15 && g > 120) aadhaarGreen++;
+          }
+          if ((y < H * 0.25 || y > H * 0.82) && (r > 165 && g < 95 && b < 95)) aadhaarRed++;
+          if (r > 195 && g > 168 && b > 130 && r > b + 16 && (r - g) < 42) voterPeach++;
+          if (luma > 215) whitePaper++;
+          if (luma < 85) darkText++;
+        }
+      }
+      if (panBlue > sampled * 0.16) return 'pan';
+      if ((aadhaarSaffron + aadhaarGreen >= 14) || (aadhaarRed >= 10 && whitePaper > sampled * 0.30)) return 'aadhaar';
+      if (voterPeach > sampled * 0.20 && darkText > sampled * 0.04) return 'voter';
+      if (H > W * 1.25 && whitePaper > sampled * 0.42) return 'ration';
+      return 'rc';
+    }
+
+    function findScannerLandmarkBox(data, gray, sobel, W, H, activeDoc) {
+      const getRGB = (x, y) => {
+        const i = (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4;
+        return [data[i], data[i + 1], data[i + 2]];
+      };
+      const colorDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      const bgSamples = [getRGB(Math.floor(W * 0.50), Math.floor(H * 0.20)), getRGB(Math.floor(W * 0.35), Math.floor(H * 0.78)), getRGB(Math.floor(W * 0.62), Math.floor(H * 0.78))];
+      bgSamples.sort((a, b) => (b[0] + b[1] + b[2]) - (a[0] + a[1] + a[2]));
+      const cardBg = bgSamples[0];
+
+      const feat = new Uint8Array(W * H);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const c = getRGB(x, y), luma = gray[y * W + x], diff = colorDist(c, cardBg), edge = sobel[y * W + x];
+          let isLandmark = false;
+          if (activeDoc === 'pan') isLandmark = (c[2] > c[0] + 10 && c[2] > 105) || (luma < 175) || (diff > 32) || (edge > 55);
+          else if (activeDoc === 'voter') isLandmark = (c[0] > 185 && c[1] > 155 && c[2] > 115 && c[0] > c[2] + 14) || (luma < 175) || (diff > 28) || (edge > 55);
+          else isLandmark = (diff > 26) || (luma < 185) || (edge > 52);
+          if (isLandmark) feat[y * W + x] = 1;
+        }
+      }
+
+      const rowCounts = new Int32Array(H), colCounts = new Int32Array(W);
+      for (let y = 1; y < H - 1; y++) {
+        let rc = 0;
+        for (let x = 1; x < W - 1; x++) { if (feat[y * W + x]) { rc++; colCounts[x]++; } }
+        rowCounts[y] = rc;
+      }
+
+      const minRowHits = Math.max(4, Math.round(W * 0.015)), minColHits = Math.max(4, Math.round(H * 0.015));
+      let topY = 0, botY = H - 1, leftX = 0, rightX = W - 1;
+      for (let y = 1; y < H - 1; y++) { if (rowCounts[y] >= minRowHits) { topY = y; break; } }
+      for (let y = H - 2; y > topY; y--) { if (rowCounts[y] >= minRowHits) { botY = y; break; } }
+      for (let x = 1; x < W - 1; x++) { if (colCounts[x] >= minColHits) { leftX = x; break; } }
+      for (let x = W - 2; x > leftX; x--) { if (colCounts[x] >= minColHits) { rightX = x; break; } }
+
+      if (rightX <= leftX + 30 || botY <= topY + 25) return [{x:0.008,y:0.008},{x:0.992,y:0.008},{x:0.992,y:0.992},{x:0.008,y:0.992}];
+      const padX = Math.max(2, Math.round(W * 0.010)), padY = Math.max(2, Math.round(H * 0.010));
+      return [
+        { x: Math.max(0.002, (leftX - padX) / W), y: Math.max(0.002, (topY - padY) / H) },
+        { x: Math.min(0.998, (rightX + padX) / W), y: Math.max(0.002, (topY - padY) / H) },
+        { x: Math.min(0.998, (rightX + padX) / W), y: Math.min(0.998, (botY + padY) / H) },
+        { x: Math.max(0.002, (leftX - padX) / W), y: Math.min(0.998, (botY + padY) / H) }
+      ];
+    }
+
+    function detectScannerSide(sideKey, notifyUser = false) {
+      const s = scannerSides[sideKey];
+      if (!s.img) return;
+      const W = 360, H = Math.max(180, Math.round((s.img.height / s.img.width) * W));
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      const ctx = off.getContext('2d'); ctx.drawImage(s.img, 0, 0, W, H);
+      const data = ctx.getImageData(0, 0, W, H).data;
+
+      const activeDoc = classifyScannerCardType(data, W, H);
+      s.detectedType = activeDoc;
+      const tagEl = document.getElementById(sideKey === 'front' ? 'scannerFrontDocTag' : 'scannerBackDocTag');
+      if (tagEl) tagEl.textContent = SCANNER_DOC_LABELS[activeDoc];
+      if (sideKey === 'front') {
+        document.getElementById('scannerAutoDetectLabel').textContent = `Auto-Detect: ${SCANNER_DOC_LABELS[activeDoc]} Identified (Tap to Re-Detect)`;
+      }
+
+      const getRGB = (x, y) => { const i = (Math.min(H-1,Math.max(0,y))*W + Math.min(W-1,Math.max(0,x)))*4; return [data[i],data[i+1],data[i+2]]; };
+      const colorDist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+      const gray = new Float32Array(W * H);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) gray[p] = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+      const sobel = new Float32Array(W * H);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const idx = y * W + x;
+          const gx = -gray[idx-W-1] + gray[idx-W+1] - 2*gray[idx-1] + 2*gray[idx+1] - gray[idx+W-1] + gray[idx+W+1];
+          const gy = -gray[idx-W-1] - 2*gray[idx-W] - gray[idx-W+1] + gray[idx+W-1] + 2*gray[idx+W] + gray[idx+W+1];
+          sobel[idx] = Math.hypot(gx, gy);
+        }
+      }
+
+      const borderSamples = [];
+      let bgR = 0, bgG = 0, bgB = 0;
+      for (let x = 2; x < W - 2; x += 3) { const t = getRGB(x, 2), b = getRGB(x, H - 3); borderSamples.push(t, b); bgR += t[0]+b[0]; bgG += t[1]+b[1]; bgB += t[2]+b[2]; }
+      for (let y = 2; y < H - 2; y += 3) { const l = getRGB(2, y), r = getRGB(W - 3, y); borderSamples.push(l, r); bgR += l[0]+r[0]; bgG += l[1]+r[1]; bgB += l[2]+r[2]; }
+      const bgN = borderSamples.length || 1, bg = [bgR/bgN, bgG/bgN, bgB/bgN], bgLuma = 0.299*bg[0]+0.587*bg[1]+0.114*bg[2];
+      let borderSpread = 0;
+      for (let i = 0; i < borderSamples.length; i++) borderSpread += colorDist(borderSamples[i], bg);
+
+      if ((borderSpread / bgN) < 24 && (bgLuma > 165 || activeDoc === 'pan')) {
+        s.pts = findScannerLandmarkBox(data, gray, sobel, W, H, activeDoc);
+        rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet();
+        if (notifyUser) notify(`${SCANNER_DOC_LABELS[activeDoc]} boundary auto-cropped!`, 'success');
+        return;
+      }
+
+      let fgR = 0, fgG = 0, fgB = 0, fgN = 0;
+      for (let y = Math.floor(H*0.30); y < Math.floor(H*0.70); y += 2) {
+        for (let x = Math.floor(W*0.30); x < Math.floor(W*0.70); x += 2) { const c = getRGB(x,y); fgR+=c[0]; fgG+=c[1]; fgB+=c[2]; fgN++; }
+      }
+      const fg = [fgR/fgN, fgG/fgN, fgB/fgN], fgLuma = 0.299*fg[0]+0.587*fg[1]+0.114*fg[2];
+      const mask = new Uint8Array(W * H);
+      for (let y = 2; y < H - 2; y++) {
+        for (let x = 2; x < W - 2; x++) {
+          const c = getRGB(x, y), luma = gray[y*W+x], dBg = colorDist(c, bg), dFg = colorDist(c, fg);
+          const isSkin = (c[0]>95 && c[1]>40 && c[2]>20 && c[0]>c[1] && c[0]>c[2] && Math.abs(c[0]-c[1])>15 && luma<210);
+          const nearRim = (x<W*0.08 || x>W*0.92 || y<H*0.08 || y>H*0.92);
+          let isDoc = false;
+          if (isSkin && nearRim && fgLuma > 165) isDoc = false;
+          else if (activeDoc === 'pan') isDoc = (c[2]>c[0]+10 && c[2]>100) || (dBg>40 && dFg<115);
+          else isDoc = (luma>135 && dBg>32) || (luma>bgLuma+26 && dBg>30) || (dFg+14<dBg && dBg>28);
+          if (isDoc) mask[y*W+x] = 1;
+        }
+      }
+
+      const closed = new Uint8Array(W * H);
+      for (let y = 3; y < H - 3; y++) {
+        for (let x = 3; x < W - 3; x++) {
+          const idx = y*W+x;
+          if (mask[idx]||mask[idx-1]||mask[idx+1]||mask[idx-W]||mask[idx+W]||mask[idx-2]||mask[idx+2]||mask[idx-2*W]||mask[idx+2*W]) closed[idx] = 1;
+        }
+      }
+
+      const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
+      let bestComp = [], bestScore = 0;
+      for (let y = 4; y < H - 4; y++) {
+        for (let x = 4; x < W - 4; x++) {
+          const start = y*W+x;
+          if (closed[start] && !visited[start]) {
+            let head = 0, tail = 0, sumX = 0, sumY = 0;
+            queue[tail++] = start; visited[start] = 1;
+            const comp = [];
+            while (head < tail) {
+              const curr = queue[head++]; comp.push(curr);
+              const cx = curr % W, cy = (curr - cx) / W; sumX += cx; sumY += cy;
+              if (cx > 2 && closed[curr-1] && !visited[curr-1]) { visited[curr-1]=1; queue[tail++]=curr-1; }
+              if (cx < W-3 && closed[curr+1] && !visited[curr+1]) { visited[curr+1]=1; queue[tail++]=curr+1; }
+              if (cy > 2 && closed[curr-W] && !visited[curr-W]) { visited[curr-W]=1; queue[tail++]=curr-W; }
+              if (cy < H-3 && closed[curr+W] && !visited[curr+W]) { visited[curr+W]=1; queue[tail++]=curr+W; }
+            }
+            if (comp.length > W*H*0.06) {
+              const distC = Math.hypot((sumX/comp.length - W*0.5)/W, (sumY/comp.length - H*0.5)/H);
+              const score = comp.length * Math.max(0.25, 1.2 - distC);
+              if (score > bestScore) { bestScore = score; bestComp = comp; }
+            }
+          }
+        }
+      }
+
+      if (bestComp.length > W*H*0.06) {
+        let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+        let tl = {x:W*0.08,y:H*0.08}, br = {x:W*0.92,y:H*0.92}, tr = {x:W*0.92,y:H*0.08}, bl = {x:W*0.08,y:H*0.92};
+        for (let i = 0; i < bestComp.length; i++) {
+          const idx = bestComp[i], x = idx % W, y = (idx - x) / W;
+          if (x+y < minSum) { minSum = x+y; tl = {x,y}; }
+          if (x+y > maxSum) { maxSum = x+y; br = {x,y}; }
+          if (x-y > maxDiff){ maxDiff = x-y; tr = {x,y}; }
+          if (x-y < minDiff){ minDiff = x-y; bl = {x,y}; }
+        }
+        const m = activeDoc === 'ration' ? 0.004 : 0.007;
+        s.pts = [
+          { x: Math.max(0.003, tl.x/W - m), y: Math.max(0.003, tl.y/H - m) },
+          { x: Math.min(0.997, tr.x/W + m), y: Math.max(0.003, tr.y/H - m) },
+          { x: Math.min(0.997, br.x/W + m), y: Math.min(0.997, br.y/H + m) },
+          { x: Math.max(0.003, bl.x/W - m), y: Math.min(0.997, bl.y/H + m) }
+        ];
+      } else {
+        s.pts = [{x:0.05,y:0.08},{x:0.95,y:0.08},{x:0.95,y:0.92},{x:0.05,y:0.92}];
+      }
+      rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet();
+      if (notifyUser) notify(`${SCANNER_DOC_LABELS[activeDoc]} 4-corner crop complete!`, 'success');
+    }
+
+    function reRunScannerAutoDetectAll() {
+      if (!scannerSides.front.img) { notify('Please upload 1 or 2 photos first.', 'info'); return; }
+      detectScannerSide('front', false);
+      if (scannerSides.back.img) detectScannerSide('back', false);
+      renderScannerA4Sheet();
+      notify('Auto-Detect corners refreshed!', 'success');
+    }
+
+    function rotateScannerSide(sideKey, angleDeg) {
+      const s = scannerSides[sideKey];
+      if (!s.img) return;
+      s.autoStraighten = false;
+      updateScannerStraightenBadge(sideKey);
+      const rad = (angleDeg * Math.PI) / 180, is90 = Math.abs(angleDeg) === 90;
+      const off = document.createElement('canvas');
+      off.width = is90 ? s.img.height : s.img.width;
+      off.height = is90 ? s.img.width : s.img.height;
+      const ctx = off.getContext('2d');
+      ctx.translate(off.width / 2, off.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(s.img, -s.img.width / 2, -s.img.height / 2);
+
+      const tPt = (pt) => angleDeg === 90 ? {x:1-pt.y, y:pt.x} : angleDeg === -90 ? {x:pt.y, y:1-pt.x} : {x:1-pt.x, y:1-pt.y};
+      const rPts = s.pts.map(tPt);
+      s.pts = angleDeg === 90 ? [rPts[3],rPts[0],rPts[1],rPts[2]] : angleDeg === -90 ? [rPts[1],rPts[2],rPts[3],rPts[0]] : [rPts[2],rPts[3],rPts[0],rPts[1]];
+
+      const rImg = new Image();
+      rImg.onload = () => { s.img = rImg; setupScannerSideCanvas(sideKey); rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet(); };
+      rImg.src = off.toDataURL('image/png');
+    }
+
+    function swapScannerFrontBack() {
+      if (!scannerSides.front.img || !scannerSides.back.img) return;
+      const tImg = scannerSides.front.img, tPts = JSON.parse(JSON.stringify(scannerSides.front.pts)), tAuto = scannerSides.front.autoStraighten, tType = scannerSides.front.detectedType, tScale = scannerSides.front.a4Scale;
+      scannerSides.front.img = scannerSides.back.img; scannerSides.front.pts = JSON.parse(JSON.stringify(scannerSides.back.pts)); scannerSides.front.autoStraighten = scannerSides.back.autoStraighten; scannerSides.front.detectedType = scannerSides.back.detectedType; scannerSides.front.a4Scale = scannerSides.back.a4Scale;
+      scannerSides.back.img = tImg; scannerSides.back.pts = tPts; scannerSides.back.autoStraighten = tAuto; scannerSides.back.detectedType = tType; scannerSides.back.a4Scale = tScale;
+      updateScannerStraightenBadge(scannerActiveSide); syncScannerA4ScaleUI();
+      setupScannerSideCanvas('front'); setupScannerSideCanvas('back');
+      rebuildScannerWarpedCache('front'); rebuildScannerWarpedCache('back');
+      renderScannerA4Sheet();
+      notify('Front and Back sides swapped!', 'info');
+    }
+
+    function removeScannerBackSide() {
+      scannerSides.back.img = null; scannerSides.back.warpedRawCanvas = null; scannerSides.back.previewBaseCanvas = null;
+      scannerActiveSide = 'front';
+      updateScannerLayoutVisibility();
+      renderScannerA4Sheet();
+      notify('Back side removed.', 'info');
+    }
+
+    function setupScannerSideCanvas(sideKey) {
+      const s = scannerSides[sideKey];
+      if (!s.img) return;
+      const scale = Math.min(1, 540 / s.img.width);
+      s.canvas.width = Math.round(s.img.width * scale);
+      s.canvas.height = Math.round(s.img.height * scale);
+      const base = document.createElement('canvas');
+      base.width = s.canvas.width; base.height = s.canvas.height;
+      base.getContext('2d').drawImage(s.img, 0, 0, base.width, base.height);
+      s.previewBaseCanvas = base;
+      drawScannerEditorCanvas(sideKey);
+    }
+
+    function updateScannerLayoutVisibility() {
+      const hasFront = Boolean(scannerSides.front.img), hasBack = Boolean(scannerSides.back.img);
+      const editorSec = document.getElementById('scannerEditorSection');
+      const bCanvas   = document.getElementById('scannerBackCropCanvas');
+      const bPlace    = document.getElementById('scannerBackBlankPlaceholder');
+      const swapBtn   = document.getElementById('scannerSwapBtn');
+      const remBtn    = document.getElementById('scannerRemoveBackBtn');
+      const statusB   = document.getElementById('scannerA4StatusBadge');
+
+      if (!hasFront) { editorSec.classList.add('hidden'); return; }
+      editorSec.classList.remove('hidden');
+
+      if (hasBack) {
+        bCanvas.classList.remove('hidden'); bCanvas.classList.add('block');
+        bPlace.classList.add('hidden');
+        swapBtn.classList.remove('hidden'); remBtn.classList.remove('hidden');
+        statusB.textContent = 'Dual-Sided (Top Front + Bottom Back)';
+        statusB.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
+      } else {
+        bCanvas.classList.add('hidden'); bCanvas.classList.remove('block');
+        bPlace.classList.remove('hidden');
+        swapBtn.classList.add('hidden'); remBtn.classList.add('hidden');
+        statusB.textContent = 'Single-Sided (Top Placement)';
+        statusB.className = 'px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold';
+        if (scannerActiveSide === 'back') scannerActiveSide = 'front';
+      }
+      selectScannerActiveSide(scannerActiveSide);
+    }
+
+    document.getElementById('scannerMultiPhotoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      try {
+        scannerSides.front.img = await loadImageFromFile(files[0]);
+        scannerSides.front.autoStraighten = true; scannerSides.front.a4Scale = 1.0;
+        if (files.length >= 2) {
+          scannerSides.back.img = await loadImageFromFile(files[1]);
+          scannerSides.back.autoStraighten = true; scannerSides.back.a4Scale = 1.0;
+        } else {
+          scannerSides.back.img = null; scannerSides.back.a4Scale = 1.0;
+        }
+        scannerActiveSide = 'front';
+        updateScannerLayoutVisibility();
+        setupScannerSideCanvas('front'); detectScannerSide('front', false);
+        if (scannerSides.back.img) { setupScannerSideCanvas('back'); detectScannerSide('back', false); notify('Front & Back auto-cropped!', 'success'); }
+        else notify('Document auto-cropped!', 'success');
+        renderScannerA4Sheet();
+      } finally { e.target.value = ''; }
+    });
+
+    document.getElementById('scannerSingleBackAddInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      try {
+        scannerSides.back.img = await loadImageFromFile(files[0]);
+        scannerSides.back.autoStraighten = true;
+        scannerSides.back.a4Scale = scannerSyncBothScale ? scannerSides.front.a4Scale : 1.0;
+        updateScannerLayoutVisibility();
+        setupScannerSideCanvas('back'); detectScannerSide('back', false);
+        renderScannerA4Sheet();
+        notify('Back side photo added!', 'success');
+      } finally { e.target.value = ''; }
+    });
+
+    function get8Handles(pts, w, h) {
+      const c = pts.map(p => ({ x: p.x * w, y: p.y * h }));
+      return [...c,
+        { x: (c[0].x + c[1].x)/2, y: (c[0].y + c[1].y)/2 },
+        { x: (c[1].x + c[2].x)/2, y: (c[1].y + c[2].y)/2 },
+        { x: (c[2].x + c[3].x)/2, y: (c[2].y + c[3].y)/2 },
+        { x: (c[3].x + c[0].x)/2, y: (c[3].y + c[0].y)/2 }
+      ];
+    }
+
+    function applyScannerPixelFilter(sourceCanvas, sideState) {
+      const w = sourceCanvas.width, h = sourceCanvas.height;
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      const ctx = out.getContext('2d'); ctx.drawImage(sourceCanvas, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h), d = imgData.data;
+      const bF = sideState.brightness / 100, cF = sideState.contrast / 100, dS = sideState.darkness / 100, isBW = sideState.scannerMode === 'bw';
+      const lut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) {
+        let v = Math.max(0, Math.min(255, (i * bF - 128) * cF + 128));
+        if (dS > 0 || isBW) {
+          const norm = v / 255;
+          v = norm < 0.72 ? v * Math.max(0.10, 1 - dS * (1 - norm / 0.72)) : v + (255 - v) * (dS * 0.32);
+        }
+        lut[i] = Math.max(0, Math.min(255, Math.round(v)));
+      }
+      for (let p = 0; p < d.length; p += 4) {
+        if (isBW) { const val = lut[Math.round(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2])]; d[p]=d[p+1]=d[p+2]=val; }
+        else { d[p]=lut[d[p]]; d[p+1]=lut[d[p+1]]; d[p+2]=lut[d[p+2]]; }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return out;
+    }
+
+    function drawScannerEditorCanvas(sideKey) {
+      const s = scannerSides[sideKey];
+      if (!s.img || !s.previewBaseCanvas) return;
+      const ctx = s.canvas.getContext('2d'), w = s.canvas.width, h = s.canvas.height;
+      const handles = get8Handles(s.pts, w, h);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(s.previewBaseCanvas, 0, 0);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+      ctx.beginPath(); ctx.rect(0, 0, w, h);
+      ctx.moveTo(handles[0].x, handles[0].y); ctx.lineTo(handles[3].x, handles[3].y);
+      ctx.lineTo(handles[2].x, handles[2].y); ctx.lineTo(handles[1].x, handles[1].y);
+      ctx.closePath(); ctx.fill(); ctx.restore();
+
+      const enhanced = applyScannerPixelFilter(s.previewBaseCanvas, s);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(handles[0].x, handles[0].y); ctx.lineTo(handles[1].x, handles[1].y);
+      ctx.lineTo(handles[2].x, handles[2].y); ctx.lineTo(handles[3].x, handles[3].y);
+      ctx.closePath(); ctx.clip();
+      ctx.drawImage(enhanced, 0, 0); ctx.restore();
+
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(handles[0].x, handles[0].y); ctx.lineTo(handles[1].x, handles[1].y);
+      ctx.lineTo(handles[2].x, handles[2].y); ctx.lineTo(handles[3].x, handles[3].y);
+      ctx.closePath(); ctx.stroke();
+
+      handles.forEach((pt, idx) => {
+        ctx.beginPath();
+        const isC = idx < 4;
+        ctx.arc(pt.x, pt.y, isC ? 7.5 : 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isC ? s.color : '#ffffff'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = isC ? '#ffffff' : s.color; ctx.stroke();
+      });
+    }
+
+    ['front', 'back'].forEach((sideKey) => {
+      const s = scannerSides[sideKey], canvas = s.canvas;
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
+      };
+      const onDown = (e) => {
+        if (!s.img) return;
+        selectScannerActiveSide(sideKey);
+        const pos = getPos(e), handles = get8Handles(s.pts, canvas.width, canvas.height);
+        let idx = -1, minD = 36;
+        handles.forEach((pt, i) => { const d = Math.hypot(pt.x - pos.x, pt.y - pos.y); if (d < minD) { minD = d; idx = i; } });
+        if (idx !== -1) {
+          e.preventDefault(); s.activeHandle = idx;
+          s.dragStart = { x: pos.x / canvas.width, y: pos.y / canvas.height };
+          s.ptsStart = JSON.parse(JSON.stringify(s.pts));
+        }
+      };
+      const onMove = (e) => {
+        if (s.activeHandle === -1) return;
+        e.preventDefault();
+        const pos = getPos(e), nx = Math.max(0, Math.min(1, pos.x / canvas.width)), ny = Math.max(0, Math.min(1, pos.y / canvas.height));
+        const dx = nx - s.dragStart.x, dy = ny - s.dragStart.y, cl = (v) => Math.max(0, Math.min(1, v));
+        if (s.activeHandle < 4) { s.pts[s.activeHandle].x = nx; s.pts[s.activeHandle].y = ny; }
+        else if (s.activeHandle === 4) { s.pts[0].x = cl(s.ptsStart[0].x+dx); s.pts[0].y = cl(s.ptsStart[0].y+dy); s.pts[1].x = cl(s.ptsStart[1].x+dx); s.pts[1].y = cl(s.ptsStart[1].y+dy); }
+        else if (s.activeHandle === 5) { s.pts[1].x = cl(s.ptsStart[1].x+dx); s.pts[1].y = cl(s.ptsStart[1].y+dy); s.pts[2].x = cl(s.ptsStart[2].x+dx); s.pts[2].y = cl(s.ptsStart[2].y+dy); }
+        else if (s.activeHandle === 6) { s.pts[2].x = cl(s.ptsStart[2].x+dx); s.pts[2].y = cl(s.ptsStart[2].y+dy); s.pts[3].x = cl(s.ptsStart[3].x+dx); s.pts[3].y = cl(s.ptsStart[3].y+dy); }
+        else if (s.activeHandle === 7) { s.pts[3].x = cl(s.ptsStart[3].x+dx); s.pts[3].y = cl(s.ptsStart[3].y+dy); s.pts[0].x = cl(s.ptsStart[0].x+dx); s.pts[0].y = cl(s.ptsStart[0].y+dy); }
+        drawScannerEditorCanvas(sideKey);
+      };
+      const onUp = () => { if (s.activeHandle !== -1) { s.activeHandle = -1; rebuildScannerWarpedCache(sideKey); renderScannerA4Sheet(); } };
+      canvas.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false }); window.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onUp);
+    });
+
+    function rebuildScannerWarpedCache(sideKey) {
+      const s = scannerSides[sideKey];
+      if (!s.img) { s.warpedRawCanvas = null; return; }
+      const iw = s.img.width, ih = s.img.height, p = s.pts.map(pt => ({ x: pt.x * iw, y: pt.y * ih }));
+      const outW = Math.max(140, Math.min(1600, Math.round(Math.max(Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y), Math.hypot(p[2].x-p[3].x,p[2].y-p[3].y)))));
+      const outH = Math.max(90, Math.min(1600, Math.round(Math.max(Math.hypot(p[3].x-p[0].x,p[3].y-p[0].y), Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y)))));
+
+      const srcC = document.createElement('canvas'); srcC.width = iw; srcC.height = ih;
+      srcC.getContext('2d').drawImage(s.img, 0, 0);
+      const srcD = srcC.getContext('2d').getImageData(0, 0, iw, ih).data;
+
+      const outC = document.createElement('canvas'); outC.width = outW; outC.height = outH;
+      const octx = outC.getContext('2d'), outImg = octx.createImageData(outW, outH), dstD = outImg.data;
+      for (let y = 0; y < outH; y++) {
+        const v = y / (outH - 1 || 1), lx = p[0].x + (p[3].x-p[0].x)*v, ly = p[0].y + (p[3].y-p[0].y)*v, rx = p[1].x + (p[2].x-p[1].x)*v, ry = p[1].y + (p[2].y-p[1].y)*v;
+        for (let x = 0; x < outW; x++) {
+          const u = x / (outW - 1 || 1), fx = Math.min(iw-1.001, Math.max(0, lx+(rx-lx)*u)), fy = Math.min(ih-1.001, Math.max(0, ly+(ry-ly)*u));
+          const x0 = fx|0, y0 = fy|0, wx = fx-x0, wy = fy-y0;
+          const i00 = (y0*iw+x0)*4, i10 = (y0*iw+x0+1)*4, i01 = ((y0+1)*iw+x0)*4, i11 = ((y0+1)*iw+x0+1)*4;
+          const w00 = (1-wx)*(1-wy), w10 = wx*(1-wy), w01 = (1-wx)*wy, w11 = wx*wy, dIdx = (y*outW+x)*4;
+          dstD[dIdx]   = (srcD[i00]*w00 + srcD[i10]*w10 + srcD[i01]*w01 + srcD[i11]*w11)|0;
+          dstD[dIdx+1] = (srcD[i00+1]*w00 + srcD[i10+1]*w10 + srcD[i01+1]*w01 + srcD[i11+1]*w11)|0;
+          dstD[dIdx+2] = (srcD[i00+2]*w00 + srcD[i10+2]*w10 + srcD[i01+2]*w01 + srcD[i11+2]*w11)|0;
+          dstD[dIdx+3] = 255;
+        }
+      }
+      octx.putImageData(outImg, 0, 0);
+
+      if (s.detectedType !== 'ration' && s.autoStraighten && outC.height > outC.width * 1.12) {
+        const horiz = document.createElement('canvas'); horiz.width = outC.height; horiz.height = outC.width;
+        const hctx = horiz.getContext('2d'); hctx.translate(horiz.width/2, horiz.height/2); hctx.rotate(-Math.PI/2);
+        hctx.drawImage(outC, -outC.width/2, -outC.height/2);
+        s.warpedRawCanvas = horiz;
+      } else { s.warpedRawCanvas = outC; }
+    }
+
+    function buildScannerFullA4Canvas(dpiScale = 1.0, trackHitBoxes = false) {
+      const a4W = Math.round(1240 * dpiScale), a4H = Math.round(1754 * dpiScale);
+      const a4 = document.createElement('canvas'); a4.width = a4W; a4.height = a4H;
+      const ctx = a4.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, a4W, a4H);
+      if (!scannerSides.front.img) return a4;
+
+      if (!scannerSides.front.warpedRawCanvas) rebuildScannerWarpedCache('front');
+      const frontCard = applyScannerPixelFilter(scannerSides.front.warpedRawCanvas, scannerSides.front);
+      const hasBack = Boolean(scannerSides.back.img);
+      const isSingle = !hasBack && frontCard.height > frontCard.width * 1.15;
+      const baseMaxW = isSingle ? a4W * 0.86 : a4W * 0.68, baseMaxH = isSingle ? a4H * 0.86 : a4H * 0.36;
+
+      const drawCard = (sideKey, cardC, centerY, sideScale) => {
+        const maxW = Math.min(a4W * 0.94, baseMaxW * sideScale), maxH = Math.min(hasBack ? a4H*0.45 : a4H*0.94, baseMaxH * sideScale);
+        const asp = cardC.width / cardC.height;
+        let dw = maxW, dh = dw / asp;
+        if (dh > maxH) { dh = maxH; dw = dh * asp; }
+        const x = (a4W - dw) / 2, y = Math.max(a4H * 0.02, Math.min(a4H * 0.98 - dh, centerY - dh / 2));
+        ctx.drawImage(cardC, x, y, dw, dh);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1, 1.5 * dpiScale); ctx.strokeRect(x, y, dw, dh);
+        if (trackHitBoxes) scannerA4HitBoxes[sideKey] = { x, y, w: dw, h: dh };
+      };
+
+      if (hasBack) {
+        if (!scannerSides.back.warpedRawCanvas) rebuildScannerWarpedCache('back');
+        const backCard = applyScannerPixelFilter(scannerSides.back.warpedRawCanvas, scannerSides.back);
+        drawCard('front', frontCard, a4H * 0.27, scannerSides.front.a4Scale);
+        drawCard('back', backCard, a4H * 0.73, scannerSides.back.a4Scale);
+      } else {
+        scannerA4HitBoxes.back = null;
+        drawCard('front', frontCard, isSingle ? a4H * 0.50 : a4H * 0.27, scannerSides.front.a4Scale);
+      }
+      return a4;
+    }
+
+    function renderScannerA4Sheet() {
+      const prev = buildScannerFullA4Canvas(0.55, true);
+      const target = document.getElementById('scannerA4PreviewCanvas');
+      target.width = prev.width; target.height = prev.height;
+      target.getContext('2d').drawImage(prev, 0, 0);
+    }
+
+    document.getElementById('scannerA4PreviewCanvas').addEventListener('click', (e) => {
+      if (!scannerSides.front.img) return;
+      const canvas = e.currentTarget, rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width, y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      const inside = (b) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+      if (scannerSides.back.img && inside(scannerA4HitBoxes.back)) {
+        selectScannerActiveSide('back'); notify('Back Side selected', 'info');
+      } else if (inside(scannerA4HitBoxes.front)) {
+        selectScannerActiveSide('front'); notify('Front Side selected', 'info');
+      }
+    });
+
+    // Clarity-Preserving KB Compressor & Export
+    function canvasToJpegBlob(c, q) { return new Promise((res) => c.toBlob(res, 'image/jpeg', q)); }
+    function blobToDataURL(b) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); }
+
+    function createClarityScaledCanvas(src, ratio) {
+      let cur = src;
+      while (cur.width * 0.65 > src.width * ratio) {
+        const nw = Math.max(1, Math.round(cur.width * 0.72)), nh = Math.max(1, Math.round(cur.height * 0.72));
+        const st = document.createElement('canvas'); st.width = nw; st.height = nh;
+        const sctx = st.getContext('2d'); sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+        sctx.drawImage(cur, 0, 0, nw, nh); cur = st;
+      }
+      const tw = Math.max(240, Math.round(src.width * ratio)), th = Math.max(340, Math.round(src.height * ratio));
+      const out = document.createElement('canvas'); out.width = tw; out.height = th;
+      const ctx = out.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cur, 0, 0, tw, th);
+      return out;
+    }
+
+    async function compressScannerCanvasToKb(baseCanvas, targetBytes) {
+      if (!targetBytes || targetBytes <= 0) return await canvasToJpegBlob(baseCanvas, 0.94);
+      const safeLimit = Math.max(4200, Math.floor(targetBytes * 0.96));
+      const tiers = [1.0, 0.85, 0.72, 0.60, 0.50, 0.42, 0.35, 0.28];
+      for (let t = 0; t < tiers.length; t++) {
+        const cand = tiers[t] === 1.0 ? baseCanvas : createClarityScaledCanvas(baseCanvas, tiers[t]);
+        const minQ = (t === tiers.length - 1) ? 0.22 : 0.48;
+        const probe = await canvasToJpegBlob(cand, minQ);
+        if (probe.size <= safeLimit) {
+          let lo = minQ, hi = 0.95, best = probe;
+          for (let iter = 0; iter < 7; iter++) {
+            const mid = (lo + hi) / 2, test = await canvasToJpegBlob(cand, mid);
+            if (test.size <= safeLimit) { best = test; lo = mid; } else hi = mid;
+          }
+          return best;
+        }
+      }
+      return await canvasToJpegBlob(createClarityScaledCanvas(baseCanvas, 0.24), 0.25);
+    }
+
+    async function downloadScannerA4Jpg() {
+      if (!scannerSides.front.img) { notify('Please upload photo first.', 'error'); return; }
+      const fullA4 = buildScannerFullA4Canvas(2.0, false);
+      const blob = await compressScannerCanvasToKb(fullA4, scannerTargetExportKb > 0 ? scannerTargetExportKb * 1024 : 0);
+      const actualKb = Math.max(1, Math.round(blob.size / 1024));
+      triggerReliableDownload(blob, `CSC_Smart_Scanner_A4_${actualKb}KB.jpg`);
+    }
+
+    async function downloadScannerA4Pdf() {
+      if (!scannerSides.front.img) { notify('Please upload photo first.', 'error'); return; }
+      const { jsPDF } = window.jspdf;
+      const fullA4 = buildScannerFullA4Canvas(2.0, false);
+      const targetBytes = scannerTargetExportKb > 0 ? Math.max(3500, scannerTargetExportKb * 1024 - 1800) : 0;
+      const blob = await compressScannerCanvasToKb(fullA4, targetBytes);
+      const dataUrl = await blobToDataURL(blob);
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      doc.addImage(dataUrl, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      const pdfBlob = doc.output('blob');
+      const actualKb = Math.max(1, Math.round(pdfBlob.size / 1024));
+      triggerReliableDownload(pdfBlob, `CSC_Smart_Scanner_A4_${actualKb}KB.pdf`);
+    }
   </script>
 
   <!-- ===================== SECURITY & LOGIN / TOKEN GATE ===================== -->
@@ -1655,9 +2503,6 @@
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
       <button id="gateClose" type="button" aria-label="Close" class="absolute top-3 right-4 text-white/80 hover:text-white text-lg cursor-pointer">&#10005;</button>
       <div class="bg-gradient-to-br from-indigo-600 to-violet-600 px-6 pt-7 pb-6 text-center text-white">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 flex items-center justify-center mb-3">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 118 0v3"></path></svg>
-        </div>
         <h2 id="gateTitle" class="text-lg font-extrabold">Unlock Pro Access</h2>
         <p id="gateText" class="text-sm text-indigo-100 mt-1.5 leading-relaxed">Sign in and activate your plan or enter a free access token.</p>
       </div>
@@ -1668,13 +2513,11 @@
         </div>
 
         <button id="gateLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm cursor-pointer">
-          <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
           <span>Continue with Google</span>
         </button>
 
         <button id="gatePayBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">Pay ₹40 Securely</button>
 
-        <!-- Token Redemption Box inside Gate -->
         <div id="tokenRedeemBox" class="hidden pt-2 border-t border-slate-100">
           <label class="block text-xs font-bold text-slate-700 mb-1">Have a Free Access Token?</label>
           <div class="flex gap-2">
@@ -1692,9 +2535,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, serverTimestamp, increment, Timestamp, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, runTransaction, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // --- CONFIG & ADMIN EMAIL ---
     const ADMIN_EMAIL = "sambhardwaj9050@gmail.com";
     const RAZORPAY_KEY_ID = "rzp_live_U6nzNV83bnKxIu";
     const PLAN_DAYS = 30;
@@ -1713,31 +2555,6 @@
     let user = null, paidUntil = 0, pending = null;
     const hasAccess = () => !!user && paidUntil > Date.now();
 
-    // --- HIGH SECURITY & DEVTOOLS BLUR ---
-    document.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','S'].includes(e.key.toUpperCase()))) {
-        e.preventDefault();
-        notify('Action restricted by security policy.', 'error');
-      }
-    });
-
-    setInterval(() => {
-      const widthThreshold = window.outerWidth - window.innerWidth > 160;
-      const heightThreshold = window.outerHeight - window.innerHeight > 160;
-      if (widthThreshold || heightThreshold) {
-        document.getElementById('appBody').classList.add('blur-md', 'select-none');
-      } else {
-        document.getElementById('appBody').classList.remove('blur-md', 'select-none');
-      }
-    }, 1000);
-
-    // --- 1-MINUTE BACKGROUND ACCESS CHECK ---
-    setInterval(async () => {
-      if (user) { await loadAccess(); }
-    }, 60000);
-
-    // --- GATE UI ---
     function showGate() {
       document.getElementById('gateError').classList.add('hidden');
       const needLogin = !user;
@@ -1750,7 +2567,6 @@
     function hideGate() { document.getElementById('loginGate').classList.add('hidden'); }
     document.getElementById('gateClose').addEventListener('click', () => { pending = null; hideGate(); });
 
-    // --- AUTH ---
     async function doLogin() {
       const provider = new GoogleAuthProvider();
       try { await signInWithPopup(auth, provider); }
@@ -1810,69 +2626,43 @@
       }
     });
 
-    // --- ADMIN: GENERATE FREE TOKEN ---
     document.getElementById('generateTokenBtn').addEventListener('click', async () => {
       if (!user || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
       try {
         const randomCode = 'FREE-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
         await setDoc(doc(db, 'tokens', randomCode), {
-          code: randomCode,
-          days: PLAN_DAYS,
-          used: false,
-          usedBy: null,
-          createdAt: serverTimestamp()
+          code: randomCode, days: PLAN_DAYS, used: false, usedBy: null, createdAt: serverTimestamp()
         });
         const resBox = document.getElementById('adminTokenResult');
         resBox.textContent = `Generated Token: ${randomCode} (Valid for ${PLAN_DAYS} days)`;
         resBox.classList.remove('hidden');
-        notify('Free token generated successfully!', 'success');
-      } catch (e) {
-        notify('Failed to generate token. Check Firestore Rules.', 'error');
-      }
+        notify('Free token generated!', 'success');
+      } catch (e) { notify('Failed to generate token.', 'error'); }
     });
 
-    // --- TOKEN REDEMPTION LOGIC ---
     document.getElementById('applyTokenBtn').addEventListener('click', async () => {
-      const codeInput = document.getElementById('tokenInput');
-      const msg = document.getElementById('tokenMsg');
+      const codeInput = document.getElementById('tokenInput'), msg = document.getElementById('tokenMsg');
       const tokenCode = codeInput.value.trim().toUpperCase();
-
-      if (!tokenCode) { msg.textContent = 'Please enter a token.'; msg.className = 'text-[11px] mt-1 text-red-600 font-semibold'; return; }
+      if (!tokenCode) { msg.textContent = 'Please enter a token.'; return; }
       if (!user) { notify('Please login first.', 'error'); return; }
-
-      msg.textContent = 'Verifying token...'; msg.className = 'text-[11px] mt-1 text-indigo-600 font-semibold';
-
+      msg.textContent = 'Verifying token...';
       try {
-        const tokenRef = doc(db, 'tokens', tokenCode);
-        const userRef = doc(db, 'users', user.uid);
-
-        await runTransaction(db, async (transaction) => {
-          const tokenSnap = await transaction.get(tokenRef);
-          if (!tokenSnap.exists()) throw new Error('Invalid token code.');
-          const tokenData = tokenSnap.data();
-          if (tokenData.used) throw new Error('This token has already been used.');
-
-          const userSnap = await transaction.get(userRef);
-          const curPaid = userSnap.exists() && userSnap.data().paidUntil ? userSnap.data().paidUntil.toMillis() : 0;
-          const nextPaid = Math.max(Date.now(), curPaid) + (tokenData.days || 30) * 86400000;
-
-          transaction.update(tokenRef, { used: true, usedBy: user.uid, usedAt: serverTimestamp() });
-          transaction.set(userRef, { paidUntil: Timestamp.fromMillis(nextPaid) }, { merge: true });
+        const tokenRef = doc(db, 'tokens', tokenCode), userRef = doc(db, 'users', user.uid);
+        await runTransaction(db, async (tx) => {
+          const tSnap = await tx.get(tokenRef);
+          if (!tSnap.exists()) throw new Error('Invalid token code.');
+          if (tSnap.data().used) throw new Error('Token already used.');
+          const uSnap = await tx.get(userRef);
+          const curPaid = uSnap.exists() && uSnap.data().paidUntil ? uSnap.data().paidUntil.toMillis() : 0;
+          const nextPaid = Math.max(Date.now(), curPaid) + (tSnap.data().days || 30) * 86400000;
+          tx.update(tokenRef, { used: true, usedBy: user.uid, usedAt: serverTimestamp() });
+          tx.set(userRef, { paidUntil: Timestamp.fromMillis(nextPaid) }, { merge: true });
         });
-
-        await loadAccess();
-        hideGate();
-        runPending();
-        notify('Token redeemed successfully! Pro access activated.', 'success');
-        codeInput.value = '';
-        msg.textContent = '';
-      } catch (err) {
-        msg.textContent = err.message || 'Error redeeming token.';
-        msg.className = 'text-[11px] mt-1 text-red-600 font-semibold';
-      }
+        await loadAccess(); hideGate(); runPending();
+        notify('Token redeemed! Pro access activated.', 'success');
+      } catch (err) { msg.textContent = err.message || 'Error redeeming token.'; }
     });
 
-    // --- RAZORPAY PAYMENT ---
     document.getElementById('gatePayBtn').addEventListener('click', () => {
       const btn = document.getElementById('gatePayBtn'); btn.disabled = true;
       try {
@@ -1883,24 +2673,21 @@
           theme: { color: '#4f46e5' },
           handler: async (r) => {
             try {
-              const ref = doc(db, 'users', user.uid);
-              const snap = await getDoc(ref);
+              const ref = doc(db, 'users', user.uid), snap = await getDoc(ref);
               const cur = snap.exists() && snap.data().paidUntil ? snap.data().paidUntil.toMillis() : 0;
               const next = Math.max(Date.now(), cur) + PLAN_DAYS * 86400000;
               await setDoc(ref, { paidUntil: Timestamp.fromMillis(next), lastPaymentId: r.razorpay_payment_id, lastPaymentAt: serverTimestamp() }, { merge: true });
-              await loadAccess();
-              hideGate(); runPending();
-              notify('Payment successful! Plan activated.', 'success');
-            } catch (e) { notify('Payment verified but plan update failed.', 'error'); }
+              await loadAccess(); hideGate(); runPending();
+              notify('Payment successful!', 'success');
+            } catch (e) { notify('Plan update failed.', 'error'); }
             btn.disabled = false;
           },
           modal: { ondismiss: () => { btn.disabled = false; } }
         });
         rz.open();
-      } catch (e) { notify('Could not start payment.', 'error'); btn.disabled = false; }
+      } catch (e) { btn.disabled = false; }
     });
 
-    // --- GUARD DOWNLOADS & ACTIONS ---
     function runPending() { const p = pending; pending = null; if (p) p(); }
     function guard(fn) {
       if (hasAccess()) return fn();
@@ -1909,13 +2696,7 @@
     window.guard = guard;
 
     const origDownload = window.triggerReliableDownload;
-    const origOpen = window.openCardInNewTab;
-    const origCopy = window.copyCardToClipboard;
-
     window.triggerReliableDownload = (blob, name) => guard(() => origDownload(blob, name));
-    window.openCardInNewTab = (side) => guard(() => origOpen(side));
-    window.copyCardToClipboard = (side) => guard(() => origCopy(side));
   </script>
-
 </body>
 </html>
