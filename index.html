@@ -30,13 +30,40 @@
   </script>
   <style>
     .crop-canvas {
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
     .crop-canvas.is-dragging {
       touch-action: none;
     }
+    .card-slot-container {
+      height: 360px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; overflow: hidden; cursor: crosshair;
+    }
+    .crop-canvas { max-height: 310px; max-width: 100%; object-fit: contain; }
+    /* CSC Scanner Pro only: keep the editor's two-column workstation layout on phones too. */
+    #scannerModeWrapper .scanner-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #scannerModeWrapper .card-slot-container { position: relative; min-width: 0; }
+    #scannerModeWrapper .scanner-photo-remove { position:absolute; top:7px; right:7px; z-index:20; width:30px; height:30px; border-radius:9999px; display:none; align-items:center; justify-content:center; background:#dc2626; color:#fff; font-size:20px; line-height:1; font-weight:800; box-shadow:0 2px 8px #0004; }
+    #scannerModeWrapper .card-slot-container.has-photo .scanner-photo-remove { display:flex; }
+    #scannerModeWrapper .scanner-photo-remove:active { transform:scale(.94); }
+    #scannerModeWrapper .crop-canvas { touch-action: none; }
+    @media (max-width: 640px) {
+      #scannerModeWrapper .card-slot-container { height:300px; padding:8px !important; }
+      #scannerModeWrapper .scanner-two-col { grid-template-columns: minmax(0,1fr) !important; gap:12px !important; }
+      #scannerModeWrapper .scanner-two-col .text-\[11px\] { font-size:10px; }
+    }
+    #scannerModeWrapper .scanner-side-brightness { background:#f5f3ff; border:1px solid #ddd6fe; border-radius:9px; padding:5px 8px; }
+    #scannerModeWrapper .scanner-side-brightness .text-xs { font-size:11px; line-height:1.15; margin-bottom:0 !important; }
+    #scannerModeWrapper .scanner-side-brightness input { width:100%; height:13px; margin:1px 0 0; accent-color:#7c3aed; }
+    @media print {
+      body.scanner-printing > *:not(#scannerPrintStage) { display:none !important; }
+      body.scanner-printing #scannerPrintStage { display:block !important; position:fixed; inset:0; width:210mm; height:297mm; margin:0; padding:0; background:#fff; }
+      body.scanner-printing #scannerPrintStage img { display:block; width:210mm; height:297mm; object-fit:contain; }
+      @page { size:A4 portrait; margin:0; }
+    }
+    #scannerPrintStage { display:none; }
   </style>
 </head>
 <body id="appBody" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col transition-all duration-300">
@@ -539,7 +566,7 @@
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Select 1 Photo (Single-Sided) or 2 Photos (Front &amp; Back)</h2>
           </div>
           <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto">
-            1 Photo = Top • 2 Photos = Top &amp; Bottom
+            Tap inside photo to re-center PVC box
           </span>
         </div>
 
@@ -547,7 +574,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-violet-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
           </svg>
-          <span id="scannerAutoDetectLabel">Auto-Detect Mode Active (Tap to Re-Detect Corners)</span>
+          <span id="scannerAutoDetectLabel">OpenCV Auto-Crop Ready (Tap to Re-Detect Corners)</span>
         </button>
 
         <div class="relative flex flex-col items-center justify-center w-full min-h-36 border-2 border-dashed border-violet-400 hover:border-violet-600 bg-violet-50/40 hover:bg-violet-50/75 rounded-2xl cursor-pointer transition-all p-5 text-center group">
@@ -561,11 +588,20 @@
             Tap here to upload <span class="text-violet-600 underline">1 Photo</span> or <span class="text-emerald-700 underline">2 Photos</span> from Gallery / Camera
           </p>
           <p class="text-xs text-slate-500 mt-1 pointer-events-none">
-            Precision Auto-Crop for Aadhaar, PAN, Voter ID, PVC Cards, and Full-Page Documents
+            Aadhaar, PAN, Voter ID, Ayushman, DL, RC &amp; Full-Page Documents
           </p>
           <span class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold pointer-events-none shadow-sm">
             Choose Photo(s)
           </span>
+        </div>
+
+        <!-- Loader -->
+        <div id="scannerAnalyzingBar" class="hidden rounded-xl bg-violet-900 text-white px-4 py-3 flex items-center justify-center gap-3 text-xs sm:text-sm font-bold shadow-md">
+          <svg class="animate-spin h-5 w-5 text-violet-300 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="scannerAnalyzingText">Fast Preview &amp; OpenCV Edge Analysis...</span>
         </div>
       </section>
 
@@ -584,49 +620,95 @@
               <button type="button" id="scannerAutoOrientBtn" onclick="enableScannerAutoStraighten(scannerActiveSide)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-all shadow-sm">
                 Auto-Straighten: ON
               </button>
-              <button type="button" onclick="rotateScannerSide(scannerActiveSide, -90)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↺ Left</button>
-              <button type="button" onclick="rotateScannerSide(scannerActiveSide, 90)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↻ Right</button>
-              <button type="button" onclick="rotateScannerSide(scannerActiveSide, 180)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">180°</button>
               <button type="button" onclick="detectScannerSide(scannerActiveSide, true)" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer shadow-sm">Re-Crop</button>
               <button type="button" id="scannerSwapBtn" onclick="swapScannerFrontBack()" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">⇄ Swap</button>
-              <button type="button" id="scannerRemoveBackBtn" onclick="removeScannerBackSide()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">✕ Remove Back</button>
             </div>
           </div>
 
           <!-- Parallel External Labels -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="scanner-two-col grid grid-cols-2 gap-4">
             <div onclick="selectScannerActiveSide('front')" class="flex items-center justify-between px-1 cursor-pointer">
-              <span id="scannerFrontLabelBadge" class="text-xs font-extrabold text-violet-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-violet-600"></span>1. Front Side (Selected)
+              <span id="scannerFrontLabelBadge" class="text-xs font-extrabold text-slate-950 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-black"></span>1. Front Side (Selected)
               </span>
-              <span id="scannerFrontDocTag" class="text-[11px] font-semibold text-slate-500">Auto-Detected</span>
+              <span id="scannerFrontDocTag" class="text-[11px] font-semibold text-slate-600">Auto-Detected</span>
             </div>
             <div onclick="selectScannerActiveSide('back')" class="flex items-center justify-between px-1 cursor-pointer">
               <span id="scannerBackLabelBadge" class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span>2. Back Side (Blank)
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>2. Back Side (Blank)
               </span>
               <span id="scannerBackDocTag" class="text-[11px] font-semibold text-slate-400">Optional</span>
             </div>
           </div>
 
-          <!-- Larger Parallel Frames with Clean Outer-Frame-to-Photo Gap -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-            <div id="scannerFrontSlotBox" onclick="selectScannerActiveSide('front')" class="min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-violet-600 bg-slate-100/90 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center">
-              <canvas id="scannerFrontCropCanvas" class="crop-canvas w-full h-auto rounded-xl block"></canvas>
+          <!-- Parallel Frames with Fixed Height & Bottom Rotate Bar -->
+          <div class="scanner-two-col grid grid-cols-2 gap-5 items-stretch">
+            <!-- Front Slot Box -->
+            <div class="flex flex-col gap-2">
+              <div id="scannerFrontSlotBox" onclick="selectScannerActiveSide('front')" class="card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-black bg-slate-200/85 transition-all shadow-md">
+                <canvas id="scannerFrontCropCanvas" class="crop-canvas rounded-lg shadow-sm"></canvas>
+                <button type="button" id="scannerRemoveFrontPhotoBtn" class="scanner-photo-remove" aria-label="Remove front photo" title="Remove front photo" onclick="event.stopPropagation(); removeScannerPhotoSide('front')">×</button>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-200">
+                <span class="text-[11px] font-bold text-slate-600 mr-1">Rotate Front:</span>
+                <button type="button" onclick="rotateScannerSide('front', -90)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↺ Left</button>
+                <button type="button" onclick="rotateScannerSide('front', 90)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↻ Right</button>
+                <button type="button" onclick="rotateScannerSide('front', 180)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">180°</button>
+              </div>
+              <div class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1">
+                  <label for="scannerFrontBrightness">Front Brightness</label>
+                  <span id="scannerFrontBrightnessVal" class="font-mono font-bold">112%</span>
+                </div>
+                <input id="scannerFrontBrightness" type="range" min="60" max="175" step="1" value="112" oninput="onScannerSideBrightnessChange('front', this.value)" />
+              </div>
+              <div class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1"><label for="scannerFrontContrast">Front Contrast</label><span id="scannerFrontContrastVal" class="font-mono font-bold">122%</span></div>
+                <input id="scannerFrontContrast" type="range" min="70" max="185" step="1" value="122" oninput="onScannerSideAdjustmentChange('front','contrast',this.value)" />
+              </div>
+              <div class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1"><label for="scannerFrontDarkness">Front Text Darkness</label><span id="scannerFrontDarknessVal" class="font-mono font-bold">25%</span></div>
+                <input id="scannerFrontDarkness" type="range" min="0" max="85" step="1" value="25" oninput="onScannerSideAdjustmentChange('front','darkness',this.value)" />
+              </div>
             </div>
 
-            <div id="scannerBackSlotBox" onclick="selectScannerActiveSide('back')" class="min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-dashed border-slate-300 bg-slate-50 overflow-hidden transition-all flex items-center justify-center relative">
-              <canvas id="scannerBackCropCanvas" class="hidden crop-canvas w-full h-auto rounded-xl"></canvas>
-              <label id="scannerBackBlankPlaceholder" class="w-full h-full min-h-[240px] sm:min-h-[300px] flex flex-col items-center justify-center text-center p-4 cursor-pointer hover:bg-emerald-50/50 rounded-xl transition-colors group">
-                <input id="scannerSingleBackAddInput" type="file" accept="image/*" class="hidden" />
-                <div class="w-9 h-9 rounded-full bg-slate-200 group-hover:bg-emerald-100 text-slate-500 group-hover:text-emerald-700 flex items-center justify-center mb-1.5 transition-colors">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                  </svg>
+            <!-- Back Slot Box -->
+            <div class="flex flex-col gap-2">
+              <div id="scannerBackSlotBox" onclick="selectScannerActiveSide('back')" class="card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-dashed border-slate-400 bg-slate-100/75 transition-all relative">
+                <canvas id="scannerBackCropCanvas" class="hidden crop-canvas rounded-lg shadow-sm"></canvas>
+                <button type="button" id="scannerRemoveBackPhotoBtn" class="scanner-photo-remove" aria-label="Remove back photo" title="Remove back photo" onclick="event.stopPropagation(); removeScannerPhotoSide('back')">×</button>
+                <label id="scannerBackBlankPlaceholder" class="w-full h-full flex flex-col items-center justify-center text-center p-4 cursor-pointer hover:bg-slate-200/50 rounded-xl transition-colors group">
+                  <input id="scannerSingleBackAddInput" type="file" accept="image/*" class="hidden" />
+                  <div class="w-10 h-10 rounded-full bg-slate-200 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center mb-2 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700 group-hover:text-slate-950">Blank (Back Side)</span>
+                  <span class="text-[10px] text-slate-500 mt-0.5">Tap to add Back photo</span>
+                </label>
+              </div>
+              <div id="scannerBackRotateBar" class="hidden flex items-center justify-center gap-1.5 bg-slate-100 p-2 rounded-xl border border-slate-200">
+                <span class="text-[11px] font-bold text-slate-600 mr-1">Rotate Back:</span>
+                <button type="button" onclick="rotateScannerSide('back', -90)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↺ Left</button>
+                <button type="button" onclick="rotateScannerSide('back', 90)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">↻ Right</button>
+                <button type="button" onclick="rotateScannerSide('back', 180)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-violet-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">180°</button>
+              </div>
+              <div id="scannerBackBrightnessWrap" class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1">
+                  <label for="scannerBackBrightness">Back Brightness</label>
+                  <span id="scannerBackBrightnessVal" class="font-mono font-bold">112%</span>
                 </div>
-                <span class="text-xs font-bold text-slate-600 group-hover:text-emerald-800">Blank (Back Side)</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">Tap to add Back photo</span>
-              </label>
+                <input id="scannerBackBrightness" type="range" min="60" max="175" step="1" value="112" oninput="onScannerSideBrightnessChange('back', this.value)" />
+              </div>
+              <div class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1"><label for="scannerBackContrast">Back Contrast</label><span id="scannerBackContrastVal" class="font-mono font-bold">122%</span></div>
+                <input id="scannerBackContrast" type="range" min="70" max="185" step="1" value="122" oninput="onScannerSideAdjustmentChange('back','contrast',this.value)" />
+              </div>
+              <div class="scanner-side-brightness">
+                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 mb-1"><label for="scannerBackDarkness">Back Text Darkness</label><span id="scannerBackDarknessVal" class="font-mono font-bold">25%</span></div>
+                <input id="scannerBackDarkness" type="range" min="0" max="85" step="1" value="25" oninput="onScannerSideAdjustmentChange('back','darkness',this.value)" />
+              </div>
             </div>
           </div>
 
@@ -644,43 +726,7 @@
               <button type="button" onclick="setScannerPreset('sharp')" data-mode="sharp" class="sc-fmode-btn py-1.5 px-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Sharp Text</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <div class="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>Brightness</span>
-                  <span id="scBrightVal" class="font-mono font-bold text-violet-700">112%</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="nudgeScannerSlider('Bright', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
-                  <input id="scBrightSlider" type="range" min="60" max="175" step="1" value="112" class="flex-1 accent-violet-600 cursor-pointer" oninput="onScannerSliderChange()" />
-                  <button type="button" onclick="nudgeScannerSlider('Bright', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
-                </div>
-              </div>
 
-              <div>
-                <div class="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>Contrast</span>
-                  <span id="scContrastVal" class="font-mono font-bold text-violet-700">122%</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="nudgeScannerSlider('Contrast', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
-                  <input id="scContrastSlider" type="range" min="70" max="185" step="1" value="122" class="flex-1 accent-violet-600 cursor-pointer" oninput="onScannerSliderChange()" />
-                  <button type="button" onclick="nudgeScannerSlider('Contrast', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between font-semibold text-slate-900 mb-1">
-                  <span>Text Darkness</span>
-                  <span id="scDarkVal" class="font-mono font-bold text-slate-900">25%</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="nudgeScannerSlider('Dark', -2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">−</button>
-                  <input id="scDarkSlider" type="range" min="0" max="85" step="1" value="25" class="flex-1 accent-slate-900 cursor-pointer" oninput="onScannerSliderChange()" />
-                  <button type="button" onclick="nudgeScannerSlider('Dark', 2)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold cursor-pointer">+</button>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -731,7 +777,7 @@
 
           <div class="bg-slate-100 rounded-2xl p-3 sm:p-5 border border-slate-200 flex justify-center">
             <div class="relative bg-white shadow-xl border border-slate-300 p-1 rounded">
-              <button type="button" id="scPrintA4Btn" onclick="guard(printScannerA4Sheet)" title="Direct Print A4 Page" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-violet-700 text-white text-xs font-extrabold shadow-md border border-white/25 transition-colors cursor-pointer">
+              <button type="button" id="scPrintA4Btn" onclick="printScannerA4Sheet()" title="Direct Print A4 Page" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-violet-700 text-white text-xs font-extrabold shadow-md border border-white/25 transition-colors cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
@@ -779,10 +825,10 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <button type="button" id="scDownloadPdfBtn" onclick="guard(downloadScannerA4Pdf)" class="w-full py-3.5 px-5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+              <button type="button" id="scDownloadPdfBtn" onclick="downloadScannerA4Pdf()" class="w-full py-3.5 px-5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
                 <span id="scPdfBtnLabel">Download A4 PDF (HD Auto)</span>
               </button>
-              <button type="button" id="scDownloadJpgBtn" onclick="guard(downloadScannerA4Jpg)" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+              <button type="button" id="scDownloadJpgBtn" onclick="downloadScannerA4Jpg()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
                 <span id="scJpgBtnLabel">Download A4 JPG (HD Auto)</span>
               </button>
             </div>
@@ -791,7 +837,7 @@
       </div>
     </div>
 
-    <!-- Password Unlock Modal -->
+      <!-- Password Unlock Modal -->
     <div id="passwordModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 space-y-4 shadow-xl">
         <h3 class="text-base font-bold text-slate-900">PDF is Password Protected</h3>
@@ -1639,10 +1685,27 @@
     }));
 
     // =========================================================
-    // CSC SMART DOC SCANNER PRO (ENHANCED AUTO-CROP, SMOOTH LINE,
-    // TOUCH-SCROLL FRIENDLY & DIRECT A4 PRINT BUTTON)
-    // =========================================================
-    let scannerActiveSide = 'front';
+    let cvReady = false;
+    function onOpenCvReady() {
+      if (window.cv && window.cv.Mat) {
+        cvReady = true;
+        const badge = document.getElementById('cvEngineBadge');
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>OpenCV Vision Engine Active';
+        }
+      } else if (window.cv) {
+        window.cv['onRuntimeInitialized'] = () => {
+          cvReady = true;
+          const badge = document.getElementById('cvEngineBadge');
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800';
+            badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>OpenCV Vision Engine Active';
+          }
+        };
+      }
+    }
+let scannerActiveSide = 'front';
     let scannerSyncBothScale = true;
     let scannerA4ScaleRafPending = false;
     let scannerA4HitBoxes = { front: null, back: null };
@@ -1658,31 +1721,76 @@
 
     const scannerSides = {
       front: {
-        img: null, detectedType: 'rc',
+        img: null, previewImg: null, detectedType: 'rc',
         canvas: document.getElementById('scannerFrontCropCanvas'),
-        pts: [ {x:0.04, y:0.06}, {x:0.96, y:0.06}, {x:0.96, y:0.94}, {x:0.04, y:0.94} ],
-        autoStraighten: true, scannerMode: 'magic',
+        pts: [ {x:0.04, y:0.04}, {x:0.96, y:0.04}, {x:0.96, y:0.96}, {x:0.04, y:0.96} ],
+        autoStraighten: true, autoDetectSuccess: false, scannerMode: 'magic',
         brightness: 112, contrast: 122, darkness: 25, a4Scale: 1.0,
         activeHandle: -1, dragStart: null, ptsStart: null,
-        color: '#7c3aed', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
+        color: '#0284c7', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
       },
       back: {
-        img: null, detectedType: 'rc',
+        img: null, previewImg: null, detectedType: 'rc',
         canvas: document.getElementById('scannerBackCropCanvas'),
-        pts: [ {x:0.04, y:0.06}, {x:0.96, y:0.06}, {x:0.96, y:0.94}, {x:0.04, y:0.94} ],
-        autoStraighten: true, scannerMode: 'magic',
+        pts: [ {x:0.04, y:0.04}, {x:0.96, y:0.04}, {x:0.96, y:0.96}, {x:0.04, y:0.96} ],
+        autoStraighten: true, autoDetectSuccess: false, scannerMode: 'magic',
         brightness: 112, contrast: 122, darkness: 25, a4Scale: 1.0,
         activeHandle: -1, dragStart: null, ptsStart: null,
-        color: '#059669', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
+        color: '#0284c7', previewBaseCanvas: null, warpedRawCanvas: null, rafPending: false
       }
     };
 
-    function loadImageFromFile(file) {
+    function loadDualResImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
-          img.onload = () => resolve(img);
+          img.onload = () => {
+            let workImg = img;
+            if (img.height > img.width * 1.08) {
+              const W = 240, H = Math.round((img.height / img.width) * W);
+              const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+              const tctx = tmp.getContext('2d'); tctx.drawImage(img, 0, 0, W, H);
+              const d = tctx.getImageData(0, 0, W, H).data;
+              let leftWeight = 0, rightWeight = 0;
+              for (let y = Math.floor(H * 0.15); y < Math.floor(H * 0.85); y += 2) {
+                for (let x = Math.floor(W * 0.15); x < Math.floor(W * 0.85); x += 2) {
+                  const i = (y * W + x) * 4;
+                  const r = d[i], g = d[i+1], b = d[i+2];
+                  const luma = 0.299*r + 0.587*g + 0.114*b;
+                  const sat = Math.max(r,g,b) - Math.min(r,g,b);
+                  if (sat > 35 || luma < 110) {
+                    if (x < W * 0.5) leftWeight++; else rightWeight++;
+                  }
+                }
+              }
+              const angle = (rightWeight > leftWeight * 1.15) ? -Math.PI / 2 : Math.PI / 2;
+              const rot = document.createElement('canvas');
+              rot.width = img.height; rot.height = img.width;
+              const rctx = rot.getContext('2d');
+              rctx.translate(rot.width / 2, rot.height / 2);
+              rctx.rotate(angle);
+              rctx.drawImage(img, -img.width / 2, -img.height / 2);
+
+              const hImg = new Image();
+              hImg.onload = () => finalizeRes(hImg);
+              hImg.src = rot.toDataURL('image/jpeg', 0.98);
+            } else {
+              finalizeRes(workImg);
+            }
+
+            function finalizeRes(hdImg) {
+              const pW = Math.min(600, hdImg.width);
+              const pH = Math.round((hdImg.height / hdImg.width) * pW);
+              const pCanvas = document.createElement('canvas');
+              pCanvas.width = pW; pCanvas.height = pH;
+              pCanvas.getContext('2d').drawImage(hdImg, 0, 0, pW, pH);
+
+              const prevImg = new Image();
+              prevImg.onload = () => resolve({ hd: hdImg, preview: prevImg });
+              prevImg.src = pCanvas.toDataURL('image/jpeg', 0.90);
+            }
+          };
           img.onerror = reject;
           img.src = ev.target.result;
         };
@@ -1703,37 +1811,40 @@
       const heading  = document.getElementById('scannerSliderHeading');
 
       if (sideKey === 'front') {
-        frontBox.className = 'min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-violet-600 bg-slate-100/90 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center';
-        frontLbl.className = 'text-xs font-extrabold text-violet-700 flex items-center gap-1.5';
-        frontLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-violet-600"></span>1. Front Side (Selected)';
+        frontBox.className = 'card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-black bg-slate-200/95 shadow-md transition-all cursor-crosshair';
+        frontLbl.className = 'text-xs font-extrabold text-slate-950 flex items-center gap-1.5';
+        frontLbl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-black"></span>1. Front Side (Selected)';
 
         if (scannerSides.back.img) {
-          backBox.className = 'min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-slate-300 hover:border-emerald-400 bg-slate-100/70 overflow-hidden transition-all cursor-pointer flex items-center justify-center';
-          backLbl.className = 'text-xs font-bold text-slate-500 flex items-center gap-1.5';
-          backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>2. Back Side (Tap to Select)';
+          backBox.className = 'card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-black/75 hover:border-black bg-slate-100/80 transition-all cursor-crosshair';
+          backLbl.className = 'text-xs font-bold text-slate-600 flex items-center gap-1.5';
+          backLbl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>2. Back Side (Tap to Select)';
         } else {
-          backBox.className = 'min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-dashed border-slate-300 bg-slate-50 overflow-hidden transition-all flex items-center justify-center relative';
+          backBox.className = 'card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-dashed border-slate-400 bg-slate-100/75 transition-all relative';
           backLbl.className = 'text-xs font-bold text-slate-400 flex items-center gap-1.5';
-          backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-300"></span>2. Back Side (Blank)';
+          backLbl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>2. Back Side (Blank)';
         }
 
         pill.textContent = 'Selected: Front Side';
-        pill.className = 'px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[11px] font-bold';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold';
         heading.textContent = 'Image Enhancements — Front Side';
       } else {
-        backBox.className = 'min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-emerald-600 bg-slate-100/90 overflow-hidden transition-all cursor-pointer shadow-md flex items-center justify-center';
-        backLbl.className = 'text-xs font-extrabold text-emerald-700 flex items-center gap-1.5';
-        backLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600"></span>2. Back Side (Selected)';
+        backBox.className = 'card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-black bg-slate-200/95 shadow-md transition-all cursor-crosshair';
+        backLbl.className = 'text-xs font-extrabold text-slate-950 flex items-center gap-1.5';
+        backLbl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-black"></span>2. Back Side (Selected)';
 
-        frontBox.className = 'min-h-[270px] sm:min-h-[340px] p-2.5 sm:p-3 rounded-2xl border-[3px] border-slate-300 hover:border-violet-400 bg-slate-100/70 overflow-hidden transition-all cursor-pointer flex items-center justify-center';
-        frontLbl.className = 'text-xs font-bold text-slate-500 flex items-center gap-1.5';
-        frontLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>1. Front Side (Tap to Select)';
+        frontBox.className = 'card-slot-container p-4 sm:p-5 rounded-2xl border-[3px] border-black/75 hover:border-black bg-slate-100/80 transition-all cursor-crosshair';
+        frontLbl.className = 'text-xs font-bold text-slate-600 flex items-center gap-1.5';
+        frontLbl.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>1. Front Side (Tap to Select)';
 
         pill.textContent = 'Selected: Back Side';
-        pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold';
+        pill.className = 'px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold';
         heading.textContent = 'Image Enhancements — Back Side';
       }
 
+      // Re-apply photo state after className updates so the per-photo remove (×) stays visible.
+      frontBox.classList.toggle('has-photo', Boolean(scannerSides.front.img));
+      backBox.classList.toggle('has-photo', Boolean(scannerSides.back.img));
       updateScannerStraightenBadge(scannerActiveSide);
       syncScannerSlidersUI();
       syncScannerA4ScaleUI();
@@ -1763,17 +1874,19 @@
 
     function syncScannerSlidersUI() {
       const s = scannerSides[scannerActiveSide];
-      document.getElementById('scBrightSlider').value = s.brightness;
-      document.getElementById('scContrastSlider').value = s.contrast;
-      document.getElementById('scDarkSlider').value = s.darkness;
-      document.getElementById('scBrightVal').textContent = s.brightness + '%';
-      document.getElementById('scContrastVal').textContent = s.contrast + '%';
-      document.getElementById('scDarkVal').textContent = s.darkness + '%';
+      document.getElementById('scannerFrontBrightness').value = scannerSides.front.brightness;
+      document.getElementById('scannerBackBrightness').value = scannerSides.back.brightness;
+      document.getElementById('scannerFrontBrightnessVal').textContent = scannerSides.front.brightness + '%';
+      document.getElementById('scannerBackBrightnessVal').textContent = scannerSides.back.brightness + '%';
+      ['front','back'].forEach(side => {
+        const sideState = scannerSides[side];
+        document.getElementById(side === 'front' ? 'scannerFrontContrast' : 'scannerBackContrast').value = sideState.contrast;
+        document.getElementById(side === 'front' ? 'scannerFrontDarkness' : 'scannerBackDarkness').value = sideState.darkness;
+        document.getElementById(side === 'front' ? 'scannerFrontContrastVal' : 'scannerBackContrastVal').textContent = sideState.contrast + '%';
+        document.getElementById(side === 'front' ? 'scannerFrontDarknessVal' : 'scannerBackDarknessVal').textContent = sideState.darkness + '%';
+      });
 
-      const activeBtnClass = scannerActiveSide === 'front'
-        ? 'border-2 border-violet-600 bg-violet-50 text-violet-800 font-extrabold'
-        : 'border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold';
-
+      const activeBtnClass = 'border-2 border-violet-600 bg-violet-50 text-violet-800 font-extrabold';
       document.querySelectorAll('.sc-fmode-btn').forEach(btn => {
         btn.className = btn.dataset.mode === s.scannerMode
           ? `sc-fmode-btn py-1.5 px-2 rounded-lg ${activeBtnClass} text-xs cursor-pointer`
@@ -1781,28 +1894,34 @@
       });
     }
 
-    function onScannerSliderChange() {
-      const s = scannerSides[scannerActiveSide];
-      s.brightness = parseInt(document.getElementById('scBrightSlider').value, 10);
-      s.contrast   = parseInt(document.getElementById('scContrastSlider').value, 10);
-      s.darkness   = parseInt(document.getElementById('scDarkSlider').value, 10);
-      document.getElementById('scBrightVal').textContent = s.brightness + '%';
-      document.getElementById('scContrastVal').textContent = s.contrast + '%';
-      document.getElementById('scDarkVal').textContent = s.darkness + '%';
-
+    function onScannerSideBrightnessChange(sideKey, value) {
+      const s = scannerSides[sideKey];
+      s.brightness = parseInt(value, 10);
+      document.getElementById(sideKey === 'front' ? 'scannerFrontBrightnessVal' : 'scannerBackBrightnessVal').textContent = s.brightness + '%';
+      if (scannerActiveSide === sideKey) {
+          }
       if (s.rafPending) return;
       s.rafPending = true;
       requestAnimationFrame(() => {
         s.rafPending = false;
-        drawScannerEditorCanvas(scannerActiveSide);
+        drawScannerEditorCanvas(sideKey);
         renderScannerA4Sheet();
       });
     }
 
-    function nudgeScannerSlider(field, delta) {
-      const slider = document.getElementById(`sc${field}Slider`);
-      slider.value = Math.max(parseInt(slider.min, 10), Math.min(parseInt(slider.max, 10), parseInt(slider.value, 10) + delta));
-      onScannerSliderChange();
+    function onScannerSideAdjustmentChange(sideKey, field, value) {
+      const s = scannerSides[sideKey];
+      s[field] = parseInt(value, 10);
+      const prefix = sideKey === 'front' ? 'scannerFront' : 'scannerBack';
+      const suffix = field === 'contrast' ? 'Contrast' : 'Darkness';
+      document.getElementById(prefix + suffix + 'Val').textContent = s[field] + '%';
+      if (s.rafPending) return;
+      s.rafPending = true;
+      requestAnimationFrame(() => {
+        s.rafPending = false;
+        drawScannerEditorCanvas(sideKey);
+        renderScannerA4Sheet();
+      });
     }
 
     function setScannerPreset(mode) {
@@ -1927,8 +2046,8 @@
 
     function classifyScannerCardType(data, W, H) {
       let panBlue = 0, aadhaarSaffron = 0, aadhaarGreen = 0, aadhaarRed = 0, voterPeach = 0, whitePaper = 0, darkText = 0, sampled = 0;
-      for (let y = Math.floor(H * 0.02); y < Math.floor(H * 0.96); y += 2) {
-        for (let x = Math.floor(W * 0.06); x < Math.floor(W * 0.94); x += 2) {
+      for (let y = Math.floor(H * 0.05); y < Math.floor(H * 0.95); y += 2) {
+        for (let x = Math.floor(W * 0.08); x < Math.floor(W * 0.92); x += 2) {
           sampled++;
           const i = (y * W + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -1944,68 +2063,85 @@
           if (luma < 85) darkText++;
         }
       }
-      if (panBlue > sampled * 0.16) return 'pan';
-      if ((aadhaarSaffron + aadhaarGreen >= 12) || (aadhaarRed >= 10 && whitePaper > sampled * 0.28)) return 'aadhaar';
-      if (voterPeach > sampled * 0.20 && darkText > sampled * 0.04) return 'voter';
+      if (panBlue > sampled * 0.14) return 'pan';
+      if ((aadhaarSaffron + aadhaarGreen >= 10) || (aadhaarRed >= 8 && whitePaper > sampled * 0.25)) return 'aadhaar';
+      if (voterPeach > sampled * 0.18 && darkText > sampled * 0.03) return 'voter';
       if (H > W * 1.25 && whitePaper > sampled * 0.42) return 'ration';
       return 'rc';
     }
 
-    function findScannerLandmarkBox(data, gray, sobel, W, H, activeDoc) {
-      const getRGB = (x, y) => {
-        const i = (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4;
-        return [data[i], data[i + 1], data[i + 2]];
-      };
-      const colorDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-      const bgSamples = [getRGB(Math.floor(W * 0.50), Math.floor(H * 0.18)), getRGB(Math.floor(W * 0.35), Math.floor(H * 0.78)), getRGB(Math.floor(W * 0.62), Math.floor(H * 0.78))];
-      bgSamples.sort((a, b) => (b[0] + b[1] + b[2]) - (a[0] + a[1] + a[2]));
-      const cardBg = bgSamples[0];
+    function detectCornersWithOpenCV(previewCanvas) {
+      if (!cvReady || !window.cv) return null;
+      const W = previewCanvas.width, H = previewCanvas.height;
+      let src = null, gray = null, blurred = null, edges = null, kernel = null, contours = null, hierarchy = null;
+      try {
+        src = cv.imread(previewCanvas);
+        gray = new cv.Mat(); blurred = new cv.Mat(); edges = new cv.Mat();
+        cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY, 0);
+        cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
+        cv.Canny(blurred, edges, 40, 130, 3, false);
+        kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5));
+        cv.morphologyEx(edges, edges, cv.MORPH_CLOSE, kernel);
 
-      const feat = new Uint8Array(W * H);
-      for (let y = 1; y < H - 1; y++) {
-        for (let x = 1; x < W - 1; x++) {
-          const c = getRGB(x, y), luma = gray[y * W + x], diff = colorDist(c, cardBg), edge = sobel[y * W + x];
-          let isLandmark = false;
-          if (activeDoc === 'pan') isLandmark = (c[2] > c[0] + 10 && c[2] > 105) || (luma < 175) || (diff > 32) || (edge > 55);
-          else if (activeDoc === 'voter') isLandmark = (c[0] > 185 && c[1] > 155 && c[2] > 115 && c[0] > c[2] + 14) || (luma < 175) || (diff > 28) || (edge > 55);
-          else if (activeDoc === 'aadhaar') isLandmark = (diff > 22) || (luma < 192) || (edge > 44) || (c[0] > 175 && c[1] > 90 && c[2] < 120) || (c[1] > c[0] + 14 && c[1] > 110);
-          else isLandmark = (diff > 26) || (luma < 185) || (edge > 52);
-          if (isLandmark) feat[y * W + x] = 1;
+        contours = new cv.MatVector(); hierarchy = new cv.Mat();
+        cv.findContours(edges, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+        let bestQuad = null, maxScore = 0;
+        const imgArea = W * H;
+
+        for (let i = 0; i < contours.size(); i++) {
+          const cnt = contours.get(i);
+          const area = cv.contourArea(cnt);
+          if (area < imgArea * 0.08 || area > imgArea * 0.96) { cnt.delete(); continue; }
+
+          const peri = cv.arcLength(cnt, true);
+          const approx = new cv.Mat();
+          cv.approxPolyDP(cnt, approx, 0.02 * peri, true);
+
+          if (approx.rows === 4 && cv.isContourConvex(approx)) {
+            const pts = [];
+            for (let j = 0; j < 4; j++) {
+              pts.push({ x: approx.data32S[j * 2] / W, y: approx.data32S[j * 2 + 1] / H });
+            }
+            const ordered = orderQuadPointsClockwise(pts);
+            const cx = (ordered[0].x + ordered[1].x + ordered[2].x + ordered[3].x) / 4;
+            const cy = (ordered[0].y + ordered[1].y + ordered[2].y + ordered[3].y) / 4;
+            const score = (area / imgArea) * Math.max(0.4, 1.3 - Math.hypot(cx - 0.5, cy - 0.5));
+            if (score > maxScore) { maxScore = score; bestQuad = ordered; }
+          } else {
+            const rect = cv.minAreaRect(cnt);
+            const rectArea = rect.size.width * rect.size.height;
+            if (rectArea > imgArea * 0.12 && rectArea < imgArea * 0.95 && (area / rectArea) > 0.70) {
+              const vertices = cv.RotatedRect.points(rect);
+              const pts = vertices.map(v => ({
+                x: Math.max(0.005, Math.min(0.995, v.x / W)),
+                y: Math.max(0.005, Math.min(0.995, v.y / H))
+              }));
+              const ordered = orderQuadPointsClockwise(pts);
+              const cx = (ordered[0].x + ordered[1].x + ordered[2].x + ordered[3].x) / 4;
+              const cy = (ordered[0].y + ordered[1].y + ordered[2].y + ordered[3].y) / 4;
+              const score = (rectArea / imgArea) * 0.9 * Math.max(0.4, 1.3 - Math.hypot(cx - 0.5, cy - 0.5));
+              if (score > maxScore) { maxScore = score; bestQuad = ordered; }
+            }
+          }
+          approx.delete(); cnt.delete();
         }
+        return bestQuad;
+      } catch (err) {
+        console.warn('OpenCV error:', err);
+        return null;
+      } finally {
+        if (src) src.delete(); if (gray) gray.delete(); if (blurred) blurred.delete();
+        if (edges) edges.delete(); if (kernel) kernel.delete(); if (contours) contours.delete(); if (hierarchy) hierarchy.delete();
       }
-
-      const rowCounts = new Int32Array(H), colCounts = new Int32Array(W);
-      for (let y = 1; y < H - 1; y++) {
-        let rc = 0;
-        for (let x = 1; x < W - 1; x++) { if (feat[y * W + x]) { rc++; colCounts[x]++; } }
-        rowCounts[y] = rc;
-      }
-
-      const minRowHits = Math.max(3, Math.round(W * (activeDoc === 'aadhaar' ? 0.012 : 0.015)));
-      const minColHits = Math.max(4, Math.round(H * 0.015));
-      let topY = 0, botY = H - 1, leftX = 0, rightX = W - 1;
-      for (let y = 1; y < H - 1; y++) { if (rowCounts[y] >= minRowHits) { topY = y; break; } }
-      for (let y = H - 2; y > topY; y--) { if (rowCounts[y] >= minRowHits) { botY = y; break; } }
-      for (let x = 1; x < W - 1; x++) { if (colCounts[x] >= minColHits) { leftX = x; break; } }
-      for (let x = W - 2; x > leftX; x--) { if (colCounts[x] >= minColHits) { rightX = x; break; } }
-
-      if (rightX <= leftX + 30 || botY <= topY + 25) return [{x:0.008,y:0.008},{x:0.992,y:0.008},{x:0.992,y:0.992},{x:0.008,y:0.992}];
-      const padX = Math.max(2, Math.round(W * 0.010));
-      const padY = Math.max(3, Math.round(H * (activeDoc === 'aadhaar' ? 0.016 : 0.010)));
-      return [
-        { x: Math.max(0.002, (leftX - padX) / W), y: Math.max(0.002, (topY - padY) / H) },
-        { x: Math.min(0.998, (rightX + padX) / W), y: Math.max(0.002, (topY - padY) / H) },
-        { x: Math.min(0.998, (rightX + padX) / W), y: Math.min(0.998, (botY + padY) / H) },
-        { x: Math.max(0.002, (leftX - padX) / W), y: Math.min(0.998, (botY + padY) / H) }
-      ];
     }
 
     function detectScannerSide(sideKey, notifyUser = false) {
       const s = scannerSides[sideKey];
-      if (!s.img) return;
-      const W = 360, H = Math.max(180, Math.round((s.img.height / s.img.width) * W));
+      if (!s.previewImg) return;
+      const W = s.previewImg.width, H = s.previewImg.height;
       const off = document.createElement('canvas'); off.width = W; off.height = H;
-      const ctx = off.getContext('2d'); ctx.drawImage(s.img, 0, 0, W, H);
+      const ctx = off.getContext('2d'); ctx.drawImage(s.previewImg, 0, 0, W, H);
       const data = ctx.getImageData(0, 0, W, H).data;
 
       const activeDoc = classifyScannerCardType(data, W, H);
@@ -2013,115 +2149,20 @@
       const tagEl = document.getElementById(sideKey === 'front' ? 'scannerFrontDocTag' : 'scannerBackDocTag');
       if (tagEl) tagEl.textContent = SCANNER_DOC_LABELS[activeDoc];
       if (sideKey === 'front') {
-        document.getElementById('scannerAutoDetectLabel').textContent = `Auto-Detect: ${SCANNER_DOC_LABELS[activeDoc]} Identified (Tap to Re-Detect)`;
+        document.getElementById('scannerAutoDetectLabel').textContent = `OpenCV Detector: ${SCANNER_DOC_LABELS[activeDoc]} Identified (Tap to Re-Detect)`;
       }
 
-      const getRGB = (x, y) => { const i = (Math.min(H-1,Math.max(0,y))*W + Math.min(W-1,Math.max(0,x)))*4; return [data[i],data[i+1],data[i+2]]; };
-      const colorDist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
-      const gray = new Float32Array(W * H);
-      for (let i = 0, p = 0; i < data.length; i += 4, p++) gray[p] = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
-      const sobel = new Float32Array(W * H);
-      for (let y = 1; y < H - 1; y++) {
-        for (let x = 1; x < W - 1; x++) {
-          const idx = y * W + x;
-          const gx = -gray[idx-W-1] + gray[idx-W+1] - 2*gray[idx-1] + 2*gray[idx+1] - gray[idx+W-1] + gray[idx+W+1];
-          const gy = -gray[idx-W-1] - 2*gray[idx-W] - gray[idx-W+1] + gray[idx+W-1] + 2*gray[idx+W] + gray[idx+W+1];
-          sobel[idx] = Math.hypot(gx, gy);
-        }
+      let detectedPts = detectCornersWithOpenCV(off);
+      s.autoDetectSuccess = Boolean(detectedPts);
+      if (!detectedPts) {
+        detectedPts = [{x:0.03, y:0.03}, {x:0.97, y:0.03}, {x:0.97, y:0.97}, {x:0.03, y:0.97}];
       }
 
-      const borderSamples = [];
-      let bgR = 0, bgG = 0, bgB = 0;
-      for (let x = 2; x < W - 2; x += 3) { const t = getRGB(x, 2), b = getRGB(x, H - 3); borderSamples.push(t, b); bgR += t[0]+b[0]; bgG += t[1]+b[1]; bgB += t[2]+b[2]; }
-      for (let y = 2; y < H - 2; y += 3) { const l = getRGB(2, y), r = getRGB(W - 3, y); borderSamples.push(l, r); bgR += l[0]+r[0]; bgG += l[1]+r[1]; bgB += l[2]+r[2]; }
-      const bgN = borderSamples.length || 1, bg = [bgR/bgN, bgG/bgN, bgB/bgN], bgLuma = 0.299*bg[0]+0.587*bg[1]+0.114*bg[2];
-      let borderSpread = 0;
-      for (let i = 0; i < borderSamples.length; i++) borderSpread += colorDist(borderSamples[i], bg);
-
-      if ((borderSpread / bgN) < 24 && (bgLuma > 165 || activeDoc === 'pan')) {
-        s.pts = findScannerLandmarkBox(data, gray, sobel, W, H, activeDoc);
-        rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet();
-        if (notifyUser) notify(`${SCANNER_DOC_LABELS[activeDoc]} boundary auto-cropped!`, 'success');
-        return;
-      }
-
-      let fgR = 0, fgG = 0, fgB = 0, fgN = 0;
-      for (let y = Math.floor(H*0.24); y < Math.floor(H*0.72); y += 2) {
-        for (let x = Math.floor(W*0.28); x < Math.floor(W*0.72); x += 2) { const c = getRGB(x,y); fgR+=c[0]; fgG+=c[1]; fgB+=c[2]; fgN++; }
-      }
-      const fg = [fgR/fgN, fgG/fgN, fgB/fgN], fgLuma = 0.299*fg[0]+0.587*fg[1]+0.114*fg[2];
-      const mask = new Uint8Array(W * H);
-      for (let y = 2; y < H - 2; y++) {
-        for (let x = 2; x < W - 2; x++) {
-          const c = getRGB(x, y), luma = gray[y*W+x], dBg = colorDist(c, bg), dFg = colorDist(c, fg);
-          const isSkin = (c[0]>95 && c[1]>40 && c[2]>20 && c[0]>c[1] && c[0]>c[2] && Math.abs(c[0]-c[1])>15 && luma<210);
-          const nearRim = (x<W*0.08 || x>W*0.92 || y<H*0.08 || y>H*0.92);
-          let isDoc = false;
-          if (isSkin && nearRim && fgLuma > 165) isDoc = false;
-          else if (activeDoc === 'pan') isDoc = (c[2]>c[0]+10 && c[2]>100) || (dBg>40 && dFg<115);
-          else if (activeDoc === 'aadhaar') isDoc = (luma>128 && dBg>26) || (luma>bgLuma+22 && dBg>25) || (dFg+14<dBg && dBg>24) || (c[0]>175 && c[1]>90 && c[2]<120);
-          else isDoc = (luma>135 && dBg>32) || (luma>bgLuma+26 && dBg>30) || (dFg+14<dBg && dBg>28);
-          if (isDoc) mask[y*W+x] = 1;
-        }
-      }
-
-      const closed = new Uint8Array(W * H);
-      for (let y = 3; y < H - 3; y++) {
-        for (let x = 3; x < W - 3; x++) {
-          const idx = y*W+x;
-          if (mask[idx]||mask[idx-1]||mask[idx+1]||mask[idx-W]||mask[idx+W]||mask[idx-2]||mask[idx+2]||mask[idx-2*W]||mask[idx+2*W]) closed[idx] = 1;
-        }
-      }
-
-      const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
-      let bestComp = [], bestScore = 0;
-      for (let y = 3; y < H - 3; y++) {
-        for (let x = 3; x < W - 3; x++) {
-          const start = y*W+x;
-          if (closed[start] && !visited[start]) {
-            let head = 0, tail = 0, sumX = 0, sumY = 0;
-            queue[tail++] = start; visited[start] = 1;
-            const comp = [];
-            while (head < tail) {
-              const curr = queue[head++]; comp.push(curr);
-              const cx = curr % W, cy = (curr - cx) / W; sumX += cx; sumY += cy;
-              if (cx > 2 && closed[curr-1] && !visited[curr-1]) { visited[curr-1]=1; queue[tail++]=curr-1; }
-              if (cx < W-3 && closed[curr+1] && !visited[curr+1]) { visited[curr+1]=1; queue[tail++]=curr+1; }
-              if (cy > 2 && closed[curr-W] && !visited[curr-W]) { visited[curr-W]=1; queue[tail++]=curr-W; }
-              if (cy < H-3 && closed[curr+W] && !visited[curr+W]) { visited[curr+W]=1; queue[tail++]=curr+W; }
-            }
-            if (comp.length > W*H*0.05) {
-              const distC = Math.hypot((sumX/comp.length - W*0.5)/W, (sumY/comp.length - H*0.5)/H);
-              const score = comp.length * Math.max(0.25, 1.2 - distC);
-              if (score > bestScore) { bestScore = score; bestComp = comp; }
-            }
-          }
-        }
-      }
-
-      if (bestComp.length > W*H*0.05) {
-        let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
-        let tl = {x:W*0.08,y:H*0.08}, br = {x:W*0.92,y:H*0.92}, tr = {x:W*0.92,y:H*0.08}, bl = {x:W*0.08,y:H*0.92};
-        for (let i = 0; i < bestComp.length; i++) {
-          const idx = bestComp[i], x = idx % W, y = (idx - x) / W;
-          if (x+y < minSum) { minSum = x+y; tl = {x,y}; }
-          if (x+y > maxSum) { maxSum = x+y; br = {x,y}; }
-          if (x-y > maxDiff){ maxDiff = x-y; tr = {x,y}; }
-          if (x-y < minDiff){ minDiff = x-y; bl = {x,y}; }
-        }
-        const m = activeDoc === 'ration' ? 0.004 : 0.008;
-        const topLift = activeDoc === 'aadhaar' ? 0.014 : m;
-        s.pts = [
-          { x: Math.max(0.002, tl.x/W - m), y: Math.max(0.002, tl.y/H - topLift) },
-          { x: Math.min(0.998, tr.x/W + m), y: Math.max(0.002, tr.y/H - topLift) },
-          { x: Math.min(0.998, br.x/W + m), y: Math.min(0.998, br.y/H + m) },
-          { x: Math.max(0.002, bl.x/W - m), y: Math.min(0.998, bl.y/H + m) }
-        ];
-      } else {
-        s.pts = [{x:0.05,y:0.06},{x:0.95,y:0.06},{x:0.95,y:0.92},{x:0.05,y:0.92}];
-      }
-      rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet();
-      if (notifyUser) notify(`${SCANNER_DOC_LABELS[activeDoc]} 4-corner crop complete!`, 'success');
+      s.pts = detectedPts;
+      rebuildScannerWarpedCache(sideKey);
+      drawScannerEditorCanvas(sideKey);
+      renderScannerA4Sheet();
+      if (notifyUser) notify(`${SCANNER_DOC_LABELS[activeDoc]} 4-corner boundary detected!`, 'success');
     }
 
     function reRunScannerAutoDetectAll() {
@@ -2129,7 +2170,81 @@
       detectScannerSide('front', false);
       if (scannerSides.back.img) detectScannerSide('back', false);
       renderScannerA4Sheet();
-      notify('Auto-Detect corners refreshed!', 'success');
+      notify('OpenCV 4-corner detection refreshed!', 'success');
+    }
+
+    // Color-Based Seeded Flood-Fill with Adaptive Orientation (Horizontal / Vertical PVC Box)
+    function applyTapToCenterPVC(sideKey, clickX, clickY) {
+      const s = scannerSides[sideKey];
+      if (!s.previewImg) return;
+      selectScannerActiveSide(sideKey);
+      
+      const W = s.previewImg.width, H = s.previewImg.height;
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      const ctx = off.getContext('2d'); ctx.drawImage(s.previewImg, 0, 0, W, H);
+      const imgData = ctx.getImageData(0, 0, W, H), data = imgData.data;
+
+      const cx = Math.floor(clickX * W), cy = Math.floor(clickY * H);
+      const startIdx = (cy * W + cx) * 4;
+      const refR = data[startIdx], refG = data[startIdx+1], refB = data[startIdx+2];
+
+      // Flood fill bounds estimation based on color similarity (Magic Wand / Region Growing)
+      let minX = cx, maxX = cx, minY = cy, maxY = cy;
+      const visited = new Uint8Array(W * H);
+      const queue = [ {x: cx, y: cy} ];
+      visited[cy * W + cx] = 1;
+
+      let count = 0;
+      while (queue.length > 0 && count < 18000) {
+        const pt = queue.pop();
+        const x = pt.x, y = pt.y;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        count++;
+
+        const neighbors = [{x:x+1, y}, {x:x-1, y}, {x, y:y+1}, {x, y:y-1}];
+        for (let n of neighbors) {
+          if (n.x >= 0 && n.x < W && n.y >= 0 && n.y < H) {
+            const nIdx = n.y * W + n.x;
+            if (!visited[nIdx]) {
+              visited[nIdx] = 1;
+              const ni = nIdx * 4;
+              const dr = Math.abs(data[ni] - refR);
+              const dg = Math.abs(data[ni+1] - refG);
+              const db = Math.abs(data[ni+2] - refB);
+              // Color tolerance for white/light document surface vs dark/patterned cloth
+              if (dr < 48 && dg < 48 && db < 48) {
+                queue.push(n);
+              }
+            }
+          }
+        }
+      }
+
+      let boxW = (maxX - minX) / W;
+      let boxH = (maxY - minY) / H;
+      
+      // If flood fill area is too small or large, fallback to standard PVC dimensions
+      if (boxW < 0.15 || boxH < 0.1 || boxW > 0.95 || boxH > 0.95) {
+        boxW = 0.52; boxH = boxW / PVC_ASPECT;
+      }
+
+      // Check whether detected region is Horizontal or Vertical
+      const isVerticalRegion = (boxH > boxW * 1.15);
+      const finalW = isVerticalRegion ? boxH * (5.40/8.56) : boxW;
+      const finalH = isVerticalRegion ? boxH : boxW / PVC_ASPECT;
+
+      s.pts = [
+        { x: Math.max(0.01, clickX - finalW / 2), y: Math.max(0.01, clickY - finalH / 2) },
+        { x: Math.min(0.99, clickX + finalW / 2), y: Math.max(0.01, clickY - finalH / 2) },
+        { x: Math.min(0.99, clickX + finalW / 2), y: Math.min(0.99, clickY + finalH / 2) },
+        { x: Math.max(0.01, clickX - finalW / 2), y: Math.min(0.99, clickY + finalH / 2) }
+      ];
+
+      rebuildScannerWarpedCache(sideKey);
+      drawScannerEditorCanvas(sideKey);
+      renderScannerA4Sheet();
+      notify('Color-matched card boundary fitted!', 'success');
     }
 
     function rotateScannerSide(sideKey, angleDeg) {
@@ -2138,28 +2253,40 @@
       s.autoStraighten = false;
       updateScannerStraightenBadge(sideKey);
       const rad = (angleDeg * Math.PI) / 180, is90 = Math.abs(angleDeg) === 90;
-      const off = document.createElement('canvas');
-      off.width = is90 ? s.img.height : s.img.width;
-      off.height = is90 ? s.img.width : s.img.height;
-      const ctx = off.getContext('2d');
-      ctx.translate(off.width / 2, off.height / 2);
-      ctx.rotate(rad);
-      ctx.drawImage(s.img, -s.img.width / 2, -s.img.height / 2);
+
+      const rotateImgObj = (imgObj) => {
+        const off = document.createElement('canvas');
+        off.width = is90 ? imgObj.height : imgObj.width;
+        off.height = is90 ? imgObj.width : imgObj.height;
+        const ctx = off.getContext('2d');
+        ctx.translate(off.width / 2, off.height / 2);
+        ctx.rotate(rad);
+        ctx.drawImage(imgObj, -imgObj.width / 2, -imgObj.height / 2);
+        const resImg = new Image();
+        resImg.src = off.toDataURL('image/jpeg', 0.98);
+        return resImg;
+      };
+
+      s.img = rotateImgObj(s.img);
+      s.previewImg = rotateImgObj(s.previewImg);
 
       const tPt = (pt) => angleDeg === 90 ? {x:1-pt.y, y:pt.x} : angleDeg === -90 ? {x:pt.y, y:1-pt.x} : {x:1-pt.x, y:1-pt.y};
       const rPts = s.pts.map(tPt);
       s.pts = angleDeg === 90 ? [rPts[3],rPts[0],rPts[1],rPts[2]] : angleDeg === -90 ? [rPts[1],rPts[2],rPts[3],rPts[0]] : [rPts[2],rPts[3],rPts[0],rPts[1]];
 
-      const rImg = new Image();
-      rImg.onload = () => { s.img = rImg; setupScannerSideCanvas(sideKey); rebuildScannerWarpedCache(sideKey); drawScannerEditorCanvas(sideKey); renderScannerA4Sheet(); };
-      rImg.src = off.toDataURL('image/png');
+      setTimeout(() => {
+        setupScannerSideCanvas(sideKey);
+        rebuildScannerWarpedCache(sideKey);
+        drawScannerEditorCanvas(sideKey);
+        renderScannerA4Sheet();
+      }, 50);
     }
 
     function swapScannerFrontBack() {
       if (!scannerSides.front.img || !scannerSides.back.img) return;
-      const tImg = scannerSides.front.img, tPts = JSON.parse(JSON.stringify(scannerSides.front.pts)), tAuto = scannerSides.front.autoStraighten, tType = scannerSides.front.detectedType, tScale = scannerSides.front.a4Scale;
-      scannerSides.front.img = scannerSides.back.img; scannerSides.front.pts = JSON.parse(JSON.stringify(scannerSides.back.pts)); scannerSides.front.autoStraighten = scannerSides.back.autoStraighten; scannerSides.front.detectedType = scannerSides.back.detectedType; scannerSides.front.a4Scale = scannerSides.back.a4Scale;
-      scannerSides.back.img = tImg; scannerSides.back.pts = tPts; scannerSides.back.autoStraighten = tAuto; scannerSides.back.detectedType = tType; scannerSides.back.a4Scale = tScale;
+      const tImg = scannerSides.front.img, tPrev = scannerSides.front.previewImg, tPts = JSON.parse(JSON.stringify(scannerSides.front.pts)), tAuto = scannerSides.front.autoStraighten, tDetect = scannerSides.front.autoDetectSuccess, tType = scannerSides.front.detectedType, tScale = scannerSides.front.a4Scale;
+      scannerSides.front.img = scannerSides.back.img; scannerSides.front.previewImg = scannerSides.back.previewImg; scannerSides.front.pts = JSON.parse(JSON.stringify(scannerSides.back.pts)); scannerSides.front.autoStraighten = scannerSides.back.autoStraighten; scannerSides.front.autoDetectSuccess = scannerSides.back.autoDetectSuccess; scannerSides.front.detectedType = scannerSides.back.detectedType; scannerSides.front.a4Scale = scannerSides.back.a4Scale;
+      scannerSides.back.img = tImg; scannerSides.back.previewImg = tPrev; scannerSides.back.pts = tPts; scannerSides.back.autoStraighten = tAuto; scannerSides.back.autoDetectSuccess = tDetect; scannerSides.back.detectedType = tType; scannerSides.back.a4Scale = tScale;
       updateScannerStraightenBadge(scannerActiveSide); syncScannerA4ScaleUI();
       setupScannerSideCanvas('front'); setupScannerSideCanvas('back');
       rebuildScannerWarpedCache('front'); rebuildScannerWarpedCache('back');
@@ -2167,23 +2294,46 @@
       notify('Front and Back sides swapped!', 'info');
     }
 
-    function removeScannerBackSide() {
-      scannerSides.back.img = null; scannerSides.back.warpedRawCanvas = null; scannerSides.back.previewBaseCanvas = null;
-      scannerActiveSide = 'front';
-      updateScannerLayoutVisibility();
-      renderScannerA4Sheet();
-      notify('Back side removed.', 'info');
+    function clearScannerSide(sideKey) {
+      const s = scannerSides[sideKey];
+      s.img = null; s.previewImg = null; s.autoDetectSuccess = false; s.warpedRawCanvas = null; s.previewBaseCanvas = null;
+      s.activeHandle = -1;
     }
+
+    function removeScannerPhotoSide(sideKey) {
+      if (sideKey === 'front' && scannerSides.back.img) {
+        // Promote the remaining back photo so the scanner always has a valid front page.
+        const b = scannerSides.back, f = scannerSides.front;
+        f.img = b.img; f.previewImg = b.previewImg; f.pts = JSON.parse(JSON.stringify(b.pts));
+        f.autoStraighten = b.autoStraighten; f.detectedType = b.detectedType; f.a4Scale = b.a4Scale;
+        clearScannerSide('back');
+        scannerActiveSide = 'front';
+        setupScannerSideCanvas('front'); rebuildScannerWarpedCache('front');
+      } else {
+        clearScannerSide(sideKey);
+        if (sideKey === 'front') scannerActiveSide = 'front';
+        else scannerActiveSide = 'front';
+      }
+      updateScannerLayoutVisibility();
+      if (scannerSides.front.img) renderScannerA4Sheet();
+      else {
+        document.getElementById('scannerEditorSection').classList.add('hidden');
+        document.getElementById('scannerA4PreviewCanvas').getContext('2d').clearRect(0,0,document.getElementById('scannerA4PreviewCanvas').width,document.getElementById('scannerA4PreviewCanvas').height);
+      }
+      notify(sideKey === 'front' ? 'Front photo removed.' : 'Back photo removed.', 'info');
+    }
+
+    function removeScannerBackSide() { removeScannerPhotoSide('back'); }
 
     function setupScannerSideCanvas(sideKey) {
       const s = scannerSides[sideKey];
-      if (!s.img) return;
-      const scale = Math.min(1, 640 / s.img.width);
-      s.canvas.width = Math.round(s.img.width * scale);
-      s.canvas.height = Math.round(s.img.height * scale);
+      if (!s.previewImg) return;
+      const scale = Math.min(1, 560 / s.previewImg.width);
+      s.canvas.width = Math.round(s.previewImg.width * scale);
+      s.canvas.height = Math.round(s.previewImg.height * scale);
       const base = document.createElement('canvas');
       base.width = s.canvas.width; base.height = s.canvas.height;
-      base.getContext('2d').drawImage(s.img, 0, 0, base.width, base.height);
+      base.getContext('2d').drawImage(s.previewImg, 0, 0, base.width, base.height);
       s.previewBaseCanvas = base;
       drawScannerEditorCanvas(sideKey);
     }
@@ -2193,9 +2343,11 @@
       const editorSec = document.getElementById('scannerEditorSection');
       const bCanvas   = document.getElementById('scannerBackCropCanvas');
       const bPlace    = document.getElementById('scannerBackBlankPlaceholder');
+      const bRotate   = document.getElementById('scannerBackRotateBar');
       const swapBtn   = document.getElementById('scannerSwapBtn');
-      const remBtn    = document.getElementById('scannerRemoveBackBtn');
       const statusB   = document.getElementById('scannerA4StatusBadge');
+      document.getElementById('scannerFrontSlotBox').classList.toggle('has-photo', hasFront);
+      document.getElementById('scannerBackSlotBox').classList.toggle('has-photo', hasBack);
 
       if (!hasFront) { editorSec.classList.add('hidden'); return; }
       editorSec.classList.remove('hidden');
@@ -2203,13 +2355,15 @@
       if (hasBack) {
         bCanvas.classList.remove('hidden'); bCanvas.classList.add('block');
         bPlace.classList.add('hidden');
-        swapBtn.classList.remove('hidden'); remBtn.classList.remove('hidden');
+        bRotate.classList.remove('hidden'); bRotate.classList.add('flex');
+        swapBtn.classList.remove('hidden');
         statusB.textContent = 'Dual-Sided (Top Front + Bottom Back)';
         statusB.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
       } else {
         bCanvas.classList.add('hidden'); bCanvas.classList.remove('block');
         bPlace.classList.remove('hidden');
-        swapBtn.classList.add('hidden'); remBtn.classList.add('hidden');
+        bRotate.classList.add('hidden'); bRotate.classList.remove('flex');
+        swapBtn.classList.add('hidden');
         statusB.textContent = 'Single-Sided (Top Placement)';
         statusB.className = 'px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold';
         if (scannerActiveSide === 'back') scannerActiveSide = 'front';
@@ -2220,36 +2374,63 @@
     document.getElementById('scannerMultiPhotoInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
+      const analyzingBar = document.getElementById('scannerAnalyzingBar');
+      const analyzingText = document.getElementById('scannerAnalyzingText');
       try {
-        scannerSides.front.img = await loadImageFromFile(files[0]);
+        analyzingText.textContent = 'Loading Dual-Res Fast Preview & OpenCV AI...';
+        analyzingBar.classList.remove('hidden');
+
+        const res1 = await loadDualResImage(files[0]);
+        scannerSides.front.img = res1.hd;
+        scannerSides.front.previewImg = res1.preview;
         scannerSides.front.autoStraighten = true; scannerSides.front.a4Scale = 1.0;
+
         if (files.length >= 2) {
-          scannerSides.back.img = await loadImageFromFile(files[1]);
+          const res2 = await loadDualResImage(files[1]);
+          scannerSides.back.img = res2.hd;
+          scannerSides.back.previewImg = res2.preview;
           scannerSides.back.autoStraighten = true; scannerSides.back.a4Scale = 1.0;
         } else {
-          scannerSides.back.img = null; scannerSides.back.a4Scale = 1.0;
+          scannerSides.back.img = null; scannerSides.back.previewImg = null; scannerSides.back.a4Scale = 1.0;
         }
+
+        await new Promise((res) => setTimeout(res, 250));
         scannerActiveSide = 'front';
         updateScannerLayoutVisibility();
         setupScannerSideCanvas('front'); detectScannerSide('front', false);
-        if (scannerSides.back.img) { setupScannerSideCanvas('back'); detectScannerSide('back', false); notify('Front & Back auto-cropped!', 'success'); }
-        else notify('Document auto-cropped!', 'success');
+        if (scannerSides.back.img) { setupScannerSideCanvas('back'); detectScannerSide('back', false); notify('Front & Back processed via OpenCV!', 'success'); }
+        else notify('Document processed via OpenCV!', 'success');
         renderScannerA4Sheet();
-      } finally { e.target.value = ''; }
+      } finally {
+        analyzingBar.classList.add('hidden');
+        e.target.value = '';
+      }
     });
 
     document.getElementById('scannerSingleBackAddInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
+      const analyzingBar = document.getElementById('scannerAnalyzingBar');
+      const analyzingText = document.getElementById('scannerAnalyzingText');
       try {
-        scannerSides.back.img = await loadImageFromFile(files[0]);
+        analyzingText.textContent = 'Loading Back Side Preview...';
+        analyzingBar.classList.remove('hidden');
+
+        const res = await loadDualResImage(files[0]);
+        scannerSides.back.img = res.hd;
+        scannerSides.back.previewImg = res.preview;
         scannerSides.back.autoStraighten = true;
         scannerSides.back.a4Scale = scannerSyncBothScale ? scannerSides.front.a4Scale : 1.0;
+
+        await new Promise((res) => setTimeout(res, 250));
         updateScannerLayoutVisibility();
         setupScannerSideCanvas('back'); detectScannerSide('back', false);
         renderScannerA4Sheet();
-        notify('Back side photo added!', 'success');
-      } finally { e.target.value = ''; }
+        notify('Back side added & cropped!', 'success');
+      } finally {
+        analyzingBar.classList.add('hidden');
+        e.target.value = '';
+      }
     });
 
     function get8Handles(pts, w, h) {
@@ -2287,7 +2468,7 @@
 
     function drawScannerEditorCanvas(sideKey) {
       const s = scannerSides[sideKey];
-      if (!s.img || !s.previewBaseCanvas) return;
+      if (!s.previewImg || !s.previewBaseCanvas) return;
       const ctx = s.canvas.getContext('2d'), w = s.canvas.width, h = s.canvas.height;
       const handles = get8Handles(s.pts, w, h);
 
@@ -2311,7 +2492,7 @@
 
       ctx.save();
       ctx.strokeStyle = s.color;
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 5;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -2324,39 +2505,74 @@
       ctx.restore();
 
       handles.forEach((pt, idx) => {
-        ctx.beginPath();
-        const isC = idx < 4;
-        ctx.arc(pt.x, pt.y, isC ? 8.5 : 7, 0, Math.PI * 2);
-        ctx.fillStyle = isC ? s.color : '#ffffff'; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = isC ? '#ffffff' : s.color; ctx.stroke();
+        ctx.save();
+        if (idx < 4) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 17, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.30)';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = s.color;
+          ctx.stroke();
+        } else {
+          const prev = handles[idx - 4];
+          const next = handles[(idx - 3) % 4];
+          const angle = Math.atan2(next.y - prev.y, next.x - prev.x);
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(angle);
+          const pillW = 36, pillH = 14, r = pillH / 2;
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, r);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 3.8;
+          ctx.strokeStyle = s.color;
+          ctx.stroke();
+        }
+        ctx.restore();
       });
     }
 
     ['front', 'back'].forEach((sideKey) => {
       const s = scannerSides[sideKey], canvas = s.canvas;
+      let hasDragged = false, longPressTimer = null, longPressFired = false, downPos = null, fallbackTapPending = false;
       const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: ((cx - rect.left) / rect.width) * canvas.width, y: ((cy - rect.top) / rect.height) * canvas.height };
+        return { x: ((e.clientX - rect.left) / rect.width) * canvas.width, y: ((e.clientY - rect.top) / rect.height) * canvas.height };
       };
+      const cancelLongPress = () => { if (longPressTimer) clearTimeout(longPressTimer); longPressTimer = null; };
       const onDown = (e) => {
-        if (!s.img) return;
+        if (!s.previewImg || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        // Crop canvas is an interaction surface: prevent page scrolling here only.
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         selectScannerActiveSide(sideKey);
-        const pos = getPos(e), handles = get8Handles(s.pts, canvas.width, canvas.height);
-        let idx = -1, minD = 34;
+        hasDragged = false; longPressFired = false;
+        const pos = getPos(e); downPos = pos;
+        const handles = get8Handles(s.pts, canvas.width, canvas.height);
+        let idx = -1, minD = 54;
         handles.forEach((pt, i) => { const d = Math.hypot(pt.x - pos.x, pt.y - pos.y); if (d < minD) { minD = d; idx = i; } });
         if (idx !== -1) {
-          e.preventDefault();
-          canvas.classList.add('is-dragging');
           s.activeHandle = idx;
           s.dragStart = { x: pos.x / canvas.width, y: pos.y / canvas.height };
           s.ptsStart = JSON.parse(JSON.stringify(s.pts));
+        } else {
+          // OpenCV auto-detection runs first on upload. If it failed, a single tap is the fallback.
+          fallbackTapPending = !s.autoDetectSuccess;
+          // Keep the existing 0.5-second long-press recenter gesture.
+          longPressTimer = setTimeout(() => {
+            longPressFired = true;
+            applyTapToCenterPVC(sideKey, pos.x / canvas.width, pos.y / canvas.height);
+          }, 500);
         }
       };
       const onMove = (e) => {
+        if (downPos) e.preventDefault();
+        const pos = getPos(e);
+        if (longPressTimer && downPos && Math.hypot(pos.x-downPos.x, pos.y-downPos.y) > 12) cancelLongPress();
         if (s.activeHandle === -1) return;
-        e.preventDefault();
-        const pos = getPos(e), nx = Math.max(0, Math.min(1, pos.x / canvas.width)), ny = Math.max(0, Math.min(1, pos.y / canvas.height));
+        hasDragged = true; e.preventDefault();
+        const nx = Math.max(0, Math.min(1, pos.x / canvas.width)), ny = Math.max(0, Math.min(1, pos.y / canvas.height));
         const dx = nx - s.dragStart.x, dy = ny - s.dragStart.y, cl = (v) => Math.max(0, Math.min(1, v));
         if (s.activeHandle < 4) { s.pts[s.activeHandle].x = nx; s.pts[s.activeHandle].y = ny; }
         else if (s.activeHandle === 4) { s.pts[0].x = cl(s.ptsStart[0].x+dx); s.pts[0].y = cl(s.ptsStart[0].y+dy); s.pts[1].x = cl(s.ptsStart[1].x+dx); s.pts[1].y = cl(s.ptsStart[1].y+dy); }
@@ -2365,52 +2581,94 @@
         else if (s.activeHandle === 7) { s.pts[3].x = cl(s.ptsStart[3].x+dx); s.pts[3].y = cl(s.ptsStart[3].y+dy); s.pts[0].x = cl(s.ptsStart[0].x+dx); s.pts[0].y = cl(s.ptsStart[0].y+dy); }
         drawScannerEditorCanvas(sideKey);
       };
-      const onUp = () => {
-        if (s.activeHandle !== -1) {
-          s.activeHandle = -1;
-          canvas.classList.remove('is-dragging');
-          rebuildScannerWarpedCache(sideKey);
-          renderScannerA4Sheet();
+      const onUp = (e) => {
+        cancelLongPress();
+        if (fallbackTapPending && !longPressFired && !hasDragged && downPos && s.activeHandle === -1) {
+          const p = getPos(e);
+          applyTapToCenterPVC(sideKey, p.x / canvas.width, p.y / canvas.height);
         }
+        fallbackTapPending = false;
+        if (s.activeHandle !== -1) {
+          s.activeHandle = -1; rebuildScannerWarpedCache(sideKey); renderScannerA4Sheet();
+        }
+        downPos = null;
       };
-      canvas.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
-      canvas.addEventListener('touchstart', onDown, { passive: false }); window.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onUp);
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+      canvas.addEventListener('lostpointercapture', onUp);
     });
+
+    function orderQuadPointsClockwise(pts) {
+      const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
+      const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) / 4;
+      const sorted = pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+      let tlIdx = 0, minSum = Infinity;
+      sorted.forEach((p, i) => { if (p.x + p.y < minSum) { minSum = p.x + p.y; tlIdx = i; } });
+      return [ sorted[tlIdx], sorted[(tlIdx + 1) % 4], sorted[(tlIdx + 2) % 4], sorted[(tlIdx + 3) % 4] ];
+    }
 
     function rebuildScannerWarpedCache(sideKey) {
       const s = scannerSides[sideKey];
-      if (!s.img) { s.warpedRawCanvas = null; return; }
-      const iw = s.img.width, ih = s.img.height, p = s.pts.map(pt => ({ x: pt.x * iw, y: pt.y * ih }));
-      const outW = Math.max(140, Math.min(1600, Math.round(Math.max(Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y), Math.hypot(p[2].x-p[3].x,p[2].y-p[3].y)))));
-      const outH = Math.max(90, Math.min(1600, Math.round(Math.max(Math.hypot(p[3].x-p[0].x,p[3].y-p[0].y), Math.hypot(p[2].x-p[1].x,p[2].y-p[1].y)))));
+      if (!s.img || !s.previewImg) { s.warpedRawCanvas = null; return; }
+      const hdW = s.img.width, hdH = s.img.height;
+      const scaleX = hdW / s.previewImg.width, scaleY = hdH / s.previewImg.height;
 
-      const srcC = document.createElement('canvas'); srcC.width = iw; srcC.height = ih;
+      const hdPts = s.pts.map(pt => ({ x: pt.x * s.previewImg.width * scaleX, y: pt.y * s.previewImg.height * scaleY }));
+      const ordered = orderQuadPointsClockwise(hdPts);
+
+      let outW = Math.max(300, Math.min(3200, Math.round(Math.max(Math.hypot(ordered[1].x-ordered[0].x,ordered[1].y-ordered[0].y), Math.hypot(ordered[2].x-ordered[3].x,ordered[2].y-ordered[3].y)))));
+      let outH = Math.max(200, Math.min(3200, Math.round(Math.max(Math.hypot(ordered[3].x-ordered[0].x,ordered[3].y-ordered[0].y), Math.hypot(ordered[2].x-ordered[1].x,ordered[2].y-ordered[1].y)))));
+
+      const isIdCard = (s.detectedType === 'aadhaar' || s.detectedType === 'pan' || s.detectedType === 'voter' || s.detectedType === 'rc');
+
+      const srcC = document.createElement('canvas'); srcC.width = hdW; srcC.height = hdH;
       srcC.getContext('2d').drawImage(s.img, 0, 0);
-      const srcD = srcC.getContext('2d').getImageData(0, 0, iw, ih).data;
+      const srcD = srcC.getContext('2d').getImageData(0, 0, hdW, hdH).data;
 
       const outC = document.createElement('canvas'); outC.width = outW; outC.height = outH;
       const octx = outC.getContext('2d'), outImg = octx.createImageData(outW, outH), dstD = outImg.data;
+
       for (let y = 0; y < outH; y++) {
-        const v = y / (outH - 1 || 1), lx = p[0].x + (p[3].x-p[0].x)*v, ly = p[0].y + (p[3].y-p[0].y)*v, rx = p[1].x + (p[2].x-p[1].x)*v, ry = p[1].y + (p[2].y-p[1].y)*v;
+        const v = y / (outH - 1 || 1);
+        const lx = ordered[0].x + (ordered[3].x - ordered[0].x) * v;
+        const ly = ordered[0].y + (ordered[3].y - ordered[0].y) * v;
+        const rx = ordered[1].x + (ordered[2].x - ordered[1].x) * v;
+        const ry = ordered[1].y + (ordered[2].y - ordered[1].y) * v;
         for (let x = 0; x < outW; x++) {
-          const u = x / (outW - 1 || 1), fx = Math.min(iw-1.001, Math.max(0, lx+(rx-lx)*u)), fy = Math.min(ih-1.001, Math.max(0, ly+(ry-ly)*u));
-          const x0 = fx|0, y0 = fy|0, wx = fx-x0, wy = fy-y0;
-          const i00 = (y0*iw+x0)*4, i10 = (y0*iw+x0+1)*4, i01 = ((y0+1)*iw+x0)*4, i11 = ((y0+1)*iw+x0+1)*4;
-          const w00 = (1-wx)*(1-wy), w10 = wx*(1-wy), w01 = (1-wx)*wy, w11 = wx*wy, dIdx = (y*outW+x)*4;
-          dstD[dIdx]   = (srcD[i00]*w00 + srcD[i10]*w10 + srcD[i01]*w01 + srcD[i11]*w11)|0;
-          dstD[dIdx+1] = (srcD[i00+1]*w00 + srcD[i10+1]*w10 + srcD[i01+1]*w01 + srcD[i11+1]*w11)|0;
-          dstD[dIdx+2] = (srcD[i00+2]*w00 + srcD[i10+2]*w10 + srcD[i01+2]*w01 + srcD[i11+2]*w11)|0;
+          const u = x / (outW - 1 || 1);
+          const fx = Math.min(hdW - 1.001, Math.max(0, lx + (rx - lx) * u));
+          const fy = Math.min(hdH - 1.001, Math.max(0, ly + (ry - ly) * u));
+          const x0 = fx | 0, y0 = fy | 0, wx = fx - x0, wy = fy - y0;
+          const i00 = (y0 * hdW + x0) * 4, i10 = (y0 * hdW + x0 + 1) * 4, i01 = ((y0 + 1) * hdW + x0) * 4, i11 = ((y0 + 1) * hdW + x0 + 1) * 4;
+          const w00 = (1 - wx) * (1 - wy), w10 = wx * (1 - wy), w01 = (1 - wx) * wy, w11 = wx * wy, dIdx = (y * outW + x) * 4;
+          dstD[dIdx]   = (srcD[i00] * w00 + srcD[i10] * w10 + srcD[i01] * w01 + srcD[i11] * w11) | 0;
+          dstD[dIdx+1] = (srcD[i00+1] * w00 + srcD[i10+1] * w10 + srcD[i01+1] * w01 + srcD[i11+1] * w11) | 0;
+          dstD[dIdx+2] = (srcD[i00+2] * w00 + srcD[i10+2] * w10 + srcD[i01+2] * w01 + srcD[i11+2] * w11) | 0;
           dstD[dIdx+3] = 255;
         }
       }
       octx.putImageData(outImg, 0, 0);
 
+      let finalCanvas = outC;
       if (s.detectedType !== 'ration' && s.autoStraighten && outC.height > outC.width * 1.12) {
         const horiz = document.createElement('canvas'); horiz.width = outC.height; horiz.height = outC.width;
-        const hctx = horiz.getContext('2d'); hctx.translate(horiz.width/2, horiz.height/2); hctx.rotate(-Math.PI/2);
-        hctx.drawImage(outC, -outC.width/2, -outC.height/2);
-        s.warpedRawCanvas = horiz;
-      } else { s.warpedRawCanvas = outC; }
+        const hctx = horiz.getContext('2d'); hctx.translate(horiz.width / 2, horiz.height / 2); hctx.rotate(-Math.PI / 2);
+        hctx.drawImage(outC, -outC.width / 2, -outC.height / 2);
+        finalCanvas = horiz;
+      }
+
+      if (isIdCard && s.autoStraighten && finalCanvas.width > finalCanvas.height) {
+        const normW = finalCanvas.width, normH = Math.round(normW / PVC_ASPECT);
+        const aligned = document.createElement('canvas'); aligned.width = normW; aligned.height = normH;
+        const actx = aligned.getContext('2d');
+        actx.imageSmoothingEnabled = true; actx.imageSmoothingQuality = 'high';
+        actx.drawImage(finalCanvas, 0, 0, normW, normH);
+        finalCanvas = aligned;
+      }
+
+      s.warpedRawCanvas = finalCanvas;
     }
 
     function buildScannerFullA4Canvas(dpiScale = 1.0, trackHitBoxes = false) {
@@ -2430,9 +2688,9 @@
         const asp = cardC.width / cardC.height;
         let dw = maxW, dh = dw / asp;
         if (dh > maxH) { dh = maxH; dw = dh * asp; }
-        const x = (a4W - dw) / 2, y = Math.max(a4H * 0.02, Math.min(a4H * 0.98 - dh, centerY - dh / 2));
+        const x = (a4W - dw) / 2, y = Math.max(a4H * 0.025, Math.min(a4H * 0.975 - dh, centerY - dh / 2));
         ctx.drawImage(cardC, x, y, dw, dh);
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1, 1.5 * dpiScale); ctx.strokeRect(x, y, dw, dh);
+        ctx.strokeStyle = '#000000'; ctx.lineWidth = Math.max(2, 2.5 * dpiScale); ctx.strokeRect(x, y, dw, dh);
         if (trackHitBoxes) scannerA4HitBoxes[sideKey] = { x, y, w: dw, h: dh };
       };
 
@@ -2459,39 +2717,27 @@
       if (!scannerSides.front.img) { notify('Please upload photo first.', 'error'); return; }
       const fullA4 = buildScannerFullA4Canvas(2.0, false);
       const dataUrl = fullA4.toDataURL('image/png');
-      const printWin = window.open('', '_blank');
-      if (!printWin) {
-        notify('Pop-up blocked. Allow pop-ups to print directly.', 'error');
-        return;
-      }
-      printWin.document.open();
-      printWin.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <title>CSC Smart Doc Scanner — A4 Print</title>
-  <style>
-    @page { size: A4 portrait; margin: 0; }
-    html, body { margin: 0; padding: 0; width: 210mm; height: 297mm; background: #ffffff; }
-    img { display: block; width: 210mm; height: 297mm; object-fit: contain; }
-  </style>
-</head>
-<body>
-  <img id="a4PrintImg" src="${dataUrl}" alt="A4 Document" />
-  <script>
-    const img = document.getElementById('a4PrintImg');
-    function triggerPrint() {
-      setTimeout(() => {
+      let stage = document.getElementById('scannerPrintStage');
+      if (!stage) { stage = document.createElement('div'); stage.id = 'scannerPrintStage'; document.body.appendChild(stage); }
+      stage.innerHTML = '';
+      const img = document.createElement('img'); img.alt = 'A4 print sheet'; img.src = dataUrl;
+      stage.appendChild(img);
+      const cleanup = () => {
+        document.body.classList.remove('scanner-printing');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      img.onload = () => {
+        document.body.classList.add('scanner-printing');
         window.focus();
         window.print();
-      }, 150);
-    }
-    if (img.complete) triggerPrint();
-    else img.onload = triggerPrint;
-  <\/script>
-</body>
-</html>`);
-      printWin.document.close();
-      notify('Opening A4 Print dialog...', 'info');
+      };
+      if (img.complete) {
+        document.body.classList.add('scanner-printing');
+        window.focus();
+        window.print();
+      }
+      notify('Opening Print dialog...', 'info');
     }
 
     document.getElementById('scannerA4PreviewCanvas').addEventListener('click', (e) => {
@@ -2506,7 +2752,6 @@
       }
     });
 
-    // Clarity-Preserving KB Compressor & Export
     function canvasToJpegBlob(c, q) { return new Promise((res) => c.toBlob(res, 'image/jpeg', q)); }
     function blobToDataURL(b) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); }
 
@@ -2567,6 +2812,9 @@
       triggerReliableDownload(pdfBlob, `CSC_Smart_Scanner_A4_${actualKb}KB.pdf`);
     }
   </script>
+
+  <!-- OpenCV.js for CSC Smart Doc Scanner Pro -->
+  <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady()"></script>
 
   <!-- ===================== SECURITY & LOGIN / TOKEN GATE ===================== -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
