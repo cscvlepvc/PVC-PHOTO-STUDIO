@@ -3229,7 +3229,7 @@ let scannerActiveSide = 'front';
       btn.disabled = true;
       try {
         const result = await workerRequest("/api/generate-token", "POST", {});
-        const code = result.code;
+        const code = result.token;
         if (!code) throw new Error("Worker did not return a token code.");
         const resBox = document.getElementById("adminTokenResult");
         resBox.textContent = `Generated Token: ${code} (Valid for ${result.days || PLAN_DAYS} days)`;
@@ -3273,14 +3273,15 @@ let scannerActiveSide = 'front';
       btn.textContent = "Creating secure order...";
 
       try {
-        const order = await workerRequest("/api/create-order", "POST", {});
-        if (!order.orderId || !order.keyId) {
+        const orderResult = await workerRequest("/api/create-order", "POST", {});
+        const order = orderResult.order;
+        if (!order || !order.id || !orderResult.keyId) {
           throw new Error("Secure payment order could not be created.");
         }
 
         const rz = new window.Razorpay({
-          key: order.keyId,
-          order_id: order.orderId,
+          key: orderResult.keyId,
+          order_id: order.id,
           amount: order.amount || PLAN_PRICE * 100,
           currency: order.currency || "INR",
           name: "Naveen Digital Service",
@@ -3290,7 +3291,7 @@ let scannerActiveSide = 'front';
           handler: async (payment) => {
             try {
               await workerRequest("/api/verify-payment", "POST", {
-                razorpay_order_id: payment.razorpay_order_id || order.orderId,
+                razorpay_order_id: payment.razorpay_order_id || order.id,
                 razorpay_payment_id: payment.razorpay_payment_id,
                 razorpay_signature: payment.razorpay_signature
               });
