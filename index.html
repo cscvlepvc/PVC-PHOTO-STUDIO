@@ -3074,10 +3074,11 @@ let scannerActiveSide = 'front';
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, runTransaction, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // Cloudflare Worker: payment, access and token operations are performed server-side.
+    const WORKER_URL = "https://naveen-digital-security.sambhardwaj9050.workers.dev";
     const ADMIN_EMAIL = "sambhardwaj9050@gmail.com";
-    const RAZORPAY_KEY_ID = "rzp_live_U6nzNV83bnKxIu";
     const PLAN_DAYS = 30;
     const PLAN_PRICE = 40;
 
@@ -3095,142 +3096,242 @@ let scannerActiveSide = 'front';
     const hasAccess = () => !!user && paidUntil > Date.now();
 
     function showGate() {
-      document.getElementById('gateError').classList.add('hidden');
+      document.getElementById("gateError").classList.add("hidden");
       const needLogin = !user;
-      document.getElementById('gateLoginBtn').classList.toggle('hidden', !needLogin);
-      document.getElementById('gatePayBtn').classList.toggle('hidden', needLogin);
-      document.getElementById('gatePrice').classList.toggle('hidden', needLogin);
-      document.getElementById('tokenRedeemBox').classList.toggle('hidden', needLogin);
-      document.getElementById('loginGate').classList.remove('hidden');
+      document.getElementById("gateLoginBtn").classList.toggle("hidden", !needLogin);
+      document.getElementById("gatePayBtn").classList.toggle("hidden", needLogin);
+      document.getElementById("gatePrice").classList.toggle("hidden", needLogin);
+      document.getElementById("tokenRedeemBox").classList.toggle("hidden", needLogin);
+      document.getElementById("loginGate").classList.remove("hidden");
     }
-    function hideGate() { document.getElementById('loginGate').classList.add('hidden'); }
-    document.getElementById('gateClose').addEventListener('click', () => { pending = null; hideGate(); });
+    function hideGate() { document.getElementById("loginGate").classList.add("hidden"); }
+    function showGateError(message) {
+      const el = document.getElementById("gateError");
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("gateClose").addEventListener("click", () => {
+      pending = null;
+      hideGate();
+    });
 
     async function doLogin() {
       const provider = new GoogleAuthProvider();
-      try { await signInWithPopup(auth, provider); }
-      catch (e) { try { await signInWithRedirect(auth, provider); } catch(err) { notify('Login failed.', 'error'); } }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        try {
+          await signInWithRedirect(auth, provider);
+        } catch (err) {
+          notify("Login failed. Please try again.", "error");
+        }
+      }
     }
-    document.getElementById('gateLoginBtn').addEventListener('click', doLogin);
-    document.getElementById('headerLoginBtn').addEventListener('click', doLogin);
-    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+    document.getElementById("gateLoginBtn").addEventListener("click", doLogin);
+    document.getElementById("headerLoginBtn").addEventListener("click", doLogin);
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
+    async function workerRequest(path, method = "GET", body = undefined) {
+      if (!auth.currentUser) throw new Error("Please login again.");
+      const idToken = await auth.currentUser.getIdToken();
+      const headers = { "Authorization": `Bearer ${idToken}` };
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+
+      const response = await fetch(`${WORKER_URL}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) {
+        throw new Error(data.error || data.message || `Request failed (${response.status})`);
+      }
+      return data;
+    }
+
+    // Keep the basic profile record in Firestore; paid access is never read or written here.
     async function saveUser(u) {
       try {
-        const ref = doc(db, 'users', u.uid);
+        const ref = doc(db, "users", u.uid);
         const snap = await getDoc(ref);
-        const d = { uid: u.uid, name: u.displayName || '', email: u.email || '', photoURL: u.photoURL || '', lastLogin: serverTimestamp() };
+        const d = {
+          uid: u.uid,
+          name: u.displayName || "",
+          email: u.email || "",
+          photoURL: u.photoURL || "",
+          lastLogin: serverTimestamp()
+        };
         if (!snap.exists()) d.createdAt = serverTimestamp();
         await setDoc(ref, d, { merge: true });
-      } catch (e) { console.error(e); }
+      } catch (e) {
+        console.warn("Profile save skipped:", e);
+      }
     }
 
     async function loadAccess() {
       paidUntil = 0;
       if (!user) return;
+
       try {
-        const s = await getDoc(doc(db, 'users', user.uid));
-        const t = s.exists() && s.data().paidUntil;
-        paidUntil = t ? t.toMillis() : 0;
-      } catch (e) { console.error(e); }
-
-      const badge = document.getElementById('planBadge');
-      badge.textContent = hasAccess() ? 'Pro active' : 'Free';
-      badge.className = 'px-2 py-0.5 rounded-md ' + (hasAccess() ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600');
-
-      if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        document.getElementById('adminPanel').classList.remove('hidden');
-      } else {
-        document.getElementById('adminPanel').classList.add('hidden');
+        const result = await workerRequest("/api/access", "GET");
+        const value = result.paidUntil;
+        paidUntil = typeof value === "number" ? value :
+          (typeof value === "string" ? (Number(value) || Date.parse(value) || 0) : 0);
+      } catch (e) {
+        console.error("Access check failed:", e);
+        showGateError("Could not check your plan. Please refresh and try again.");
       }
+
+      const badge = document.getElementById("planBadge");
+      badge.textContent = hasAccess() ? "Pro active" : "Free";
+      badge.className = "px-2 py-0.5 rounded-md " +
+        (hasAccess() ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600");
+
+      // This only controls visibility. The Worker independently checks ADMIN_UIDS.
+      const isAdminEmail = user.email &&
+        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      document.getElementById("adminPanel").classList.toggle("hidden", !isAdminEmail);
     }
 
     onAuthStateChanged(auth, async (u) => {
       user = u;
-      document.getElementById('authLoading').classList.add('hidden');
+      document.getElementById("authLoading").classList.add("hidden");
+
       if (u) {
-        document.getElementById('headerLoginBtn').classList.add('hidden');
-        document.getElementById('userInfo').classList.remove('hidden');
-        document.getElementById('userInfo').classList.add('inline-flex');
-        document.getElementById('userName').textContent = u.displayName || u.email || 'User';
-        if (u.photoURL) document.getElementById('userPhoto').src = u.photoURL;
+        document.getElementById("headerLoginBtn").classList.add("hidden");
+        document.getElementById("userInfo").classList.remove("hidden");
+        document.getElementById("userInfo").classList.add("inline-flex");
+        document.getElementById("userName").textContent = u.displayName || u.email || "User";
+        if (u.photoURL) document.getElementById("userPhoto").src = u.photoURL;
+
         await saveUser(u);
         await loadAccess();
-        if (pending) { if (hasAccess()) { hideGate(); runPending(); } else showGate(); }
+
+        if (pending) {
+          if (hasAccess()) { hideGate(); runPending(); }
+          else showGate();
+        }
       } else {
         paidUntil = 0;
-        document.getElementById('userInfo').classList.add('hidden');
-        document.getElementById('headerLoginBtn').classList.remove('hidden');
-        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById("userInfo").classList.add("hidden");
+        document.getElementById("headerLoginBtn").classList.remove("hidden");
+        document.getElementById("adminPanel").classList.add("hidden");
+        if (pending) showGate();
       }
     });
 
-    document.getElementById('generateTokenBtn').addEventListener('click', async () => {
-      if (!user || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
+    document.getElementById("generateTokenBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("generateTokenBtn");
+      if (!user) { notify("Please login first.", "error"); return; }
+      btn.disabled = true;
       try {
-        const randomCode = 'FREE-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-        await setDoc(doc(db, 'tokens', randomCode), {
-          code: randomCode, days: PLAN_DAYS, used: false, usedBy: null, createdAt: serverTimestamp()
-        });
-        const resBox = document.getElementById('adminTokenResult');
-        resBox.textContent = `Generated Token: ${randomCode} (Valid for ${PLAN_DAYS} days)`;
-        resBox.classList.remove('hidden');
-        notify('Free token generated!', 'success');
-      } catch (e) { notify('Failed to generate token.', 'error'); }
+        const result = await workerRequest("/api/generate-token", "POST", {});
+        const code = result.code;
+        if (!code) throw new Error("Worker did not return a token code.");
+        const resBox = document.getElementById("adminTokenResult");
+        resBox.textContent = `Generated Token: ${code} (Valid for ${result.days || PLAN_DAYS} days)`;
+        resBox.classList.remove("hidden");
+        notify("Free token generated!", "success");
+      } catch (e) {
+        notify(e.message || "Failed to generate token.", "error");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.getElementById('applyTokenBtn').addEventListener('click', async () => {
-      const codeInput = document.getElementById('tokenInput'), msg = document.getElementById('tokenMsg');
+    document.getElementById("applyTokenBtn").addEventListener("click", async () => {
+      const codeInput = document.getElementById("tokenInput");
+      const msg = document.getElementById("tokenMsg");
       const tokenCode = codeInput.value.trim().toUpperCase();
-      if (!tokenCode) { msg.textContent = 'Please enter a token.'; return; }
-      if (!user) { notify('Please login first.', 'error'); return; }
-      msg.textContent = 'Verifying token...';
+      if (!tokenCode) { msg.textContent = "Please enter a token."; return; }
+      if (!user) { notify("Please login first.", "error"); return; }
+
+      const btn = document.getElementById("applyTokenBtn");
+      btn.disabled = true;
+      msg.textContent = "Verifying token...";
       try {
-        const tokenRef = doc(db, 'tokens', tokenCode), userRef = doc(db, 'users', user.uid);
-        await runTransaction(db, async (tx) => {
-          const tSnap = await tx.get(tokenRef);
-          if (!tSnap.exists()) throw new Error('Invalid token code.');
-          if (tSnap.data().used) throw new Error('Token already used.');
-          const uSnap = await tx.get(userRef);
-          const curPaid = uSnap.exists() && uSnap.data().paidUntil ? uSnap.data().paidUntil.toMillis() : 0;
-          const nextPaid = Math.max(Date.now(), curPaid) + (tSnap.data().days || 30) * 86400000;
-          tx.update(tokenRef, { used: true, usedBy: user.uid, usedAt: serverTimestamp() });
-          tx.set(userRef, { paidUntil: Timestamp.fromMillis(nextPaid) }, { merge: true });
-        });
-        await loadAccess(); hideGate(); runPending();
-        notify('Token redeemed! Pro access activated.', 'success');
-      } catch (err) { msg.textContent = err.message || 'Error redeeming token.'; }
+        await workerRequest("/api/redeem-token", "POST", { code: tokenCode });
+        await loadAccess();
+        hideGate();
+        runPending();
+        msg.textContent = "Token redeemed successfully.";
+        notify("Token redeemed! Pro access activated.", "success");
+      } catch (err) {
+        msg.textContent = err.message || "Error redeeming token.";
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.getElementById('gatePayBtn').addEventListener('click', () => {
-      const btn = document.getElementById('gatePayBtn'); btn.disabled = true;
+    document.getElementById("gatePayBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("gatePayBtn");
+      if (!user) { showGate(); return; }
+      btn.disabled = true;
+      btn.textContent = "Creating secure order...";
+
       try {
+        const order = await workerRequest("/api/create-order", "POST", {});
+        if (!order.orderId || !order.keyId) {
+          throw new Error("Secure payment order could not be created.");
+        }
+
         const rz = new window.Razorpay({
-          key: RAZORPAY_KEY_ID, amount: PLAN_PRICE * 100, currency: 'INR',
-          name: 'Naveen Digital Service', description: `${PLAN_DAYS}-day Pro Plan`,
-          prefill: { name: user.displayName || '', email: user.email || '' },
-          theme: { color: '#4f46e5' },
-          handler: async (r) => {
+          key: order.keyId,
+          order_id: order.orderId,
+          amount: order.amount || PLAN_PRICE * 100,
+          currency: order.currency || "INR",
+          name: "Naveen Digital Service",
+          description: `${PLAN_DAYS}-day Pro Plan`,
+          prefill: { name: user.displayName || "", email: user.email || "" },
+          theme: { color: "#4f46e5" },
+          handler: async (payment) => {
             try {
-              const ref = doc(db, 'users', user.uid), snap = await getDoc(ref);
-              const cur = snap.exists() && snap.data().paidUntil ? snap.data().paidUntil.toMillis() : 0;
-              const next = Math.max(Date.now(), cur) + PLAN_DAYS * 86400000;
-              await setDoc(ref, { paidUntil: Timestamp.fromMillis(next), lastPaymentId: r.razorpay_payment_id, lastPaymentAt: serverTimestamp() }, { merge: true });
-              await loadAccess(); hideGate(); runPending();
-              notify('Payment successful!', 'success');
-            } catch (e) { notify('Plan update failed.', 'error'); }
-            btn.disabled = false;
+              await workerRequest("/api/verify-payment", "POST", {
+                razorpay_order_id: payment.razorpay_order_id || order.orderId,
+                razorpay_payment_id: payment.razorpay_payment_id,
+                razorpay_signature: payment.razorpay_signature
+              });
+              await loadAccess();
+              if (!hasAccess()) throw new Error("Payment received, but access is not active yet. Please contact support.");
+              hideGate();
+              runPending();
+              notify("Payment verified! Pro access activated.", "success");
+            } catch (e) {
+              showGateError(e.message || "Payment verification failed. Please contact support with your payment ID.");
+              notify("Payment verification failed. Do not pay again; contact support.", "error");
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "Pay ₹40 Securely";
+            }
           },
-          modal: { ondismiss: () => { btn.disabled = false; } }
+          modal: {
+            ondismiss: () => {
+              btn.disabled = false;
+              btn.textContent = "Pay ₹40 Securely";
+            }
+          }
         });
         rz.open();
-      } catch (e) { btn.disabled = false; }
+      } catch (e) {
+        showGateError(e.message || "Could not start payment. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "Pay ₹40 Securely";
+      }
     });
 
-    function runPending() { const p = pending; pending = null; if (p) p(); }
+    function runPending() {
+      const p = pending;
+      pending = null;
+      if (p) p();
+    }
+
     function guard(fn) {
       if (hasAccess()) return fn();
-      pending = fn; showGate();
+      pending = fn;
+      showGate();
     }
     window.guard = guard;
 
