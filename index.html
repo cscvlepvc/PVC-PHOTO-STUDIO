@@ -1537,7 +1537,38 @@
     function openCardInNewTab(side) {
       const canvas = createCroppedCardCanvas(side);
       const win = window.open();
-      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" /></body>`);
+      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" />  <!-- NDS_COPY_DETERRENT_V1: basic deterrent only; browser-side code cannot be made secret. -->
+  <script>
+  (() => {
+    'use strict';
+    const stop = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      return false;
+    };
+
+    // Discourage casual context-menu inspection.
+    document.addEventListener('contextmenu', stop, true);
+
+    // Discourage common source/devtools/save shortcuts.
+    document.addEventListener('keydown', (event) => {
+      const key = String(event.key || '').toLowerCase();
+      const ctrlOrMeta = event.ctrlKey || event.metaKey;
+      const blocked = key === 'f12' ||
+        (ctrlOrMeta && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+        (ctrlOrMeta && ['u', 's'].includes(key));
+      if (blocked) stop(event);
+    }, true);
+
+    // Discourage dragging images out of the page; file inputs remain usable.
+    document.addEventListener('dragstart', (event) => {
+      if (event.target && event.target.tagName === 'IMG') stop(event);
+    }, true);
+  })();
+  </script>
+
+</body>`);
     }
     async function copyCardToClipboard(side) {
       try {
