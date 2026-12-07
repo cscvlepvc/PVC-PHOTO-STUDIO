@@ -3229,7 +3229,7 @@ let scannerActiveSide = 'front';
       btn.disabled = true;
       try {
         const result = await workerRequest("/api/generate-token", "POST", {});
-        const code = result.token;
+        const code = result.code;
         if (!code) throw new Error("Worker did not return a token code.");
         const resBox = document.getElementById("adminTokenResult");
         resBox.textContent = `Generated Token: ${code} (Valid for ${result.days || PLAN_DAYS} days)`;
@@ -3273,15 +3273,14 @@ let scannerActiveSide = 'front';
       btn.textContent = "Creating secure order...";
 
       try {
-        const orderResult = await workerRequest("/api/create-order", "POST", {});
-        const order = orderResult.order;
-        if (!order || !order.id || !orderResult.keyId) {
+        const order = await workerRequest("/api/create-order", "POST", {});
+        if (!order.orderId || !order.keyId) {
           throw new Error("Secure payment order could not be created.");
         }
 
         const rz = new window.Razorpay({
-          key: orderResult.keyId,
-          order_id: order.id,
+          key: order.keyId,
+          order_id: order.orderId,
           amount: order.amount || PLAN_PRICE * 100,
           currency: order.currency || "INR",
           name: "Naveen Digital Service",
@@ -3291,7 +3290,7 @@ let scannerActiveSide = 'front';
           handler: async (payment) => {
             try {
               await workerRequest("/api/verify-payment", "POST", {
-                razorpay_order_id: payment.razorpay_order_id || order.id,
+                razorpay_order_id: payment.razorpay_order_id || order.orderId,
                 razorpay_payment_id: payment.razorpay_payment_id,
                 razorpay_signature: payment.razorpay_signature
               });
@@ -3338,6 +3337,28 @@ let scannerActiveSide = 'front';
 
     const origDownload = window.triggerReliableDownload;
     window.triggerReliableDownload = (blob, name) => guard(() => origDownload(blob, name));
+  </script>
+  <!-- Basic shortcut deterrent only; this does not secure client-side source code. -->
+  <script>
+  (() => {
+    'use strict';
+    const block = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      return false;
+    };
+    document.addEventListener('contextmenu', block, true);
+    document.addEventListener('keydown', (e) => {
+      const key = String(e.key || '').toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      if (key === 'f12' ||
+          (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+          (ctrlOrMeta && ['u', 's'].includes(key))) {
+        block(e);
+      }
+    }, true);
+  })();
   </script>
 </body>
 </html>
