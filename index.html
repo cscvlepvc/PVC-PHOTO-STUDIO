@@ -1724,17 +1724,46 @@
     });
 
     el.downloadPassportPdfBtn.addEventListener('click', async () => {
-      if (!state.passport.img) { notify('पहले फोटो चुनें।','error'); return; }
-      if (!auth.currentUser) { notify('पहले लॉगिन करें।','error'); return; }
-      const btn=el.downloadPassportPdfBtn, old=btn.textContent; btn.disabled=true; btn.textContent='Secure server processing...';
+      if (!state.passport.img) { notify('पहले फोटो चुनें।', 'error'); return; }
+      const btn = el.downloadPassportPdfBtn;
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Secure server processing...';
       try {
-        const token=await auth.currentUser.getIdToken();
-        const photoBlob=await new Promise((resolve,reject)=>{ const c=document.createElement('canvas'); c.width=state.passport.img.naturalWidth||state.passport.img.width; c.height=state.passport.img.naturalHeight||state.passport.img.height; c.getContext('2d').drawImage(state.passport.img,0,0); c.toBlob(b=>b?resolve(b):reject(new Error('Photo conversion failed')),'image/jpeg',0.95); });
-        const f=new FormData(); f.append('file',photoBlob,'passport-photo.jpg'); f.append('count',String(state.passport.count)); f.append('width_cm',String(state.passport.widthCm)); f.append('height_cm',String(state.passport.heightCm)); f.append('gap_mm',String(state.passport.gapMm)); f.append('border_px',String(state.passport.borderPx)); f.append('output','pdf');
-        const r=await fetch(`${WORKER_URL}/api/process-passport`,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:f});
-        if(!r.ok){let d={};try{d=await r.json()}catch(_){} throw new Error(d.error||`Server failed (${r.status})`)}
-        const b=await r.blob(); if(!b.size) throw new Error('Empty server file'); triggerReliableDownload(b,'Passport_Photos_A4.pdf'); notify('पासपोर्ट शीट सर्वर से तैयार हुई।','success');
-      } catch(e){notify(e.message||'Server processing failed','error')} finally{btn.disabled=false;btn.textContent=old}
+        const photoBlob = await new Promise((resolve, reject) => {
+          const c = document.createElement('canvas');
+          c.width = state.passport.img.naturalWidth || state.passport.img.width;
+          c.height = state.passport.img.naturalHeight || state.passport.img.height;
+          const ctx = c.getContext('2d');
+          if (!ctx) return reject(new Error('Photo canvas could not be created.'));
+          ctx.drawImage(state.passport.img, 0, 0);
+          c.toBlob(blob => blob ? resolve(blob) : reject(new Error('Photo conversion failed.')), 'image/jpeg', 0.95);
+        });
+
+        const formData = new FormData();
+        formData.append('file', photoBlob, 'passport-photo.jpg');
+        formData.append('count', String(state.passport.count));
+        formData.append('width_cm', String(state.passport.widthCm));
+        formData.append('height_cm', String(state.passport.heightCm));
+        formData.append('gap_mm', String(state.passport.gapMm));
+        formData.append('border_px', String(state.passport.borderPx));
+        formData.append('output', 'pdf');
+
+        // Authentication and the Worker URL are owned by the Firebase module below.
+        if (typeof window.processPassportPdfOnServer !== 'function') {
+          throw new Error('Secure server connection is not ready. Please refresh the page and try again.');
+        }
+        const pdfBlob = await window.processPassportPdfOnServer(formData);
+        if (!pdfBlob || !pdfBlob.size) throw new Error('Server returned an empty PDF file.');
+        triggerReliableDownload(pdfBlob, 'Passport_Photos_A4.pdf');
+        notify('पासपोर्ट PDF सुरक्षित सर्वर से तैयार हुई।', 'success');
+      } catch (error) {
+        console.error('Passport PDF server error:', error);
+        notify(error.message || 'Server processing failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
     });
     el.downloadPassportPngBtn.addEventListener('click', () => guard(() => {
       if (!state.passport.img) return;
@@ -3137,6 +3166,24 @@ let scannerActiveSide = 'front';
       appId: "1:798508411760:web:bbc649da1adeafdb59bdb5"
     });
     const auth = getAuth(app), db = getFirestore(app);
+
+    // Secure server bridge for the classic Passport Studio script.
+    // The Firebase ID token is attached here; PDF generation remains on the Worker.
+    window.processPassportPdfOnServer = async (formData) => {
+      if (!auth.currentUser) throw new Error('पहले लॉगिन करें।');
+      const idToken = await auth.currentUser.getIdToken();
+      const response = await fetch(`${WORKER_URL}/api/process-passport`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` },
+        body: formData
+      });
+      if (!response.ok) {
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
+        throw new Error(data.error || data.message || `Server failed (${response.status})`);
+      }
+      return await response.blob();
+    };
 
     let user = null, paidUntil = 0, pending = null;
     const hasAccess = () => !!user && paidUntil > Date.now();
