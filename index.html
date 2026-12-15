@@ -168,13 +168,29 @@
         </span>
       </div>
 
-      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        <button type="button" data-card-type="childAadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-cyan-300 hover:bg-cyan-50/40 text-left transition-all cursor-pointer">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-cyan-950">Child Aadhaar (Below 5 Years)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
+          </div>
+          <span class="text-[11px] text-cyan-700 font-medium">Separate child PDF upload &amp; crop</span>
+        </button>
+
         <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer">
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-indigo-950">e-Aadhaar Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot"></span>
           </div>
           <span class="text-[11px] text-indigo-700 font-medium">UIDAI PDF (Front/Back)</span>
+        </button>
+
+        <button type="button" data-card-type="ayushman" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50/40 text-left transition-all cursor-pointer">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-orange-950">Ayushman Card</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
+          </div>
+          <span class="text-[11px] text-orange-700 font-medium">PM-JAY / Chirayu PDF</span>
         </button>
 
         <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
@@ -888,12 +904,37 @@
     const PX_PER_CM = A4_DPI / 2.54, PX_PER_MM = A4_DPI / 25.4;
 
     const CARD_PROFILES = {
+      childAadhaar: {
+        id: 'childAadhaar', label: 'Child Aadhaar (Below 5 Years)', multiPage: false, lockBoxRatioByDefault: false, fitOutputToPvc: true,
+        placeholder: 'e.g. child Aadhaar PDF password',
+        ruleHtml: `<span class="font-bold text-cyan-700">Child Aadhaar:</span> Upload the child Aadhaar PDF here. Front and back are cropped from the lower row, including the cut-mark line above the Ashoka emblem.`,
+        modalHintHtml: `Enter the child Aadhaar PDF password if it is protected.`,
+        // Exact lower-row card frame for the supplied UIDAI child-PDF layout.
+        // PVC aspect ratio is locked so the output remains 8.56 × 5.40 cm.
+        defaults: {
+          front: { left: 0.06719, top: 0.70546, right: 0.49500, bottom: 0.90150 },
+          back:  { left: 0.50840, top: 0.70546, right: 0.93617, bottom: 0.90150 }
+        }
+      },
       aadhaar: {
         id: 'aadhaar', label: 'e-Aadhaar Card', multiPage: false, lockBoxRatioByDefault: true, fitOutputToPvc: true,
         placeholder: 'e.g. RAME1995',
         ruleHtml: `<span class="font-bold text-indigo-700">e-Aadhaar Password Rule:</span> First <strong>4 CAPITAL letters</strong> of name + Birth Year (<strong>YYYY</strong>).`,
         modalHintHtml: `Format: first <strong>4 CAPITAL letters</strong> of name + Birth Year (<strong>YYYY</strong>).`,
         defaults: { front: { left: 0.060, top: 0.732, right: 0.488, bottom: 0.920 }, back: { left: 0.512, top: 0.732, right: 0.940, bottom: 0.920 } }
+      },
+      ayushman: {
+        id: 'ayushman', label: 'Ayushman Card', multiPage: false, lockBoxRatioByDefault: false, fitOutputToPvc: true,
+        placeholder: 'Optional (if locked)',
+        ruleHtml: `<span class="font-bold text-orange-700">Ayushman PDF:</span> Front = full card with photo and ₹5 lakh cover; Back = full benefits and helpline card.`,
+        modalHintHtml: `Enter the password if the PDF is protected.`,
+        // Exact card-edge bounds measured from the supplied Ayushman PDF after
+        // rotating its portrait page to landscape. Front and back are separate
+        // panels on the same page; these bounds exclude the surrounding page area.
+        defaults: {
+          front: { left: 0.1193, top: 0.4080, right: 0.4835, bottom: 0.6650 },
+          back:  { left: 0.5220, top: 0.4080, right: 0.8865, bottom: 0.6650 }
+        }
       },
       ration: {
         id: 'ration', label: 'Ration Card', multiPage: true, lockBoxRatioByDefault: false, fitOutputToPvc: true,
@@ -1044,6 +1085,12 @@
           } else if (newType === 'scanner') {
             btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-violet-600 bg-violet-50/70 text-left transition-all cursor-pointer';
             if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-violet-600 tab-dot';
+          } else if (newType === 'childAadhaar') {
+            btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-cyan-600 bg-cyan-50/70 text-left transition-all cursor-pointer';
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-600 tab-dot';
+          } else if (newType === 'ayushman') {
+            btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-orange-500 bg-orange-50/70 text-left transition-all cursor-pointer';
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-500 tab-dot';
           } else {
             btn.className = 'card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer';
             if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot';
@@ -1074,7 +1121,11 @@
       }
 
       el.idCardModeWrapper.classList.remove('hidden');
-      el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto';
+      el.activeCardBadge.className = newType === 'childAadhaar'
+        ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-700 text-xs font-bold self-start sm:self-auto'
+        : newType === 'ayushman'
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold self-start sm:self-auto'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold self-start sm:self-auto';
 
       const profile = CARD_PROFILES[newType];
       state.pdfBytes = null;
@@ -1127,10 +1178,26 @@
 
     function autoDetectCardBounds() {
       const type = state.cardType;
-      if (type === 'aadhaar') detectAadhaarBounds();
+      if (type === 'childAadhaar') detectChildAadhaarBounds();
+      else if (type === 'aadhaar') detectAadhaarBounds();
+      else if (type === 'ayushman') {
+        state.boxes.front = { ...CARD_PROFILES.ayushman.defaults.front };
+        state.boxes.back = { ...CARD_PROFILES.ayushman.defaults.back };
+      }
       else if (type === 'pan') detectPanBounds();
       else if (type === 'voter') detectVoterBounds();
       else if (type === 'ration') detectRationBounds();
+    }
+
+    function detectChildAadhaarBounds() {
+      // Dedicated child tab only. These coordinates frame the lower-left and
+      // lower-right child PVC cards in the supplied UIDAI PDF, from the cut
+      // mark immediately above the Ashoka emblem down to the card's lower edge.
+      // Adult Aadhaar detection is deliberately not called or modified here.
+      state.lockRatio = false;
+      if (el.lockRatioCheckbox) el.lockRatioCheckbox.checked = false;
+      state.boxes.front = { ...CARD_PROFILES.childAadhaar.defaults.front };
+      state.boxes.back  = { ...CARD_PROFILES.childAadhaar.defaults.back };
     }
 
     function detectAadhaarBounds() {
@@ -1436,7 +1503,10 @@
       const sx = Math.round(b.left * src.width), sy = Math.round(b.top * src.height);
       const sw = Math.max(10, Math.round((b.right - b.left) * src.width));
       const sh = Math.max(10, Math.round((b.bottom - b.top) * src.height));
+      const profile = CARD_PROFILES[state.cardType];
       const out = document.createElement('canvas');
+      // Use the same PVC output path for every card type, including Ayushman:
+      // fill the complete 8.56 × 5.40 cm canvas edge-to-edge with no white bars.
       out.width = sw;
       out.height = state.fitToPvc ? Math.max(10, Math.round(sw / PVC_ASPECT)) : sh;
       out.getContext('2d', { alpha: false }).drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
@@ -1464,6 +1534,19 @@
       applyBoxStyles(el.backDualCropBox, state.boxes.back);
     }
 
+    function rotateCanvasClockwise(sourceCanvas) {
+      const rotated = document.createElement('canvas');
+      rotated.width = sourceCanvas.height;
+      rotated.height = sourceCanvas.width;
+      const ctx = rotated.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rotated.width, rotated.height);
+      ctx.translate(rotated.width, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(sourceCanvas, 0, 0);
+      return rotated;
+    }
+
     async function renderSinglePdfPageToCanvas(pdfDoc, pageNum, targetCanvas) {
       const page = await pdfDoc.getPage(pageNum);
       const baseViewport = page.getViewport({ scale: 1.0 });
@@ -1484,6 +1567,13 @@
         await initPdfWorker();
         const pdfDoc = await pdfjsLib.getDocument({ data: state.pdfBytes.slice(0), password: password || undefined }).promise;
         state.frontPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 1, state.page1Canvas);
+        if (state.cardType === 'ayushman') {
+          const uprightPage = rotateCanvasClockwise(state.page1Canvas);
+          state.page1Canvas.width = uprightPage.width;
+          state.page1Canvas.height = uprightPage.height;
+          state.page1Canvas.getContext('2d', { alpha: false }).drawImage(uprightPage, 0, 0);
+          state.frontPageAspect = state.page1Canvas.width / state.page1Canvas.height;
+        }
         state.frontSourceCanvas = state.page1Canvas;
         if (profile.multiPage && pdfDoc.numPages >= 2) {
           state.backPageAspect = await renderSinglePdfPageToCanvas(pdfDoc, 2, state.page2Canvas);
@@ -3466,6 +3556,15 @@ let scannerActiveSide = 'front';
 
     const origDownload = window.triggerReliableDownload;
     window.triggerReliableDownload = (blob, name) => guard(() => origDownload(blob, name));
-  </script>
+  
+    // Basic deterrent only: browser/OS developer tools cannot be fully disabled by a webpage.
+    document.addEventListener('contextmenu', (event) => event.preventDefault(), true);
+    document.addEventListener('keydown', (event) => {
+      const key = (event.key || '').toLowerCase();
+      if (key === 'f12' || (event.ctrlKey && event.shiftKey && ['c', 'i', 'j'].includes(key))) {
+        event.preventDefault(); event.stopPropagation();
+      }
+    }, true);
+</script>
 </body>
 </html>
