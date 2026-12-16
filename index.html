@@ -150,6 +150,7 @@
     <div id="adminTokenResult" class="max-w-6xl mx-auto mt-2 hidden text-amber-300 font-mono text-xs bg-indigo-950 p-2 rounded border border-indigo-700"></div>
   </div>
 
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
@@ -232,8 +233,44 @@
           </div>
           <span class="text-[11px] text-violet-700 font-medium">Auto-Crop • A4 • KB Compressor</span>
         </button>
+
+        <button id="adminPhotoTabBtn" type="button" data-card-type="adminPhoto" class="card-tab hidden flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50/40 text-left transition-all cursor-pointer">
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs sm:text-sm font-extrabold text-fuchsia-950">Admin Photo Studio</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
+          </div>
+          <span class="text-[11px] text-fuchsia-700 font-medium">White Background • DSLR Look</span>
+        </button>
       </div>
     </section>
+
+    <!-- Admin-only Photo Studio tab content -->
+  <!-- Admin-only Photo Background & DSLR Tool -->
+  <section id="adminPhotoTool" class="hidden bg-white border-2 border-indigo-200 rounded-2xl p-4 sm:p-5 mx-auto max-w-6xl w-full shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <div class="flex items-center gap-2"><span class="px-2 py-1 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase">Admin Only</span><h2 class="text-base font-extrabold text-slate-900">Photo Studio — White Background &amp; DSLR Look</h2></div>
+        <p class="text-xs text-slate-500 mt-1">फोटो का चेहरा/कपड़े बदले बिना बैकग्राउंड सफेद करें और हल्की clarity व lighting सुधारें।</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-3">
+        <label for="adminPhotoInput" class="block text-xs font-bold text-slate-700">फोटो चुनें</label>
+        <input id="adminPhotoInput" type="file" accept="image/*" class="block w-full text-sm border border-slate-300 rounded-xl p-2" />
+        <div class="flex flex-wrap gap-2">
+          <button id="adminPhotoProcess" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-50">White Background + DSLR Look</button>
+          <button id="adminPhotoReset" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Reset</button>
+          <a id="adminPhotoDownload" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" download="white_background_dslr.png">Download PNG</a>
+        </div>
+        <p id="adminPhotoStatus" class="text-xs text-slate-500" aria-live="polite">पहले फोटो चुनें। प्रोसेसिंग ब्राउज़र में होगी; पहली बार AI मॉडल डाउनलोड करने के लिए इंटरनेट चाहिए।</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><div class="text-[11px] font-bold text-slate-600 mb-1">Original</div><div class="aspect-[3/4] bg-slate-100 border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center"><img id="adminPhotoOriginal" class="max-w-full max-h-full object-contain" alt="Original preview" /></div></div>
+        <div><div class="text-[11px] font-bold text-slate-600 mb-1">Edited</div><div class="aspect-[3/4] bg-slate-100 border border-slate-200 rounded-xl overflow-hidden flex items-center justify-center"><img id="adminPhotoEdited" class="max-w-full max-h-full object-contain" alt="Edited preview" /></div></div>
+      </div>
+    </div>
+  </section>
+
 
     <!-- ========================================================= -->
     <!-- MODE A: ID CARD PVC CROPPER (Aadhaar, Ration, PAN, Voter) -->
@@ -1104,6 +1141,20 @@
       el.idCardModeWrapper.classList.add('hidden');
       el.passportModeWrapper.classList.add('hidden');
       el.scannerModeWrapper.classList.add('hidden');
+      document.getElementById('adminPhotoTool').classList.add('hidden');
+
+      if (newType === 'adminPhoto') {
+        const adminEmail = (window.currentUserEmailForAdminTab || '').toLowerCase();
+        if (adminEmail !== 'sambhardwaj9050@gmail.com') {
+          notify('यह टैब केवल Admin के लिए है।', 'error');
+          switchCardType('aadhaar');
+          return;
+        }
+        el.activeCardBadge.textContent = 'Selected: Admin Photo Studio';
+        el.activeCardBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-xs font-bold self-start sm:self-auto';
+        document.getElementById('adminPhotoTool').classList.remove('hidden');
+        return;
+      }
 
       if (newType === 'passport') {
         el.activeCardBadge.textContent = 'Selected: Passport Photo A4 Sheet';
@@ -1670,7 +1721,11 @@
     function openCardInNewTab(side) {
       const canvas = createCroppedCardCanvas(side);
       const win = window.open();
-      if (win) win.document.write(`<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${canvas.toDataURL()}" style="max-width:95%;border-radius:12px;" /></body>`);
+      if (win) {
+        const imageUrl = canvas.toDataURL('image/png');
+        win.document.write('<!doctype html><html><head><title>PVC Card Preview</title></head><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="' + imageUrl + '" style="max-width:95%;max-height:95vh;object-fit:contain;border-radius:12px;" /></body></html>');
+        win.document.close();
+      }
     }
     async function copyCardToClipboard(side) {
       try {
@@ -3412,6 +3467,9 @@ let scannerActiveSide = 'front';
       const isAdminEmail = user.email &&
         user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       document.getElementById("adminPanel").classList.toggle("hidden", !isAdminEmail);
+      document.getElementById("adminPhotoTabBtn").classList.toggle("hidden", !isAdminEmail);
+      window.currentUserEmailForAdminTab = isAdminEmail ? user.email : '';
+      if (!isAdminEmail) { document.getElementById("adminPhotoTool").classList.add("hidden"); if (state.cardType === 'adminPhoto') switchCardType('aadhaar'); }
     }
 
     onAuthStateChanged(auth, async (u) => {
@@ -3437,6 +3495,9 @@ let scannerActiveSide = 'front';
         document.getElementById("userInfo").classList.add("hidden");
         document.getElementById("headerLoginBtn").classList.remove("hidden");
         document.getElementById("adminPanel").classList.add("hidden");
+        document.getElementById("adminPhotoTabBtn").classList.add("hidden");
+        document.getElementById("adminPhotoTool").classList.add("hidden");
+        window.currentUserEmailForAdminTab = '';
         if (pending) showGate();
       }
     });
@@ -3565,6 +3626,81 @@ let scannerActiveSide = 'front';
         event.preventDefault(); event.stopPropagation();
       }
     }, true);
+</script>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  const ADMIN_PHOTO_EMAIL = "sambhardwaj9050@gmail.com";
+  const photoFirebaseConfig = {
+    apiKey: "AIzaSyBvhbow3xyC8R0v3dJ-AycX7fSggXhTNSI",
+    authDomain: "naveen-digital-service.firebaseapp.com",
+    projectId: "naveen-digital-service",
+    storageBucket: "naveen-digital-service.firebasestorage.app",
+    messagingSenderId: "798508411760",
+    appId: "1:798508411760:web:bbc649da1adeafdb59bdb5"
+  };
+  const photoApp = getApps().length ? getApps()[0] : initializeApp(photoFirebaseConfig);
+  const photoAuth = getAuth(photoApp);
+  const $p = id => document.getElementById(id);
+  let selectedPhoto = null, originalUrl = null, editedUrl = null;
+  onAuthStateChanged(photoAuth, user => {
+    const allowed = !!user && (user.email || '').toLowerCase() === ADMIN_PHOTO_EMAIL;
+    $p('adminPhotoTabBtn').classList.toggle('hidden', !allowed);
+    if (!allowed) {
+      $p('adminPhotoTool').classList.add('hidden');
+      $p('adminPhotoInput').value = ''; selectedPhoto = null;
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      if (editedUrl) URL.revokeObjectURL(editedUrl);
+      originalUrl = editedUrl = null;
+    }
+  });
+  $p('adminPhotoInput').addEventListener('change', () => {
+    selectedPhoto = $p('adminPhotoInput').files?.[0] || null;
+    if (originalUrl) URL.revokeObjectURL(originalUrl);
+    if (editedUrl) URL.revokeObjectURL(editedUrl);
+    editedUrl = null; $p('adminPhotoEdited').removeAttribute('src');
+    $p('adminPhotoDownload').classList.add('hidden');
+    originalUrl = selectedPhoto ? URL.createObjectURL(selectedPhoto) : null;
+    if (originalUrl) $p('adminPhotoOriginal').src = originalUrl;
+    else $p('adminPhotoOriginal').removeAttribute('src');
+    $p('adminPhotoStatus').textContent = selectedPhoto ? 'फोटो तैयार है। अब White Background + DSLR Look दबाएँ।' : 'पहले फोटो चुनें।';
+  });
+  $p('adminPhotoReset').addEventListener('click', () => {
+    $p('adminPhotoInput').value = ''; selectedPhoto = null;
+    if (originalUrl) URL.revokeObjectURL(originalUrl);
+    if (editedUrl) URL.revokeObjectURL(editedUrl);
+    originalUrl = editedUrl = null;
+    $p('adminPhotoOriginal').removeAttribute('src'); $p('adminPhotoEdited').removeAttribute('src');
+    $p('adminPhotoDownload').classList.add('hidden');
+    $p('adminPhotoStatus').textContent = 'पहले फोटो चुनें।';
+  });
+  $p('adminPhotoProcess').addEventListener('click', async () => {
+    const user = photoAuth.currentUser;
+    if (!user || (user.email || '').toLowerCase() !== ADMIN_PHOTO_EMAIL) { $p('adminPhotoTool').classList.add('hidden'); return; }
+    if (!selectedPhoto) { $p('adminPhotoStatus').textContent = 'पहले फोटो चुनें।'; return; }
+    const btn = $p('adminPhotoProcess'); btn.disabled = true;
+    $p('adminPhotoStatus').textContent = 'AI background removal लोड हो रहा है… पहली बार मॉडल डाउनलोड हो सकता है।';
+    try {
+      const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+      $p('adminPhotoStatus').textContent = 'बैकग्राउंड हटाया जा रहा है…';
+      const transparentBlob = await removeBackground(selectedPhoto, { model: 'medium', output: { format: 'image/png', quality: 1 } });
+      const bitmap = await createImageBitmap(transparentBlob);
+      const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.filter = 'brightness(1.015) contrast(1.055) saturate(1.025)'; ctx.drawImage(bitmap, 0, 0); ctx.filter = 'none';
+      const png = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG export failed')), 'image/png'));
+      if (editedUrl) URL.revokeObjectURL(editedUrl); editedUrl = URL.createObjectURL(png);
+      $p('adminPhotoEdited').src = editedUrl;
+      const link = $p('adminPhotoDownload'); link.href = editedUrl;
+      const stem = (selectedPhoto.name || 'photo').replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '_');
+      link.download = stem + '_white_DSLR.png'; link.classList.remove('hidden');
+      $p('adminPhotoStatus').textContent = `तैयार • ${canvas.width} × ${canvas.height}px • PNG (lossless)।`;
+    } catch (err) {
+      console.error(err); $p('adminPhotoStatus').textContent = 'प्रोसेसिंग नहीं हो पाई: ' + (err?.message || 'Unknown error') + '। इंटरनेट चालू करके दोबारा कोशिश करें।';
+    } finally { btn.disabled = false; }
+  });
 </script>
 </body>
 </html>
