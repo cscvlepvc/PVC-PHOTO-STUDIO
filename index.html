@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+if(location.hash==='#debug'){window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#b91c1c;color:#fff;padding:10px;font:13px monospace';d.textContent='ERROR: '+(e.message||('load failed: '+((e.target&&(e.target.src||e.target.href))||'')))+' | line '+(e.lineno||'?');(document.body||document.documentElement).appendChild(d);},true);}
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All-in-One PVC Card, Passport Photo &amp; Smart Doc Scanner Studio</title>
@@ -181,7 +184,7 @@
       </div>
 
       <div id="cardTypeTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-        <button type="button" data-card-type="childAadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-cyan-300 hover:bg-cyan-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="childAadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-cyan-300 hover:bg-cyan-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">👶</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-cyan-950">Child Aadhaar (Below 5 Years)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -189,7 +192,7 @@
           <span class="text-[11px] text-cyan-700 font-medium">Separate child PDF upload &amp; crop</span>
         </button>
 
-        <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="aadhaar" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px"><svg viewBox="0 0 64 44" width="70" height="48" style="display:block"><rect x="1.5" y="1.5" width="61" height="41" rx="6" fill="#fff" stroke="#4338ca" stroke-width="3"/><g fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round"><path d="M7 30V21a9 9 0 0 1 18 0v4"/><path d="M11 33V21a5 5 0 0 1 10 0v10"/><path d="M16 21v14"/></g><text x="43" y="27" font-size="11" font-weight="700" text-anchor="middle" fill="#4338ca">आधार</text></svg></span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-indigo-950">e-Aadhaar Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 tab-dot"></span>
@@ -197,7 +200,7 @@
           <span class="text-[11px] text-indigo-700 font-medium">UIDAI PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="ayushman" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="ayushman" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">🏥</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-orange-950">Ayushman Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -205,7 +208,7 @@
           <span class="text-[11px] text-orange-700 font-medium">PM-JAY / Chirayu PDF</span>
         </button>
 
-        <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="ration" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px"><svg viewBox="0 0 64 44" width="70" height="48" style="display:block"><rect x="1.5" y="1.5" width="61" height="41" rx="6" fill="#fff" stroke="#b45309" stroke-width="3"/><path d="M9 16h14l-3 5c5 3 7 8 6 13-1 4-19 4-20 0-1-5 1-10 6-13z" fill="#d97706"/><circle cx="12" cy="30" r="1.6" fill="#fff"/><circle cx="17" cy="33" r="1.6" fill="#fff"/><circle cx="20" cy="28" r="1.6" fill="#fff"/><text x="43" y="27" font-size="11" font-weight="700" text-anchor="middle" fill="#b45309">राशन</text></svg></span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Ration Card</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -213,7 +216,7 @@
           <span class="text-[11px] text-slate-500 font-medium">2-Page PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="pan" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="pan" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">💳</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">PAN Card (e-PAN)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -221,7 +224,7 @@
           <span class="text-[11px] text-slate-500 font-medium">NSDL / UTI PDF</span>
         </button>
 
-        <button type="button" data-card-type="voter" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="voter" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px"><svg viewBox="0 0 64 44" width="70" height="48" style="display:block"><rect x="1.5" y="1.5" width="61" height="41" rx="6" fill="#fff" stroke="#0f766e" stroke-width="3"/><path d="M13 8h6v15h-6z" fill="#f2b38a"/><path d="M13 8h6v6h-6z" fill="#5b21b6"/><path d="M6 23h20v13H6z" fill="#0f766e"/><path d="M11 23h10" stroke="#fff" stroke-width="3"/><text x="43" y="27" font-size="11" font-weight="700" text-anchor="middle" fill="#0f766e">वोटर</text></svg></span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">Voter ID (e-EPIC)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -229,7 +232,7 @@
           <span class="text-[11px] text-slate-500 font-medium">ECI PDF (Front/Back)</span>
         </button>
 
-        <button type="button" data-card-type="passport" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="passport" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">📸</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-emerald-900">Passport Photo A4</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -237,7 +240,7 @@
           <span class="text-[11px] text-emerald-700 font-medium">5-40 Photos (3.5×4.5 cm)</span>
         </button>
 
-        <button type="button" data-card-type="scanner" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="scanner" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">📠</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-violet-950">CSC Smart Doc Scanner Pro</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -245,7 +248,7 @@
           <span class="text-[11px] text-violet-700 font-medium">Auto-Crop • A4 • KB Compressor</span>
         </button>
 
-        <button id="adminPhotoTabBtn" type="button" data-card-type="adminPhoto" class="card-tab hidden flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50/40 text-left transition-all cursor-pointer">
+        <button id="adminPhotoTabBtn" type="button" data-card-type="adminPhoto" class="card-tab hidden flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">🧑‍🎨</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-fuchsia-950">Admin Photo Studio</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -253,28 +256,28 @@
           <span class="text-[11px] text-fuchsia-700 font-medium">White Background • DSLR Look</span>
         </button>
 
-        <button id="adminPvcCropperTabBtn" type="button" data-card-type="adminPvcCropper" class="card-tab hidden flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-left transition-all cursor-pointer">
+        <button id="adminPvcCropperTabBtn" type="button" data-card-type="adminPvcCropper" class="card-tab hidden flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">✂️</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-teal-950">PVC PDF Cropper (Lossless)</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
           <span class="text-[11px] text-teal-700 font-medium">Bulk PDF • 300 DPI • PNG / JPG / ZIP</span>
         </button>
-        <button type="button" data-card-type="learningLicence" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="learningLicence" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">🚗</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-sky-950">Learning Licence Photo &amp; Signature</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
           <span class="text-[11px] text-sky-700 font-medium">420×525 Photo • 256×64 Signature • JPG KB</span>
         </button>
-        <button type="button" data-card-type="photoCompressor" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="photoCompressor" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-400 hover:bg-fuchsia-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">🖼️⬇️</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-fuchsia-950">Photo Compressor</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
           </div>
           <span class="text-[11px] text-fuchsia-700 font-medium">Custom Width • Height • KB</span>
         </button>
-        <button type="button" data-card-type="pvcA4Print" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-left transition-all cursor-pointer">
+        <button type="button" data-card-type="pvcA4Print" class="card-tab flex flex-col items-start p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-left transition-all cursor-pointer"><span aria-hidden="true" style="align-self:center;font-size:40px;line-height:1.2;margin-bottom:6px">🖨️</span>
           <div class="flex items-center justify-between w-full mb-1">
             <span class="text-xs sm:text-sm font-extrabold text-blue-950">PVC Card A4 Print</span>
             <span class="w-2.5 h-2.5 rounded-full bg-slate-300 tab-dot"></span>
@@ -1101,9 +1104,10 @@
         if (typeof pdfjsLib === 'undefined') throw new Error('Failed to load PDF.js');
         try {
           const res = await fetch(PDF_WORKER_URL, { mode: 'cors' });
+          if (!res.ok) throw new Error('worker ' + res.status);
           const blob = new Blob([await res.text()], { type: 'application/javascript' });
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-        } catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = ''; }
+        } catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL; }
       })();
       return workerInitPromise;
     }
@@ -1159,45 +1163,4 @@
       fullPageDisplayCanvas: document.getElementById('fullPageDisplayCanvas'), frontCropBox: document.getElementById('frontCropBox'),
       backCropBox: document.getElementById('backCropBox'), frontPageEditorContainer: document.getElementById('frontPageEditorContainer'),
       frontPageDisplayCanvas: document.getElementById('frontPageDisplayCanvas'), frontDualCropBox: document.getElementById('frontDualCropBox'),
-      backPageEditorContainer: document.getElementById('backPageEditorContainer'), backPageDisplayCanvas: document.getElementById('backPageDisplayCanvas'),
-      backDualCropBox: document.getElementById('backDualCropBox'),
-      frontLeftSlider: document.getElementById('frontLeftSlider'), frontRightSlider: document.getElementById('frontRightSlider'),
-      frontTopSlider: document.getElementById('frontTopSlider'), frontBottomSlider: document.getElementById('frontBottomSlider'),
-      frontLeftVal: document.getElementById('frontLeftVal'), frontRightVal: document.getElementById('frontRightVal'),
-      frontTopVal: document.getElementById('frontTopVal'), frontBottomVal: document.getElementById('frontBottomVal'),
-      frontEdgeSummary: document.getElementById('frontEdgeSummary'),
-      backLeftSlider: document.getElementById('backLeftSlider'), backRightSlider: document.getElementById('backRightSlider'),
-      backTopSlider: document.getElementById('backTopSlider'), backBottomSlider: document.getElementById('backBottomSlider'),
-      backLeftVal: document.getElementById('backLeftVal'), backRightVal: document.getElementById('backRightVal'),
-      backTopVal: document.getElementById('backTopVal'), backBottomVal: document.getElementById('backBottomVal'),
-      backEdgeSummary: document.getElementById('backEdgeSummary'),
-      passportPhotoInput: document.getElementById('passportPhotoInput'), photoCountBadge: document.getElementById('photoCountBadge'),
-      qtyBtns: Array.from(document.querySelectorAll('.qty-btn')),
-      photoWidthCm: document.getElementById('photoWidthCm'), photoHeightCm: document.getElementById('photoHeightCm'),
-      resetPassportSizeBtn: document.getElementById('resetPassportSizeBtn'),
-      photoBorderPx: document.getElementById('photoBorderPx'), photoGapMm: document.getElementById('photoGapMm'),
-      downloadPassportPdfBtn: document.getElementById('downloadPassportPdfBtn'),
-      downloadPassportPngBtn: document.getElementById('downloadPassportPngBtn'),
-      downloadPassportJpgBtn: document.getElementById('downloadPassportJpgBtn'),
-      passportSheetSummary: document.getElementById('passportSheetSummary'),
-      passportPreviewCanvas: document.getElementById('passportPreviewCanvas')
-    };
-
-    function notify(message, tone = 'info') {
-      const styles = { info: 'bg-slate-900 text-white border-slate-700', success: 'bg-emerald-700 text-white border-emerald-600', error: 'bg-rose-600 text-white border-rose-500' };
-      const toast = document.createElement('div');
-      toast.className = `${styles[tone] || styles.info} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 pointer-events-auto`;
-      toast.textContent = message;
-      el.toastContainer.appendChild(toast);
-      setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3600);
-    }
-    window.notify = notify;
-
-    function triggerReliableDownload(blob, filename) {
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = blobUrl; link.download = filename; link.target = '_self';
-      link.style.position = 'fixed'; link.style.left = '-9999px';
-      document.body.appendChild(link);
-      try { link.click(); notify(`Download started: ${filename}`, 'success'); }
-      final
+      backPageEdito
